@@ -1,0 +1,361 @@
+diff --git a/desktop/main.py b/desktop/main.py
+--- a/desktop/main.py
++++ b/desktop/main.py
+@@ -271,6 +271,7 @@
+         if not root.is_dir():
+             return '[]'
+         exact={'TRANSCRIPCION_COMPLETA.txt':'Transcripción completa',
++               'TRANSCRIPCION_SIN_MARCAS.txt':self._tr('Plain-text transcript','Transcripción sin marcas de tiempo'),
+                'MINUTA_NO_GENERADA.txt':self._tr('Local minutes failed — diagnostic','Minuta no generada — diagnóstico'),
+                'TRANSCRIPCION_SUBTITULOS.srt':'Subtítulos SRT',
+                'RESUMEN_Y_MINUTA_LOCAL.md':'Resumen y minuta local',
+@@ -289,7 +290,7 @@
+         """Open a generated, explicitly allowlisted result; prevent traversal."""
+         if not self._last_folder or not isinstance(name,str):
+             return
+-        names={'TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SUBTITULOS.srt',
++        names={'TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SIN_MARCAS.txt','TRANSCRIPCION_SUBTITULOS.srt',
+                'MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json',
+                'RESUMEN_Y_MINUTA_LOCAL.md','RESULTADOS_COMPLETOS.zip',
+                'INSTRUCCIONES_CHATGPT_GEMINI.txt'}
+diff --git a/desktop/ui_qa.py b/desktop/ui_qa.py
+--- a/desktop/ui_qa.py
++++ b/desktop/ui_qa.py
+@@ -9,6 +9,9 @@
+ 
+ def main(output_path):
+     app=QApplication.instance() or QApplication([])
++    # Keep Qt alive long enough to dispose the WebEngine view before the
++    # default profile and Chromium are shut down.
++    app.setQuitOnLastWindowClosed(False)
+     settings_path=str(Path(output_path).parent/'qa-settings')
+     QSettings.setDefaultFormat(QSettings.Format.IniFormat)
+     for scope in (QSettings.Scope.UserScope,QSettings.Scope.SystemScope):
+@@ -17,8 +20,36 @@
+     settings.setValue('storage/data_root',str(Path(output_path).resolve().parent))
+     settings.sync()
+     view=MainWindow()
+-    result={'ok':False,'test':'isolated MainWindow paint on open, maximize and restore'}
+-    timer=QTimer();timer.setSingleShot(True);timer.timeout.connect(app.quit);timer.start(30000)
++    result={'ok':False,'teardown_complete':False,
++            'test':'isolated MainWindow paint on open, maximize, restore and teardown'}
++    closing=False
++    timer=QTimer()
++    timer.setSingleShot(True)
++
++    def destroyed(*_):
++        result['teardown_complete']=True
++        # Quit on the next event turn, after QObject child destruction.
++        QTimer.singleShot(0,app.quit)
++
++    def finish():
++        nonlocal closing
++        if closing:
++            return
++        closing=True
++        timer.stop()
++        view.web.loadFinished.disconnect(done)
++        view.web.stop()
++        page=view.page()
++        page.setWebChannel(None)
++        page.profile().setUrlRequestInterceptor(None)
++        view.destroyed.connect(destroyed)
++        view.close()
++        view.deleteLater()
++
++    def timeout():
++        result['error']='UI render timed out'
++        finish()
++
+     def rendered():
+         image=view.web.grab().toImage()
+         if image.isNull():
+@@ -28,6 +59,8 @@
+         return len(samples)>3 and sum(color!='#000000' for color in samples)>3
+ 
+     def inspect_window(state):
++        if closing:
++            return
+         result[state]=rendered()
+         if state=='initial_frame':
+             view.showMaximized()
+@@ -38,12 +71,16 @@
+         else:
+             result['ok']=result['dom_ok'] and all(result[key] for key in
+                 ('initial_frame','maximized_frame','restored_frame'))
+-            app.quit()
++            finish()
+ 
+     def done(state):
++        if closing:
++            return
+         if not state:
+-            result['error']='HTML load failed';app.quit();return
++            result['error']='HTML load failed';finish();return
+         def inspect(data):
++            if closing:
++                return
+             data=json.loads(data) if isinstance(data,str) and data else {}
+             result.update(data)
+             result['dom_ok']=bool(data.get('screens')==5 and data.get('active')==1 and data.get('language')=='en'
+@@ -51,8 +88,9 @@
+             QTimer.singleShot(700,lambda:inspect_window('initial_frame'))
+         view.page().runJavaScript('JSON.stringify({screens:document.querySelectorAll(".screen").length,active:document.querySelectorAll(".active-screen").length,language:document.documentElement.lang,version_label:document.querySelector(".version-chip").textContent.trim()})',inspect)
+     view.web.loadFinished.connect(done)
++    timer.timeout.connect(timeout);timer.start(30000)
+     view.show()
+     app.exec()
+-    view.close();view.deleteLater()
++    result['ok']=result['ok'] and result['teardown_complete']
+     Path(output_path).write_text(json.dumps(result,indent=2),encoding='utf-8')
+     return 0 if result['ok'] else 2
+diff --git a/desktop/version.py b/desktop/version.py
+--- a/desktop/version.py
++++ b/desktop/version.py
+@@ -1,3 +1,3 @@
+ """Version shown by the desktop application and recorded in new jobs."""
+ 
+-VERSION = "1.0.0"
++VERSION = "1.0.1"
+diff --git a/engine/job.py b/engine/job.py
+--- a/engine/job.py
++++ b/engine/job.py
+@@ -19,7 +19,8 @@
+ from .inference_worker import InferenceWorker, NativeInferenceError
+ from .summarize import instructions, summarize_local
+ from .ollama import MODEL
+-from .transcription import (format_transcript, load_whisper, load_cpu_whisper,
++from .transcription import (format_transcript, format_plain_transcript,
++                            load_whisper, load_cpu_whisper,
+                             is_cuda_runtime_error, transcribe_clip)
+ from desktop.storage import validate_local_folder
+ from desktop.version import VERSION
+@@ -541,6 +542,7 @@
+             lines.sort(key=lambda row:row['start'])
+             transcript=format_transcript(lines)
+             _write_text(folder/'TRANSCRIPCION_COMPLETA.txt',transcript)
++            _write_text(folder/'TRANSCRIPCION_SIN_MARCAS.txt',format_plain_transcript(lines))
+             _write_text(folder/'TRANSCRIPCION_SUBTITULOS.srt',format_srt(lines))
+             _write_json(folder/'TRANSCRIPCION_MARCAS_TIEMPO.json',{'segments':lines})
+             manifest['transcript_ready']=True
+diff --git a/engine/transcription.py b/engine/transcription.py
+--- a/engine/transcription.py
++++ b/engine/transcription.py
+@@ -151,3 +151,9 @@
+ 
+ def format_transcript(rows: list[dict]) -> str:
+     return '\n'.join(f'[{hhmmss(x["start"])}] {x["text"]}' for x in rows)+'\n'
++
++
++def format_plain_transcript(rows: list[dict]) -> str:
++    """Export speech only, without adding timestamp or part labels."""
++    lines = [row['text'] for row in rows if row['text'].strip()]
++    return '\n'.join(lines) + ('\n' if lines else '')
+diff --git a/qa/release_gate.json b/qa/release_gate.json
+--- a/qa/release_gate.json
++++ b/qa/release_gate.json
+@@ -1,6 +1,6 @@
+ {
+   "release_allowed": false,
+-  "version_policy": "1.0.0 identifies an owner-authorized Windows portable candidate for audio splitting and transcription; optional minutes not editorially accepted; no public release, tag or installer delivery",
++  "version_policy": "1.0.1 is an owner-only Windows candidate; preserve verified 1.0.0. No public release, tag or package upload. Keep Ollama optional and unchanged.",
+   "required": {
+     "asus_gpu_real_speech": false,
+     "frozen_app_gpu_and_ollama_on_asus": false,
+diff --git a/qa/windows_installer_smoke.ps1 b/qa/windows_installer_smoke.ps1
+--- a/qa/windows_installer_smoke.ps1
++++ b/qa/windows_installer_smoke.ps1
+@@ -2,48 +2,67 @@
+ $ErrorActionPreference = 'Stop'
+ if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Installer smoke test is restricted to disposable CI runners.' }
+ $repoTask = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+-$setupTask = Join-Path $repoTask 'dist\MeetingSplit_Setup_v0.8.6.exe'
++$setupTask = Join-Path $repoTask 'dist\MeetingSplit_Setup_v1.0.1.exe'
++$portableTask = Join-Path $repoTask 'dist\MeetingSplit'
+ $qaRootTask = Join-Path $repoTask 'work\installer-smoke'
+ $installTask = Join-Path $qaRootTask 'app'
+ $dataTask = Join-Path $qaRootTask 'data'
+ New-Item -ItemType Directory -Force $qaRootTask,$dataTask | Out-Null
+ Set-Content -LiteralPath (Join-Path $dataTask 'preserve.txt') -Value 'Synthetic data must survive uninstall.'
+ 
+-function Invoke-BoundedInstallerTask([string]$exeTask, [string[]]$argsTask) {
+-    $processTask = Start-Process -FilePath $exeTask -ArgumentList $argsTask -PassThru -WindowStyle Hidden
++function Invoke-BoundedInstallerTask([string]$stageTask, [string]$exeTask, [string[]]$argsTask) {
++    Write-Output "Starting installer QA stage: $stageTask"
++    $processTask = Start-Process -FilePath $exeTask -ArgumentList $argsTask -WorkingDirectory (Split-Path -LiteralPath $exeTask) -PassThru -WindowStyle Hidden
+     if (-not $processTask.WaitForExit(180000)) {
+         Stop-Process -Id $processTask.Id -Force
+-        throw 'Installer QA process timed out in 180 seconds.'
++        throw "Installer QA stage ${stageTask} timed out in 180 seconds."
+     }
+-    if ($processTask.ExitCode -ne 0) { throw "Installer QA exited with $($processTask.ExitCode)" }
++    if ($processTask.ExitCode -ne 0) { throw "Installer QA stage ${stageTask} exited with $($processTask.ExitCode)" }
++}
++
++function Confirm-InstalledPayloadTask {
++    $filesTask = @(Get-ChildItem -LiteralPath $portableTask -Recurse -File)
++    if (!$filesTask.Count) { throw 'No frozen portable payload to compare.' }
++    foreach ($fileTask in $filesTask) {
++        $relativeTask = [IO.Path]::GetRelativePath($portableTask,$fileTask.FullName)
++        $installedTask = Join-Path $installTask $relativeTask
++        if (!(Test-Path -LiteralPath $installedTask -PathType Leaf) -or
++            (Get-FileHash -LiteralPath $fileTask.FullName -Algorithm SHA256).Hash -ne
++            (Get-FileHash -LiteralPath $installedTask -Algorithm SHA256).Hash) {
++            throw "Installed payload differs: $relativeTask"
++        }
++    }
+ }
+ 
+ $argsTask = @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/NOICONS','/TASKS=""',
+     ('/DIR="'+$installTask+'"'),('/LOG="'+(Join-Path $qaRootTask 'install.log')+'"'))
+-Invoke-BoundedInstallerTask $setupTask $argsTask
++Invoke-BoundedInstallerTask 'clean-install' $setupTask $argsTask
++Confirm-InstalledPayloadTask
+ $exeTask = Join-Path $installTask 'MeetingSplit.exe'
+ if (-not (Test-Path -LiteralPath $exeTask)) { throw 'Clean install did not create the app.' }
+ if (-not (Test-Path -LiteralPath (Join-Path $installTask '_internal\docs\OPTIONAL_COMPONENTS.md'))) { throw 'Component/license notices missing.' }
+-Invoke-BoundedInstallerTask $exeTask @('--self-check',('"'+(Join-Path $qaRootTask 'frozen-check.json')+'"'))
++Invoke-BoundedInstallerTask 'self-check' $exeTask @('--self-check',('"'+(Join-Path $qaRootTask 'frozen-check.json')+'"'))
+ $checkTask = Get-Content -LiteralPath (Join-Path $qaRootTask 'frozen-check.json') -Raw | ConvertFrom-Json
++if ($checkTask.version -ne '1.0.1') { throw 'Wrong installed version.' }
+ if (-not $checkTask.packaged) { throw 'Self-check did not run from frozen application.' }
+ $env:QT_QPA_PLATFORM = 'offscreen'
+ $env:QTWEBENGINE_CHROMIUM_FLAGS = '--disable-gpu'
+ $uiReportTask = Join-Path $qaRootTask 'frozen-ui-check.json'
+-Invoke-BoundedInstallerTask $exeTask @('--ui-qa',('"'+$uiReportTask+'"'))
++Invoke-BoundedInstallerTask 'webengine-paint-and-teardown' $exeTask @('--ui-qa',('"'+$uiReportTask+'"'))
+ $uiCheckTask = Get-Content -LiteralPath $uiReportTask -Raw | ConvertFrom-Json
+-if (-not $uiCheckTask.ok) { throw 'Frozen WebEngine did not render the existing five-screen UI.' }
++if (-not $uiCheckTask.ok -or -not $uiCheckTask.teardown_complete) { throw 'Frozen WebEngine did not render the existing five-screen UI.' }
+ 
+ # Upgrade/reinstall over the test installation; no real user installation exists.
+-Invoke-BoundedInstallerTask $setupTask $argsTask
++Invoke-BoundedInstallerTask 'same-version-reinstall' $setupTask $argsTask
++Confirm-InstalledPayloadTask
+ if (-not (Test-Path -LiteralPath $exeTask)) { throw 'Reinstall lost the app.' }
+-Invoke-BoundedInstallerTask (Join-Path $installTask 'unins000.exe') @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
++Invoke-BoundedInstallerTask 'uninstall' (Join-Path $installTask 'unins000.exe') @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART')
+ if (Test-Path -LiteralPath $exeTask) { throw 'Uninstall did not remove the executable.' }
+ if (-not (Test-Path -LiteralPath (Join-Path $dataTask 'preserve.txt'))) { throw 'Uninstall removed data outside app folder.' }
+ 
+ @{
+     clean_install = $true; same_version_reinstall = $true; uninstall = $true
+-    external_data_preserved = $true; frozen_self_check = $checkTask; frozen_ui = $uiCheckTask
++    external_data_preserved = $true; installed_payload_matches_portable = $true; frozen_self_check = $checkTask; frozen_ui = $uiCheckTask
+     not_tested = @('interactive cancellation','upgrade from user-installed 0.8.5',
+         'optional runtime network installation','GPU inference on runner','SmartScreen/signing')
+ } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $qaRootTask 'installer-qa.json') -Encoding UTF8
+diff --git a/scripts/MeetingSplit.iss b/scripts/MeetingSplit.iss
+--- a/scripts/MeetingSplit.iss
++++ b/scripts/MeetingSplit.iss
+@@ -1,10 +1,11 @@
+ ; Inno Setup 6.5+; development QA only while release_gate.json remains blocked.
+ #define MyAppName "MeetingSplit"
+-#define MyAppVersion "1.0.0"
++#define MyAppVersion "1.0.1"
+ [Setup]
+ AppId={{DB612738-836F-4524-B199-FACE68AF3D52}
+ AppName={#MyAppName}
+ AppVersion={#MyAppVersion}
++VersionInfoVersion={#MyAppVersion}
+ AppPublisher=MeetingSplit
+ DefaultDirName={localappdata}\Programs\MeetingSplit
+ DefaultGroupName=MeetingSplit
+@@ -42,5 +43,5 @@
+ Name: "desktopicon"; Description: "{cm:DesktopShortcut}"; GroupDescription: "{cm:Shortcuts}"; Flags: unchecked
+ Name: "optionalcomponents"; Description: "{cm:OptionalComponents}"; GroupDescription: "{cm:Components}"; Flags: unchecked
+ [Run]
+-Filename: "{app}\MeetingSplit.exe"; Parameters: "--configure-components"; Tasks: optionalcomponents; Description: "{cm:ConfigureComponents}"; Flags: postinstall skipifsilent
+-Filename: "{app}\MeetingSplit.exe"; Tasks: not optionalcomponents; Description: "{cm:OpenApp}"; Flags: nowait postinstall skipifsilent
++Filename: "{app}\MeetingSplit.exe"; WorkingDir: "{app}"; Parameters: "--configure-components"; Tasks: optionalcomponents; Description: "{cm:ConfigureComponents}"; Flags: postinstall skipifsilent
++Filename: "{app}\MeetingSplit.exe"; WorkingDir: "{app}"; Tasks: not optionalcomponents; Description: "{cm:OpenApp}"; Flags: nowait postinstall skipifsilent
+diff --git a/scripts/compilar_windows.bat b/scripts/compilar_windows.bat
+--- a/scripts/compilar_windows.bat
++++ b/scripts/compilar_windows.bat
+@@ -1,7 +1,7 @@
+ @echo off
+ setlocal EnableExtensions
+ cd /d "%~dp0\.."
+-set "RELEASE=1.0.0"
++set "RELEASE=1.0.1"
+ set "PORTABLE_BASENAME=MeetingSplit-v%RELEASE%-Windows-portable"
+ if /I "%~1"=="--portable-only" set "PORTABLE_BASENAME=%PORTABLE_BASENAME%-candidate"
+ rem Only this build process: avoid harvesting unrelated Poppler/ICU DLLs from host PATH.
+diff --git a/scripts/instalar.bat b/scripts/instalar.bat
+--- a/scripts/instalar.bat
++++ b/scripts/instalar.bat
+@@ -2,7 +2,7 @@
+ setlocal
+ cd /d "%~dp0\.."
+ echo.
+-echo MEETINGSPLIT 0.8.18 - Preparar entorno local de desarrollo
++echo MEETINGSPLIT 1.0.1 - Preparar entorno local de desarrollo
+ where py >NUL 2>NUL
+ if errorlevel 1 (
+   echo Se requiere el lanzador Python y Python 3.14.10 x64.
+diff --git a/scripts/windows_version.txt b/scripts/windows_version.txt
+--- a/scripts/windows_version.txt
++++ b/scripts/windows_version.txt
+@@ -1,7 +1,7 @@
+ VSVersionInfo(
+   ffi=FixedFileInfo(
+-    filevers=(1, 0, 0, 0),
+-    prodvers=(1, 0, 0, 0),
++    filevers=(1, 0, 1, 0),
++    prodvers=(1, 0, 1, 0),
+     mask=0x3f, flags=0x0, OS=0x40004, fileType=0x1,
+     subtype=0x0, date=(0, 0)
+   ),
+@@ -9,11 +9,11 @@
+     StringFileInfo([
+       StringTable('040904B0', [
+         StringStruct('FileDescription', 'MeetingSplit'),
+-        StringStruct('FileVersion', '1.0.0'),
++        StringStruct('FileVersion', '1.0.1'),
+         StringStruct('InternalName', 'MeetingSplit'),
+         StringStruct('OriginalFilename', 'MeetingSplit.exe'),
+         StringStruct('ProductName', 'MeetingSplit'),
+-        StringStruct('ProductVersion', '1.0.0')
++        StringStruct('ProductVersion', '1.0.1')
+       ])
+     ]),
+     VarFileInfo([VarStruct('Translation', [1033, 1200])])
+diff --git a/ui/index.html b/ui/index.html
+--- a/ui/index.html
++++ b/ui/index.html
+@@ -27,7 +27,7 @@
+       </a>
+       <div class="security-mark"><span class="green-dot"></span><span>ARCHIVOS EN TU EQUIPO</span></div>
+       <p>Privacidad por diseño. Tus grabaciones no se envían a servidores.</p>
+-      <div class="sidebar-identity"><span>MS / DESKTOP</span><span>v1.0.0</span></div>
++      <div class="sidebar-identity"><span>MS / DESKTOP</span><span>v1.0.1</span></div>
+     </div>
+   </aside>
+   <div class="main-shell">
+@@ -35,7 +35,7 @@
+       <div class="page-position"><span class="location-kicker">MEETINGSPLIT</span><span class="crumb">/</span><span id="page-crumb">Inicio</span></div>
+       <div class="top-right"><div class="ui-language-control" role="group" aria-label="Interface language" id="ui-language-control">
+         <span class="language-label" id="language-label">LANGUAGE</span><button type="button" class="ui-lang-btn selected" id="lang-en" data-locale="en" aria-pressed="true" lang="en">EN</button><span class="lang-rule" aria-hidden="true">/</span><button type="button" class="ui-lang-btn" id="lang-es" data-locale="es" aria-pressed="false" lang="es">ES</button>
+-      </div><span class="gold-separator"></span><span class="privacy-badge"><span class="green-dot"></span> PROCESAMIENTO LOCAL</span><span class="version-chip">EDICIÓN PRIVADA · v1.0.0</span></div>
++      </div><span class="gold-separator"></span><span class="privacy-badge"><span class="green-dot"></span> PROCESAMIENTO LOCAL</span><span class="version-chip">EDICIÓN PRIVADA · v1.0.1</span></div>
+     </header>
+     <main id="screen-container" tabindex="-1">
+       <!-- One individual view is present at a time; navigation never stacks pages vertically. -->
+diff --git a/ui/locales.js b/ui/locales.js
+--- a/ui/locales.js
++++ b/ui/locales.js
+@@ -1,4 +1,4 @@
+-// MeetingSplit v1.0.0 — UI translations. Spanish originals are the keys; English is the initial UI locale.
++// MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
+ // This UI language preference does NOT change meeting audio language or report language.
+ window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+   'Opcional. Necesita transcripción, Ollama y qwen3.5:9b.':'Optional. Requires transcription, Ollama and qwen3.5:9b.',
+@@ -32,7 +32,7 @@
+   "ARCHIVOS EN TU EQUIPO": "FILES STAY ON YOUR PC",
+   "Privacidad por diseño. Tus grabaciones no se envían a servidores.": "Private by design. Your recordings never leave your device.",
+   "PROCESAMIENTO LOCAL": "LOCAL PROCESSING",
+-  "EDICIÓN PRIVADA · v1.0.0": "PRIVATE EDITION · v1.0.0",
++  "EDICIÓN PRIVADA · v1.0.1": "PRIVATE EDITION · v1.0.1",
+   "TU VOZ. TU INFORMACIÓN. TU CONTROL.": "YOUR VOICE. YOUR DATA. YOUR CONTROL.",
+   "Cada palabra cuenta.": "Every word matters.",
+   "Cada decisión permanece.": "Every decision stays.",

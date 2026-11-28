@@ -1,0 +1,159 @@
+name: Meeting Split 1.0.1 owner Windows QA
+on:
+  push:
+    branches: [qa/owner-1.0.1]
+    paths: ['.github/workflows/owner-101-windows.yml']
+permissions:
+  contents: read
+concurrency:
+  group: meetingsplit-owner-101
+  cancel-in-progress: false
+jobs:
+  windows:
+    if: github.repository == 'kl4ne/meetingsplit' && github.event_name == 'push' && github.ref == 'refs/heads/qa/owner-1.0.1'
+    runs-on: windows-2022
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: source
+    steps:
+      - name: Keep clean LF checkouts for exact patch verification
+        shell: pwsh
+        working-directory: .
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          path: qa-bundle
+      - uses: actions/checkout@v4
+        with:
+          repository: kl4ne/meetingsplit
+          ref: 1ee5b208690fbe0e92d369b84f61fb8fdc8a55f9
+          persist-credentials: false
+          path: source
+      - name: Apply only the verified private patch
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ((git rev-parse HEAD) -ne '1ee5b208690fbe0e92d369b84f61fb8fdc8a55f9') { throw 'Unexpected base' }
+          if (git status --porcelain) { throw 'Unexpected dirty source' }
+          $patch = Join-Path $env:GITHUB_WORKSPACE 'qa-bundle/qa/owner-101/MeetingSplit-1.0.1-owner-candidate.patch'
+          $expected = '61f0f37271a2600ca33893d3b9ccf4f4ee4f476c7845e3f1c14c37fa18f3e7c8'
+          if ((Get-FileHash -LiteralPath $patch -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Wrong patch digest' }
+          git apply --check $patch
+          git apply $patch
+          $gate = Get-Content qa/release_gate.json -Raw | ConvertFrom-Json
+          if ($gate.release_allowed -ne $false) { throw 'Public release must stay blocked' }
+          if (@($gate.required.PSObject.Properties | Where-Object { $_.Value -ne $false }).Count -ne 0) { throw 'Unexpected acceptance gate' }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: 'x64'
+          cache: 'pip'
+          cache-dependency-path: source/requirements.txt
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --upgrade 'pip==26.3'
+          .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+          choco install ffmpeg --yes --no-progress
+          # Installer tooling is needed only for an explicit packaging run.
+          # Chocolatey .exe shims cannot be copied into the binary package.
+          $packageDir = Join-Path $env:ChocolateyInstall 'lib\ffmpeg'
+          $ffmpeg = Get-ChildItem -Path $packageDir -Recurse -File -Filter 'ffmpeg.exe' |
+            Select-Object -First 1 -ExpandProperty FullName
+          $ffprobe = Get-ChildItem -Path $packageDir -Recurse -File -Filter 'ffprobe.exe' |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $ffmpeg -or -not $ffprobe) { throw 'Chocolatey FFmpeg binaries not found' }
+          New-Item -ItemType Directory -Force 'bin' | Out-Null
+          Copy-Item -LiteralPath $ffmpeg -Destination 'bin\ffmpeg.exe' -Force
+          Copy-Item -LiteralPath $ffprobe -Destination 'bin\ffprobe.exe' -Force
+          .\bin\ffmpeg.exe -version | Select-Object -First 1
+          .\bin\ffprobe.exe -version | Select-Object -First 1
+      - name: Preflight pinned build runtime
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe qa/check_build_runtime.py
+      - name: Prepare verified LGPL FFmpeg and source-built PyAV
+        shell: pwsh
+        run: ./scripts/prepare_lgpl_media.ps1
+      - name: Compile Windows portable review candidate only
+        shell: cmd
+        run: scripts\compilar_windows.bat --portable-only
+      - name: Validate exact extracted ZIP and record checksum
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $packages = @(Get-ChildItem dist -File -Filter 'MeetingSplit-v*-Windows-portable-candidate.zip')
+          if ($packages.Count -ne 1) { throw 'Expected exactly one portable ZIP' }
+          $zip = $packages[0]
+          if ($zip.Name -ne 'MeetingSplit-v1.0.1-Windows-portable-candidate.zip') { throw 'Incorrect portable name' }
+          if (@(Get-ChildItem dist -File -Filter '*Setup*.exe').Count -ne 0) { throw 'Installer is prohibited' }
+          $root = Join-Path $env:RUNNER_TEMP 'meetingsplit-portable'
+          Expand-Archive -LiteralPath $zip.FullName -DestinationPath $root
+          .\.venv\Scripts\python.exe qa/native_inventory.py $root --output build/extracted-native-inventory.json
+          if ($LASTEXITCODE -ne 0) { throw 'Extracted inventory failed' }
+          .\.venv\Scripts\python.exe -c "import json,pathlib; a=json.loads(pathlib.Path('build/native-inventory.json').read_text(encoding='utf-8')); b=json.loads(pathlib.Path('build/extracted-native-inventory.json').read_text(encoding='utf-8')); assert a['files']==b['files'], 'ZIP differs from audited frozen package'; print('Exact frozen file inventory verified:', b['file_count'])"
+          if ($LASTEXITCODE -ne 0) { throw 'Extracted files differ' }
+          $exe = Join-Path $root 'MeetingSplit.exe'
+          $result = Join-Path $env:RUNNER_TEMP 'meetingsplit-portable-self-check.json'
+          $process = Start-Process -FilePath $exe -ArgumentList @('--self-check', ('"' + $result + '"')) -PassThru -WindowStyle Hidden
+          if (-not $process.WaitForExit(60000)) { Stop-Process -Id $process.Id -Force; throw 'Extracted executable self-check timed out' }
+          if ($process.ExitCode -ne 0 -or -not (Test-Path -LiteralPath $result)) { throw 'Extracted executable self-check failed' }
+          $check = Get-Content -LiteralPath $result -Raw | ConvertFrom-Json
+          if ($check.version -ne '1.0.1' -or -not $check.packaged -or -not $check.offline) { throw 'Unexpected extracted executable metadata' }
+          if ($check.python -ne '3.14.10') { throw 'Unexpected frozen Python' }
+          if ($check.openssl -notmatch '^OpenSSL (\d+\.\d+\.\d+)') { throw 'Unknown OpenSSL' }
+          if ([version]$Matches[1] -lt [version]'3.5.9' -or [version]$check.sqlite -lt [version]'3.50.4') { throw 'Frozen runtime security floor failed' }
+          Copy-Item -LiteralPath $result -Destination build/portable-self-check.json
+          $hash = (Get-FileHash -LiteralPath $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath ($zip.FullName + '.sha256') -Value "$hash  $($zip.Name)" -Encoding ascii
+          $receipt = @{ source_sha = '1ee5b208690fbe0e92d369b84f61fb8fdc8a55f9'; qa_sha = $env:GITHUB_SHA; version = $check.version; zip_name = $zip.Name; zip_sha256 = $hash; zip_bytes = $zip.Length; extracted_inventory_verified = $true; self_check = $check; release_allowed = $false; editorial_acceptance = $false; scope = 'owner-use portable candidate; minutes not accepted; no public release; Windows owner binary transcript and audio regressions outstanding' }
+          $receipt | ConvertTo-Json -Depth 12 | Set-Content build/portable-receipt.json -Encoding UTF8
+          Get-Content build/portable-receipt.json
+      - name: Compile Setup from the matched portable payload
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $iscc = 'C:\Program Files (x86)\Inno Setup 6\ISCC.exe'
+          if (!(Test-Path -LiteralPath $iscc)) { throw 'Runner has no Inno Setup compiler' }
+          & $iscc scripts/MeetingSplit.iss
+      - name: Verify clean install, UI, reinstall, uninstall, and output hashes
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          & qa/windows_installer_smoke.ps1
+          $setup = Get-Item -LiteralPath dist/MeetingSplit_Setup_v1.0.1.exe
+          $sha = (Get-FileHash -LiteralPath $setup.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath ($setup.FullName + '.sha256') -Value "$sha  $($setup.Name)" -Encoding ascii
+      - name: Seal executables and receipts before uploading
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $handoff = Join-Path $env:RUNNER_TEMP 'meetingsplit-owner-101.zip'
+          $sealed = Join-Path $env:RUNNER_TEMP 'MeetingSplit-101-owner-package.msseal'
+          $pkg = @(
+            'dist/MeetingSplit-v1.0.1-Windows-portable-candidate.zip',
+            'dist/MeetingSplit-v1.0.1-Windows-portable-candidate.zip.sha256',
+            'dist/MeetingSplit_Setup_v1.0.1.exe',
+            'dist/MeetingSplit_Setup_v1.0.1.exe.sha256',
+            'build/portable-receipt.json', 'build/native-inventory.json',
+            'build/native-provenance.json', 'work/installer-smoke/installer-qa.json'
+          )
+          foreach ($p in $pkg) {
+            if (!(Test-Path -LiteralPath $p -PathType Leaf)) { throw "Missing QA payload: $p" }
+          }
+          Compress-Archive -LiteralPath $pkg -DestinationPath $handoff -CompressionLevel NoCompression
+          $bundle = Join-Path $env:GITHUB_WORKSPACE 'qa-bundle/qa/owner-101'
+          node (Join-Path $bundle 'seal-owner-artifact.mjs') (Join-Path $bundle 'recipient-public.pem') $handoff $sealed
+          if (!(Test-Path -LiteralPath $sealed -PathType Leaf)) { throw 'Sealed archive missing' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeetingSplit-101-sealed-owner-qa
+          path: ${{ runner.temp }}/MeetingSplit-101-owner-package.msseal
+          retention-days: 7
+          if-no-files-found: error

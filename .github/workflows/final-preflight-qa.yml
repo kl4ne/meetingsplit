@@ -24,7 +24,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python -m pip check
       - name: Validate inventory and release guard regressions
-        run: python -m pytest -q -rs tests/test_native_input_review.py tests/test_native_inventory.py tests/test_native_provenance.py tests/test_release_gate_strict.py tests/test_lgpl_build_gate.py
+        run: python -m pytest -q -rs tests/test_package_assets.py tests/test_native_input_review.py tests/test_native_inventory.py tests/test_native_provenance.py tests/test_release_gate_strict.py tests/test_lgpl_build_gate.py
       - name: Inspect exact installed wheel inputs only
         run: python -m qa.native_input_review
       - name: Check source PDF and multimedia availability offline

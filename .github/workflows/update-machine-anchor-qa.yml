@@ -1,0 +1,23 @@
+name: Machine rollback anchor focused QA
+on:
+  push:
+    branches: [feature/update-machine-anchor]
+    paths: ['.github/workflows/update-machine-anchor-qa.yml', 'engine/update_machine_anchor.py', 'tests/test_update_machine_anchor.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install test dependency
+        run: python -m pip install "pytest>=8,<10"
+      - name: Verify fail-closed machine anchor reader policy
+        run: python -m pytest -q -rs tests/test_update_machine_anchor.py

@@ -1,0 +1,55 @@
+name: Accumulated 1.0.1 Windows regression after test contract correction
+on:
+  push:
+    branches: [fix/101-zip-staging-audit]
+    paths: ['.github/workflows/stability-regression-confirmation.yml']
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: 'x64'
+          cache: 'pip'
+          cache-dependency-path: requirements.txt
+      - name: Install build dependencies
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --upgrade 'pip==26.3'
+          .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+          choco install ffmpeg --yes --no-progress
+          # Locate the real test binaries, not Chocolatey shims.
+          $packageDir = Join-Path $env:ChocolateyInstall 'lib\ffmpeg'
+          $ffmpeg = Get-ChildItem -Path $packageDir -Recurse -File -Filter 'ffmpeg.exe' |
+            Select-Object -First 1 -ExpandProperty FullName
+          $ffprobe = Get-ChildItem -Path $packageDir -Recurse -File -Filter 'ffprobe.exe' |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $ffmpeg -or -not $ffprobe) { throw 'Chocolatey FFmpeg binaries not found' }
+          New-Item -ItemType Directory -Force 'bin' | Out-Null
+          Copy-Item -LiteralPath $ffmpeg -Destination 'bin\ffmpeg.exe' -Force
+          Copy-Item -LiteralPath $ffprobe -Destination 'bin\ffprobe.exe' -Force
+          .\bin\ffmpeg.exe -version | Select-Object -First 1
+          .\bin\ffprobe.exe -version | Select-Object -First 1
+      - name: Python engine and integration tests
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m pytest -q --ignore=tests/test_ui_language.py --ignore=tests/test_ui_navigation.py
+      - name: Verify installer version support without launching Setup
+        shell: pwsh
+        run: ./qa/test_windows_package_version.ps1
+      - name: Browser UI regression tests
+        shell: pwsh
+        run: |
+          .\.venv\Scripts\python.exe -m pip install playwright
+          .\.venv\Scripts\python.exe -m playwright install chromium
+          $env:CHROMIUM_BINARY = .\.venv\Scripts\python.exe -c "from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()"
+          .\.venv\Scripts\python.exe -m pytest -q tests/test_ui_language.py tests/test_ui_navigation.py tests/test_paypal_support.py
+

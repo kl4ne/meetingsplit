@@ -13,3 +13,7 @@ Tests eb4d0ad and 0955914; initial workflow 35b61fd, run #46232528391 job 141251
 ## Next
 
 Confirm export retry, test worker and visual/document interoperability, consolidate with new main and retain history/dictionary. Proceed with batch recordings, provider architecture, and final native/security/licensing/installer gates. Paused Ollama/diarization remain unchanged.
+
+## Second PDF attempt and isolated diagnosis
+
+Run #46232685697 job 141251777094 completed failure: 40 passed, 2 failed in 5.71s. Explicit QPainter/QTextLayout pagination still produces empty text in pypdf for short fixture and incomplete extraction for 350-segment fixture. Word/native checks remain passing; PDF acceptance not established. No more renderer guesses. QA-only diagnostic 55cfe65, workflow 22a7d72, [46232845961](https://github.com/kl4ne/meetingsplit/actions/runs/46232845961) in_progress. Compares direct QPainter text and candidate PDF, reports Qt font resolution, raw glyph support, content operators and PDFium text/raster dark pixels alongside pypdf. Uses synthetic content only, no package upload. Determine root cause before changing export; if Qt fails font/rendering independent of our layout, evaluate a documented alternative with explicit dependency/license/native review. Do not weaken PDF extraction tests. PR #13 merged; main postmerge #46232565332 succeeded (512 passed, 2 skipped, 10 version checks). Main docs checkpoint 726731e7d5d3f5f1a08670c303b1c0a3ea4919f6. No installer generated.

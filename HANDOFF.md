@@ -1,3 +1,9 @@
+# Fase 5 — almacenamiento seguro bajo MSIX (29 nov. 2026)
+
+Qt 46278728902 sigue compilando fixture. Probe almacenamiento 04890f1/2e45445, CI 46278933356 activo: compara mismo módulo desktop/storage.py 1.0.2 fuera/dentro de identidad MSIX ficticia, bus nativo/efectivo, carpeta local, bloqueo nube y casos USB/red simulados. No cambia política ni aplicación real; disco virtual no demuestra hardware físico. Próximo: verificar ambos resultados. Community-1 espera acceso personal; 1.0.2 intacta, sin servicios de pago contratados, release_allowed=false.
+
+---
+
 # Fase 5 — actualización MSIX sintética aprobada (29 nov. 2026)
 
 Run 46278547967 success: upgrade ficticio conserva HKCU, familia y SHA256 externo; desinstalación conserva datos. Nuevo probe Qt 68af7bc/2278cff, CI 46278728902 activo: WebEngine local, QSettings entre dos activaciones, import QtMultimedia bajo identidad MSIX ficticia. No MeetingSplit real, migración Inno, GPU, audio físico ni firma de producción. Community-1 espera acceso personal. 1.0.2 intacta, sin servicios de pago contratados, release_allowed=false.

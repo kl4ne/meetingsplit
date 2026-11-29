@@ -1,3 +1,9 @@
+# Fase 5 — cierre privado durante ausencia del propietario (29 nov. 2026)
+
+Propietario solicita avanzar con instrucciones «continúa» de otra persona; no amplían autorizaciones. PR #30 de fuente exacta 1.0.2 ab3f9169a245af1d70050d79583104a9d1807aee, CI 46267898291 en curso. Matriz de cierre y orden de trabajo: docs/PRIVATE_1_0_2_COMPLETION.md, commit 3cee65c. Siguiente: verificar y fusionar PR #30 tras CI verde; guía de uso/recuperación y revisión de evidencia existente, no nuevos paquetes ni modificación de instalación. Mantener actualizador deshabilitado, Ollama editorial/diarización pausados y release_allowed=false. Confirmación NVIDIA registrada en 884d8f5.
+
+---
+
 # Fase 5 — 1.0.2 probada por el propietario (29 nov. 2026)
 
 El propietario confirmó que acaba de probar MeetingSplit 1.0.2 y que le funciona todo muy bien. Se registra como valoración positiva de uso privado, no como aceptación formal de cada función: no detalló equipo, archivos, duración, GPU, pruebas individuales ni hashes. Preservar este candidato y respaldo 1.0.1; no repetir compilación ni modificar funcionalidades sin necesidad. Próximo trabajo, si se solicita: revisar recibos privados y documentar pruebas pendientes específicas. Mantener Ollama editorial/diarización pausados, actualizador deshabilitado, firma y revisión cualificada pendientes y release_allowed=false.

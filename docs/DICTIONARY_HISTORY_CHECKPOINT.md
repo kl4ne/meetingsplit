@@ -23,3 +23,7 @@ No claim that all five phases are complete. Next focus on terminal QA and docume
 ## Terminal targeted QA
 
 Run #46232025431 job 141249723670 passed: 49 engine/native in 3.25s and 11 browser in 21.83s. Consolidate on integrate/dictionary-history from exact main b1be6063, exclude the temporary workflow; wire new browser test into ordinary PR QA. No packaging or release; full PR CI required before merge. Next document export core on independent branch.
+
+## Source integration completed
+
+PR #13 merged at 435f8100d6f8c3a664c80786fa6e654404aac933. Final CI #46232218854 exact candidate 86ecce47012fc1344e88191c1b1894847d88e5a6: 512 passed, 2 skipped in 27.99s; 14 browser passed in 20.42s; 10 version checks; no broken requirements or known Python vulnerabilities. Postmerge #46232565332 running. No binary or version change. Document exports branch independent; preserve dictionary/history when consolidating shared files.

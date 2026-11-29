@@ -1,0 +1,48 @@
+{
+  "schema": 1,
+  "scope": "QA only; not authorized for redistribution or application integration",
+  "runtime": {
+    "name": "sherpa-onnx",
+    "version": "2.0.3",
+    "filename": "sherpa_onnx-2.0.3-cp314-cp314-win_amd64.whl",
+    "sha256": "8fd88f9758ff544095a0eed8a991acbf8ae97b696afcd4de453d1db810c4c733",
+    "source": "https://pypi.org/project/sherpa-onnx/2.0.3/",
+    "license": "Apache-2.0",
+    "status": "metadata from prior feasibility review; installed runtime and transitive deps not verified"
+  },
+  "segmentation": {
+    "name": "sherpa-onnx-pyannote-segmentation-3-0.tar.bz2",
+    "asset_id": 197666131,
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2",
+    "bytes": 6958444,
+    "sha256": "24615ee884c897d9d2ba09bb4d30da6bb1b15e685065962db5b02e76e4996488",
+    "hash_basis": "corroborated by public third-party mirrors; official GitHub asset digest null; verify downloaded official bytes",
+    "license": "MIT upstream model; review exact archive notices",
+    "license_url": "https://huggingface.co/pyannote/segmentation-3.0/blob/main/LICENSE",
+    "model_member": "sherpa-onnx-pyannote-segmentation-3-0/model.onnx",
+    "model_sha256": "220ad67ca923bef2fa91f2390c786097bf305bceb5e261d4af67b38e938e1079",
+    "model_bytes": 5992913
+  },
+  "embedding": {
+    "name": "wespeaker_en_voxceleb_CAM++.onnx",
+    "asset_id": 767236054,
+    "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/wespeaker_en_voxceleb_CAM%2B%2B.onnx",
+    "bytes": 29281636,
+    "sha256": "7acd352a0372de23ce49379b02864833b7f3f501b4ea25248fc977389f08e5fc",
+    "hash_basis": "official GitHub release asset digest 2026-11-19",
+    "license": "CC-BY-4.0 per upstream VoxCeleb weights policy; attribution and conversion notices required",
+    "license_url": "https://github.com/wenet-e2e/wespeaker/blob/master/docs/pretrained.md",
+    "conversion": "https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.3/scripts/wespeaker/run.sh",
+    "status": "exact downloaded bytes and embedded metadata not yet inspected"
+  },
+  "acceptance": {
+    "der_max": 0.2,
+    "cpu_rtf_max": 1,
+    "peak_ram_bytes_max": 2147483648,
+    "collar_seconds": 0,
+    "include_overlap": true,
+    "local_inference_required": true,
+    "not_legal_clearance": true
+  },
+  "release_allowed": false
+}

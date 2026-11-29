@@ -17,3 +17,7 @@ tests/test_speaker_alignment.py commit 93a4fa353c7d72f0c4f3476583a7ea82d5847f0f 
 ## Next step
 
 Confirm exact terminal logs. Then review viable offline diarization models from current upstream documentation, exact weights and licenses, runtime compatibility (including Python 3.14 vs isolated alternative), hardware and consent. Choose no model until these constraints are evaluated. Establish independent reference audio and metrics including speaker continuity, overlap/unknown cases, DER and resource usage before one bounded comparative test. Do not call alignment real diarization; do not add UI/export changes or force a transcription rerun. Preserve main, release gate, Ollama, old installed 1.0.1. 
+
+## Terminal verification
+
+Run #46220978770, job 141215378076, completed success. Exact log: 2026-11-29T03:34:46.3373043Z 31 passed in 0.11s. No inference or new package. Next model feasibility review only. Main unchanged; no merge of prototype. The default 80% is provisional and will require empirical calibration.

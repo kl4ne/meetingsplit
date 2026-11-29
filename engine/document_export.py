@@ -112,8 +112,7 @@ def write_pdf(path,title,meta,blocks,task):
                                QFontDatabase,QFontInfo,QRawFont)
     if QGuiApplication.instance() is None:
         raise RuntimeError('PDF export needs the desktop Qt application')
-    # Windows offscreen without a font database produces only glyph outlines.
-    # Refuse that environment rather than publish a non-searchable document.
+    # Fontless offscreen Qt can emit outlines instead of searchable text.
     families={family.casefold() for family in QFontDatabase.families()}
     if 'arial' not in families:
         raise RuntimeError('PDF export requires the installed Arial font in a native Qt session')
@@ -121,127 +120,7 @@ def write_pdf(path,title,meta,blocks,task):
         font=QFont('Arial',11)
         font.setBold(bold)
         raw=QRawFont.fromFont(font)
-        if QFontInfo(font).family().casefold()!='arial' or not raw.isValid() or not all(raw.supportsCharacter(c) for c in 'Aáñéü
-    writer.setCreator('MeetingSplit')
-    writer.setTitle(title)
-    writer.setPdfVersion(QPagedPaintDevice.PdfVersion.PdfVersion_1_4)
-    writer.setResolution(72)
-    if not writer.setPageSize(QPageSize(QPageSize.PageSizeId.Letter)):
-        raise RuntimeError('Cannot configure PDF paper')
-    if not writer.setPageMargins(QMarginsF(19.05,19.05,19.05,19.05),QPageLayout.Unit.Millimeter):
-        raise RuntimeError('Cannot configure PDF margins')
-    painter=QPainter()
-    if not painter.begin(writer):
-        raise RuntimeError('Cannot start PDF painter')
-    try:
-        width,height=painter.viewport().width()-8,painter.viewport().height()-8
-        if width<=0 or height<=0:
-            raise RuntimeError('Invalid PDF drawing area')
-        y=4.
-        for text,kind in [(title,'title'),(meta,'meta')]+[(line,'body') for line in blocks]:
-            task.check()
-            font=QFont('Arial')
-            font.setPointSizeF({'title':18.,'meta':10.,'body':11.}[kind])
-            font.setBold(kind=='title')
-            painter.setFont(font)
-            painter.setPen(QColor({'title':'#203951','meta':'#4D6072','body':'#202020'}[kind]))
-            # Each QTextLayout line is positioned independently so a paragraph
-            # longer than a page can continue without clipping.
-            import re
-            for line_text in re.split(r'\r\n|\r|\n',text):
-                layout=QTextLayout(line_text,font,writer)
-                options=QTextOption()
-                options.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
-                layout.setTextOption(options)
-                layout.beginLayout()
-                lines=[]
-                while True:
-                    line=layout.createLine()
-                    if not line.isValid():break
-                    line.setLineWidth(width)
-                    line.setPosition(QPointF(0,0))
-                    lines.append(line)
-                layout.endLayout()
-                if not lines:
-                    y+=font.pointSizeF()*1.3
-                for line in lines:
-                    task.check()
-                    line_height=max(line.height(),font.pointSizeF()*1.25)
-                    if y+line_height>height:
-                        if not writer.newPage():
-                            raise RuntimeError('Cannot create next PDF page')
-                        y=4.
-                    line.draw(painter,QPointF(4,y))
-                    y+=line_height
-            y+={'title':8.,'meta':12.,'body':6.}[kind]
-        task.check()
-    finally:
-        painter.end()
-    del painter
-    del writer
-    task.check()
-    with Path(path).open('rb') as stream:
-        if not stream.read(5)==b'%PDF-':
-            raise RuntimeError('PDF creation failed')
-        stream.seek(max(0,Path(path).stat().st_size-2048))
-        if b'%%EOF' not in stream.read():
-            raise RuntimeError('PDF output incomplete')
-
-
-def export_documents(folder,base,formats,language='es',include_timestamps=True,*,
-                     revision=None,expected_transcript_hash,expected_revision_hash=None,
-                     progress=lambda *_:None,cancel=None):
-    """Publish one independent export directory; originals/revisions/ZIP immutable."""
-    from desktop.storage import validate_local_folder
-    from .job import _job_lock,_project_folder,_write_json,_sha256
-    task=cancel or Cancellation()
-    if (not isinstance(formats,list) or not formats or any(type(f) is not str or f not in NAMES for f in formats)
-            or len(set(formats))!=len(formats)):
-        raise ValueError('Invalid document formats')
-    base=validate_local_folder(Path(base))
-    folder=_project_folder(folder,base)
-    with _job_lock(folder):
-        progress('Verificando transcripción para exportación',10)
-        original=load_editor_snapshot(folder,task)
-        if original['source_transcript_sha256']!=expected_transcript_hash:
-            raise ValueError('Original transcript changed; reopen export')
-        if revision is None:
-            if expected_revision_hash is not None:
-                raise ValueError('Unexpected revision digest')
-            snapshot=original
-        else:
-            snapshot=load_revision_snapshot(folder,revision,original=original,cancel=task)
-            if snapshot['revision_receipt_sha256']!=expected_revision_hash:
-                raise ValueError('Manual revision changed; reopen export')
-        title,meta,blocks=document_lines(snapshot,language,include_timestamps)
-        with tempfile.TemporaryDirectory(prefix='.document-',dir=folder) as root:
-            staged=Path(root)/'ready'
-            staged.mkdir()
-            hashes={}
-            for fmt in formats:
-                task.check()
-                progress('Exportando '+fmt.upper(),40)
-                path=staged/NAMES[fmt]
-                (write_docx if fmt=='docx' else write_pdf)(path,title,meta,blocks,task)
-                hashes[path.name]=_sha256(path,task)
-            current=load_editor_snapshot(folder,task)
-            if current!=original:
-                raise ValueError('Original transcript changed during export')
-            if revision is not None and load_revision_snapshot(folder,revision,original=current,cancel=task)!=snapshot:
-                raise ValueError('Revision changed during export')
-            _write_json(staged/'EXPORTACION_DOCUMENTOS.json',{
-                'schema':1,'source_transcript_sha256':expected_transcript_hash,
-                'revision':revision,'revision_receipt_sha256':expected_revision_hash,
-                'segment_count':len(blocks),'language':language,'include_timestamps':include_timestamps,
-                'output_sha256':hashes,'original_job_unchanged':True,'ai_generated':False})
-            task.check()
-            target=folder/('DOCUMENTOS-'+uuid.uuid4().hex)
-            if target.exists() or target.is_symlink():
-                raise FileExistsError(str(target))
-            staged.rename(target)
-    progress('Documentos exportados',100)
-    return target
-):
+        if QFontInfo(font).family().casefold()!='arial' or not raw.isValid() or not all(raw.supportsCharacter(code) for code in (65,225,241,233,252,36)):
             raise RuntimeError('PDF export requires a usable Unicode Arial font')
     writer=QPdfWriter(str(path))
     writer.setCreator('MeetingSplit')

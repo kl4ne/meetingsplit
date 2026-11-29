@@ -1,0 +1,174 @@
+"""Sequential, persisted batch processing using independent ordinary MeetingSplit jobs."""
+from __future__ import annotations
+import json
+from pathlib import Path
+import re
+import uuid
+from .control import Cancellation,JobCancelled
+from . import job
+
+MAX_RECORDINGS=100
+BATCH=re.compile(r'MeetingSplitQueue-([0-9a-f]{32})')
+OPTIONS=frozenset(('action','format','minutes','overlap','model','input_language','report','report_language',
+    'zip_output','preserve_cpu_quality','provider','plan','split_mode','normalize_audio','noise_reduction_db',
+    'silence_review','isolated_inference'))
+
+
+def _base(path):
+    from desktop.storage import validate_local_folder
+    return validate_local_folder(Path(path))
+
+
+def _save(queue,state):
+    job._write_json(queue/'queue.json',state)
+
+
+def _source(path,task):
+    p=Path(path).expanduser()
+    if p.is_symlink():
+        raise ValueError('Queued source cannot be a symbolic link')
+    p=p.resolve(strict=True)
+    if not p.is_file() or p.suffix.lower() not in job.ALLOWED or p.stat().st_size<=0:
+        raise ValueError('Invalid queued recording')
+    before=job._source_identity(p)
+    digest=job._sha256(p,task)
+    job._check_source(p,before)
+    return p,digest,before[0]
+
+
+def create_batch(base,recordings,settings,task=None):
+    """Validate every recording before publishing a durable queue; no processing yet."""
+    task=task or Cancellation()
+    base=_base(base)
+    if not isinstance(recordings,list) or not 1<=len(recordings)<=MAX_RECORDINGS:
+        raise ValueError('Select 1–100 recordings')
+    if not isinstance(settings,dict) or set(settings)-OPTIONS:
+        raise ValueError('Unsupported batch settings')
+    ident=uuid.uuid4().hex
+    entries=[]
+    seen=set()
+    for index,source in enumerate(recordings,1):
+        task.check()
+        path,digest,size=_source(source,task)
+        if digest in seen:
+            raise ValueError('Duplicate recording content in batch')
+        seen.add(digest)
+        config=dict(settings,file=str(path),output=str(base),local_summary=False)
+        job._validate(config)
+        entries.append({'index':index,'source':str(path),'sha256':digest,'bytes':size,
+            'folder':f'MeetingSplit-batch-{ident}-{index:03d}','status':'queued'})
+    queue=base/f'MeetingSplitQueue-{ident}'
+    queue.mkdir(exist_ok=False)
+    _save(queue,{'schema':1,'id':ident,'status':'queued','settings':settings,'entries':entries})
+    return queue
+
+
+def _load(queue,base):
+    queue=Path(queue)
+    if queue.is_symlink() or not BATCH.fullmatch(queue.name) or queue.resolve().parent!=base:
+        raise ValueError('Invalid batch directory')
+    queue=queue.resolve(strict=True)
+    path=queue/'queue.json'
+    if path.is_symlink() or not path.is_file() or path.stat().st_size>2*1024**2:
+        raise ValueError('Invalid batch ledger')
+    state=json.loads(path.read_text(encoding='utf-8'))
+    ident=BATCH.fullmatch(queue.name).group(1)
+    if not isinstance(state,dict) or state.get('schema')!=1 or state.get('id')!=ident:
+        raise ValueError('Invalid batch schema')
+    settings=state.get('settings')
+    if not isinstance(settings,dict) or set(settings)-OPTIONS:
+        raise ValueError('Invalid persisted settings')
+    entries=state.get('entries')
+    if not isinstance(entries,list) or not 1<=len(entries)<=MAX_RECORDINGS:
+        raise ValueError('Invalid batch entries')
+    seen=set()
+    for i,entry in enumerate(entries,1):
+        if not isinstance(entry,dict) or entry.get('index')!=i or entry.get('folder')!=f'MeetingSplit-batch-{ident}-{i:03d}':
+            raise ValueError('Invalid batch entry folder')
+        digest=entry.get('sha256')
+        if (not isinstance(digest,str) or not re.fullmatch(r'[0-9a-f]{64}',digest) or digest in seen or
+            not isinstance(entry.get('source'),str) or not Path(entry['source']).is_absolute() or
+            type(entry.get('bytes')) is not int or entry['bytes']<=0 or
+            entry.get('status') not in ('queued','running','complete','failed','cancelled')):
+            raise ValueError('Invalid batch entry')
+        seen.add(digest)
+    return queue,state
+
+
+def _existing(folder,entry):
+    """Validate deterministic result folder and recorded identity; never adopt unrelated jobs."""
+    if folder.is_symlink() or folder.resolve().parent!=folder.parent or not folder.is_dir():
+        raise ValueError('Unsafe batch result folder')
+    manifest=job._read_manifest(folder)
+    signature=manifest.get('resume_signature',{})
+    if signature.get('source_sha256')!=entry['sha256'] or signature.get('source_bytes')!=entry['bytes']:
+        raise ValueError('Existing result belongs to a different recording')
+    return manifest
+
+
+def run_batch(queue,base,progress,cancel=None,*,on_transcription_device=lambda _:None):
+    """Continue serially, preserve successes, retry failed/interrupted entries on explicit rerun."""
+    task=cancel or Cancellation()
+    base=_base(base)
+    queue,state=_load(queue,base)
+    with job._job_lock(queue):
+        queue,state=_load(queue,base)
+        entries=state['entries']
+        state['status']='running'
+        _save(queue,state)
+        for i,entry in enumerate(entries):
+            folder=base/entry['folder']
+            try:
+                task.check()
+                manifest=None
+                if folder.exists() or folder.is_symlink():
+                    manifest=_existing(folder,entry)
+                if manifest and manifest.get('status')=='complete':
+                    # A crash between job completion and ledger publication is safe:
+                    # verify the recorded archive/output membership before skipping.
+                    settings=manifest['resume_signature']['settings']
+                    if settings.get('zip_output') and (not (folder/'RESULTADOS_COMPLETOS.zip').is_file()
+                            or (folder/'RESULTADOS_COMPLETOS.zip').is_symlink()):
+                        raise ValueError('Completed batch archive missing')
+                    entry['status']='complete'
+                    entry.pop('error',None)
+                    _save(queue,state)
+                    continue
+                if entry['status']=='complete':
+                    raise ValueError('Previously completed job missing or changed; no automatic duplicate')
+                path,digest,size=_source(entry['source'],task)
+                if (digest,size)!=(entry['sha256'],entry['bytes']):
+                    raise ValueError('Queued recording changed')
+                entry['status']='running'
+                entry.pop('error',None)
+                _save(queue,state)
+                config=dict(state['settings'],file=str(path),output=str(base),local_summary=False)
+                kwargs={'expected_source_sha256':digest}
+                if manifest is not None:
+                    config['resume_folder']=str(folder)
+                else:
+                    kwargs['new_job_folder']=entry['folder']
+                def notify(message,pct):
+                    progress(f'[{i+1}/{len(entries)}] {message}',int((i+max(0,min(100,pct))/100)*100/len(entries)))
+                result=job.run_job(config,notify,task,on_transcription_device=on_transcription_device,**kwargs)
+                if result!=folder or _existing(folder,entry).get('status')!='complete':
+                    raise ValueError('Batch job did not complete in its reserved folder')
+                entry['status']='complete'
+                _save(queue,state)
+            except JobCancelled:
+                if entry['status']!='complete':
+                    entry['status']='cancelled'
+                state['status']='cancelled'
+                _save(queue,state)
+                raise
+            except Exception as exc:
+                # Preserve previously completed status to avoid recreating a missing
+                # result on the next run; error remains visible in the ledger.
+                if entry['status']!='complete':
+                    entry['status']='failed'
+                entry['error']=str(exc)[:800]
+                _save(queue,state)
+        state['status']='complete' if all(e['status']=='complete' and 'error' not in e for e in entries) else 'needs_review'
+        _save(queue,state)
+        progress('Batch finished; inspect queue results',100)
+        return state

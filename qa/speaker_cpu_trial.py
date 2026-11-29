@@ -9,7 +9,7 @@ import hashlib
 import importlib.metadata
 import json
 from pathlib import Path
-import platform
+import os
 import sys
 import tarfile
 import time
@@ -126,7 +126,7 @@ def run(assets, fixtures, name, output):
     peak = peak_working_set()
     result = {'fixture':name,'audio_seconds':duration,'config':cfg,'load_seconds':load_seconds,
               'process_seconds':elapsed,'rtf':elapsed/duration,'peak_working_set_bytes':peak,
-              'platform':platform.platform(),'processor':platform.processor(),
+              'platform':str(sys.getwindowsversion()),'processor':os.environ.get('PROCESSOR_IDENTIFIER','unknown'),
               'score':score,'hypothesis':hypothesis,
               'fixture_hashes':hashes,'reference_scope':reference['reference_scope'],
               'python_socket_block':True,'gpu_tested':False,'legal_clearance':False}

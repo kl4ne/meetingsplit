@@ -18,9 +18,12 @@ jobs:
           python-version: '3.14.10'
           architecture: x64
       - name: Build sign install and activate a disposable synthetic probe
-        shell: pwsh
+        shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Windows PowerShell required for Appx' }
+          Import-Module Appx -ErrorAction Stop
+          Write-Output ('Appx preflight: Windows PowerShell ' + $PSVersionTable.PSVersion)
           $sdk = Get-ChildItem (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin') -Directory |
             Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'x64' } |
             Where-Object { (Test-Path (Join-Path $_ 'makeappx.exe')) -and (Test-Path (Join-Path $_ 'signtool.exe')) } | Select-Object -First 1

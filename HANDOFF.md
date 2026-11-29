@@ -1,3 +1,9 @@
+# Nueva autorización — diarización y distribución sin costo (29 nov. 2026)
+
+Propietario confirma prueba reunión real NVIDIA perfecta; ZIP privado inspeccionado y 5 hashes MP3/CRC coinciden, 273 filas, tres últimas partes silencio digital; solo agregados en registro 1.0.2. ZIP no contiene recibos nativos. Ollama permanece opcional. Reactivada diarización: alternativa Community-1 oficial (CC BY 4.0, acceso condicionado a aceptación personal), rama feature/speaker-community1-evaluation, adaptador QA 10016e8 y pruebas c946eba, workflow 3a2f0f7. No modelo ejecutado, no modificar 1.0.2. Distribución solo si gratuita: estudiar MSIX en Microsoft Store (firma y alta gratuitas según documentación oficial; EXE/MSI requiere firma propia), sin publicar ni crear cuentas/gastos. https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options y https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account?tabs=individual . Próximo: verificar QA de adaptador y preparar entorno aislado/pinned para evaluación; licencias y aceptación del modelo pendientes, no pedir tokens. release_allowed=false.
+
+---
+
 # Fase 5 — revisión documental Qt/FFmpeg completada (29 nov. 2026)
 
 Revisadas referencias oficiales Qt 6.12, Qt Multimedia FFmpeg 9.0.1, WebEngine/Chromium, LGPL y lista FFmpeg; matriz exacta en docs/NATIVE_SECURITY_REVIEW_1_0_2.md, be287d1. LICENSE sección 7 ya preserva derechos LGPL; falta evidencia de fuentes correspondientes, avisos exactos y reemplazo físico. Sin modificación de licencia, código, paquete ni gates. No quedan cambios justificados por la evidencia documental disponible; siguientes tareas dependen de recibos privados, acceso a hardware y revisión cualificada. Preservar 1.0.2, actualizador deshabilitado, release_allowed=false.

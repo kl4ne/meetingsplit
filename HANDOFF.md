@@ -1,3 +1,9 @@
+# Fase 5 — recuperación aprobada en QA focalizada (29 nov. 2026)
+
+Recuperación 46242602222: 28 pruebas aprobadas; PR #25 head efc2ad2c4c4ca71318e7e8b42e88feead960d099, CI 46242720598 en curso. Registro técnico 3860db5. Siguiente: validar CI y fusionar fuentes si procede; revisar vinculación exacta recibo/manifiesto, política de firma y despliegue privilegiado antes de activar. QA de recuperación usa piso simulado, no instalación real. Auditoría nativa y candidato privado siguen siendo controles independientes. Sin compilación, activación, publicación o cambio de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — permisos restringidos aprobados y recuperación en QA (29 nov. 2026)
 
 QA real 46242385179: 2 aprobadas, incluida lectura con token restringido y rechazo individual de permisos de escritura. No equivale a ACL definitiva ni a login estándar independiente. Postmerge PR #24 46242417842: 688 aprobadas, 2 omitidas; ejecución anterior 46242089142 cancelada. Rama feature/update-recovery: código 83bc70e, tests 47f614b, CI 46242602222 en curso, registro bc6356c. Recuperación explícita de instalación ya verificada exige coincidencia de recibo firmado, reserva y piso máquina; conserva estado si falla, sin ejecutar instalador. Piso simulado en esta suite; falta host privilegiado exclusivo, vinculación completa de recibos, provisión ACL definitiva y recuperación de reserva perdida. Siguiente: validar CI e integrar fuentes aprobadas. Sin compilación, activación ni publicación; 1.0.1 intacta, release_allowed=false.

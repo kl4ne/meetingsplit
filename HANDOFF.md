@@ -1,3 +1,9 @@
+# Fase 5 — identidad integrada y antirollback en PR (29 nov. 2026)
+
+PR #20 fusionado en main 2e6a1116f290c8a31565e32d7c2ac51a331f1408 tras CI 46240861540: 645 aprobadas, 2 omitidas, 17 navegador, auditoría correcta; postmerge 46241161968 en curso. Antirollback 46241053987: 21 aprobadas; PR #21 head d3a941a5f327498f2d44fe39ebfa85d59de0dc9c, CI 46241201564. Comparación con piso externo no equivale a ancla persistente. Authenticode 46240375434 cancelado por límite de tiempo sin causa exacta; retry 46241256526 usa PE firmado existente sin modificar almacenes de certificados, fuente 07566a4. Registro técnico 79116798 en main. Siguiente: verificar CI y retry, consolidar fuentes aprobadas; resolver ancla persistente, identidad confiable y política de firma antes de activar. Sin compilación, instalación ni publicación; release_allowed=false.
+
+---
+
 # Fase 5 — control antirollback independiente (29 nov. 2026)
 
 Rama feature/update-rollback-floor desde main d7092441: comparación bajo lock de estado protegido contra piso de versión/secuencia independiente (786f266), pruebas de restauración de ciphertext antiguo (b14c768), [QA 46241053987](https://github.com/kl4ne/meetingsplit/actions/runs/46241053987) en curso, registro 439ca1611c9d6af1c1e078db46c0eedc6c6790be. El piso suministrado no es todavía un ancla persistente; falta imponerlo y proteger su almacenamiento en producción. PR #20 auditoría aprobada, regresión Windows en curso (navegador); Authenticode positivo aún activo. Siguiente: comprobar resultados terminales, integrar únicamente fuentes aprobadas y resolver ancla persistente y vinculación de identidad. Sin compilación, activación, publicación ni cambio de instalación; release_allowed=false.

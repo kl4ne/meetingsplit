@@ -63,6 +63,27 @@ def run_checks() -> tuple[dict, int]:
     except Exception as e:
         record('whisper',False,f'{type(e).__name__}: {e}'[:240])
         record('cuda',False,'Not tested because Faster-Whisper is unavailable',False)
+    try:
+        import reportlab
+        from engine.pdf_reportlab import write_pdf
+        from engine.control import Cancellation
+        import tempfile
+        fonts=Path(reportlab.__file__).resolve().parent/'fonts'
+        names=('Vera.ttf','VeraBd.ttf','bitstream-vera-license.txt')
+        if not all((fonts/name).is_file() for name in names):
+            raise RuntimeError('Required PDF font or license notice missing')
+        with tempfile.TemporaryDirectory(prefix='ms-self-check-') as temp:
+            target=Path(temp)/'probe.pdf'
+            write_pdf(target,'MeetingSplit','Synthetic QA',['Español: año, acción. English words.'],Cancellation())
+            size=target.stat().st_size
+        record('pdf_writer',size>0,'Synthetic local PDF generated; font files and notice present; independent text QA separate')
+    except Exception as e:
+        record('pdf_writer',False,f'{type(e).__name__}: {e}'[:240])
+    try:
+        from PySide6.QtMultimedia import QMediaPlayer,QAudioOutput
+        record('qt_multimedia',bool(QMediaPlayer and QAudioOutput),'Qt multimedia imports present; physical playback not tested')
+    except Exception as e:
+        record('qt_multimedia',False,f'{type(e).__name__}: {e}'[:240])
     report={
         'product':'MeetingSplit','version':VERSION,'offline':True,
         'python':platform.python_version(),

@@ -25,4 +25,10 @@ build_log=root/'_internal'/'legal'/'ffmpeg-build.txt'
 report=classify_ffmpeg(build_log.read_text(encoding='utf-8') if build_log.is_file() else None)
 if not report['configuration_found'] or any(flag in report['flags'] for flag in ('--enable-gpl','--enable-nonfree','--enable-libx264','--enable-libx265','--enable-libxvid')):
     raise SystemExit('FFmpeg configuration is not confirmed LGPL-only: '+str(report))
-print('No GPL/native codec indicators found. LGPL obligations and human review remain open.')
+# Import the source-side guard without requiring qa to be installed.
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from qa.package_assets import blockers
+asset_problems=blockers(root)
+if asset_problems:
+    raise SystemExit('Package asset review failed: '+'; '.join(asset_problems))
+print('No blocked codec/font or conflicting media basename indicators found. LGPL obligations and human review remain open.')

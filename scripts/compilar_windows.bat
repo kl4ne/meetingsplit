@@ -26,7 +26,12 @@ if not exist bin\ffprobe.exe (
  echo ERROR: no se encontro bin\ffprobe.exe. No se permite un ejecutable incompleto.
  exit /b 1
 )
-.venv\Scripts\python.exe -m pytest -q --ignore=tests/test_ui_language.py --ignore=tests/test_ui_navigation.py
+.venv\Scripts\python.exe -c "import docx,pypdf,pypdfium2"
+if errorlevel 1 (
+ echo ERROR: instala los lectores independientes de QA con scripts\instalar.bat.
+ exit /b 1
+)
+.venv\Scripts\python.exe -m pytest -q --ignore-glob=tests/test_ui_*.py
 if errorlevel 1 (
  echo ERROR: las pruebas de motor no pasaron. Se suspende la compilacion.
  exit /b 1

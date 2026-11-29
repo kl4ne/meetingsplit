@@ -199,6 +199,7 @@ el('results-open-zip').addEventListener('click',()=>{
   if(bridge && resultPath) bridge.openOutputFile('RESULTADOS_COMPLETOS.zip');
 });
 el('results-open-folder').addEventListener('click',openFolder);
+el('meeting-history').addEventListener('click',()=>{if(!working && bridge && typeof bridge.openMeetingHistory==='function')bridge.openMeetingHistory();});
 
 function finished(){
   working=false;
@@ -336,6 +337,11 @@ if(typeof QWebChannel!=='undefined' && typeof qt!=='undefined' && qt.webChannelT
     bridge=channel.objects.desktop;
     bridge.fileSelected.connect(function(path){
       chosenFile=path;
+      if(!path){
+        el('file-title').textContent=translate('Seleccionar grabación');
+        el('file-sub').textContent='MP3 · M4A · WAV · AAC · FLAC · OGG';
+        return;
+      }
       el('file-title').textContent=path.split(/[\\/]/).pop();
       el('file-sub').textContent=path;
       setStateLabel('GRABACIÓN LISTA');

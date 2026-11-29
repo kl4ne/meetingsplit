@@ -1,3 +1,9 @@
+# Diarización — referencia y runtime verificados; acceso al modelo pendiente (29 nov. 2026)
+
+QA AMI 46277417837 success: artifact 15316242476 descargado, SHA256/CRC y 3 archivos verificados; WAV 120 s/16 kHz, 3 hablantes, 9 intervalos con solapamiento. Lock runtime artifact 15316042070 descargado/verificado, 95 ruedas, lock SHA256 144934a8ce154b146222928a6a289e3f2d6d8266d96a02ed9ef11ff62af19b87. Plan fijo 3e268ee, registro 04d9fb9 en feature/speaker-community1-evaluation. Modelo oficial Community-1 revision 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee requiere aceptación personal de acceso HF; pesos y hashes oficiales aún no disponibles. Sin inferencia, no solicitar token en chat. Siguiente: propietario acepta condiciones de acceso; mientras tanto avanzar factibilidad MSIX gratuita sin publicar. No repetir QA de hablantes sin pesos oficiales. 1.0.2 intacta, Ollama opcional, release_allowed=false.
+
+---
+
 # Diarización — ejecutor aprobado y referencia pública fija (29 nov. 2026)
 
 QA 46277187483: 38 aprobadas sin modelo. Referencia pública AMI ES2004a 120–240 s fijada antes de inferencia, script a81a81a, workflow 1ce57c3, CI 46277417837 en curso/cola. Manual NXT v1.6.2, CC BY 4.0, revisión del espejo fijada; hashes y conteo real pendientes de ejecución. Próximo: verificar recibo y preparar ensayo de pesos oficiales una vez autorizado su acceso; no enviar tokens ni grabaciones privadas. 1.0.2 intacta, Ollama opcional, release_allowed=false.

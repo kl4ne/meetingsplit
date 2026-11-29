@@ -1,0 +1,41 @@
+name: Independent PDF renderer feasibility
+on:
+  push:
+    branches: [feature/pdf-alternative]
+    paths: ['.github/workflows/pdf-alternative-qa.yml']
+permissions:
+  contents: read
+jobs:
+  pdf:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Verify exact ReportLab wheel and install QA tools
+        shell: pwsh
+        run: |
+          python -m pip download --no-deps --only-binary=:all: reportlab==5.1.2 -d qa-wheel
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $wheel = Get-ChildItem qa-wheel -Filter 'reportlab-5.1.2-*.whl' | Select-Object -First 1
+          if (-not $wheel) { throw 'Missing ReportLab wheel' }
+          if ((Get-FileHash $wheel.FullName -Algorithm SHA256).Hash.ToLower() -ne '8ec602de18aff4db94f3b5846f877e66edbcb42969c4100b2ae5dd69a7f3e84e') { throw 'Unexpected ReportLab wheel hash' }
+          python -m pip install --only-binary=:all: $wheel.FullName "pytest>=8,<10" pypdf pypdfium2
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip check
+      - name: Inspect candidate package metadata without publishing fonts
+        run: python -c "import importlib.metadata as m; d=m.distribution('reportlab'); print('ReportLab',d.version); print('License',d.metadata.get('License')); print('Requires',d.requires); print('License and font paths:',[str(p) for p in d.files if 'license' in str(p).lower() or 'vera' in str(p).lower()]); print('Pillow',m.version('pillow')); print('charset-normalizer',m.version('charset-normalizer'))"
+      - name: Verify unchanged text with pypdf and PDFium
+        run: python -m pytest -q -rs tests/test_pdf_reportlab_candidate.py
+      - name: Audit isolated QA environment
+        if: always()
+        shell: pwsh
+        run: |
+          python -m pip install pip-audit==2.10.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pip_audit --local

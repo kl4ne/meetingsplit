@@ -1,0 +1,32 @@
+name: Speaker model asset preflight
+on:
+  push:
+    branches: [feature/speaker-alignment-offline]
+    paths: ['.github/workflows/speaker-assets-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Fetch only pinned candidate files in disposable runner
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $pin = Get-Content qa/speaker_model_assets.json -Raw | ConvertFrom-Json
+          $root = Join-Path $env:RUNNER_TEMP 'speaker-assets'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          Invoke-WebRequest -Uri $pin.segmentation.url -OutFile (Join-Path $root $pin.segmentation.name)
+          Invoke-WebRequest -Uri $pin.embedding.url -OutFile (Join-Path $root $pin.embedding.name)
+          python -m pip download --no-deps --only-binary=:all: --dest $root "sherpa-onnx==$($pin.runtime.version)"
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned wheel download failed' }
+          python qa/verify_speaker_assets.py $root
+          if ($LASTEXITCODE -ne 0) { throw 'Asset verification failed' }

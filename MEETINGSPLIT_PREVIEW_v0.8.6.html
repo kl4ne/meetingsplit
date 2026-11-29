@@ -342,16 +342,16 @@
             <p class="run-note" id="gpu-setup-note">La transcripción usa NVIDIA automáticamente cuando CUDA está listo en tu carpeta de datos. Si falta CUDA, usa CPU.</p>
           </div>
           <div class="surface-card settings-card"><div class="card-caption">MINUTAS E INTELIGENCIA ARTIFICIAL <span>02</span></div><div class="fields">
-            <label><span class="field-label">PLATAFORMA DE PREFERENCIA</span><select id="provider"><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option></select></label>
+            <label><span class="field-label">PLATAFORMA DE EXPORTACIÓN MANUAL</span><select id="provider"><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option><option value="generic">Otra IA (manual)</option></select></label>
             <label><span class="field-label">SUSCRIPCIÓN</span><select id="plan"><option value="paid">De pago</option><option value="free">Gratuita</option></select></label>
             <label><span class="field-label">TIPO DE DOCUMENTO</span><select id="report"><option value="both">Resumen + minuta</option><option value="summary">Solo resumen</option><option value="minutes">Solo minuta</option></select></label>
             <label><span class="field-label">IDIOMA DEL DOCUMENTO</span><select id="report-language"><option value="es">Español</option><option value="en">Inglés</option><option value="both">Español e inglés</option></select></label>
           </div><div class="ai-notice" id="provider-hint"><span class="info-symbol">i</span><span>Los resultados se preparan para utilizarlos en tu plataforma preferida.</span></div>
             <label class="checkbox-row"><input type="checkbox" id="preserve-cpu-quality"><span><b>Conservar precisión en CPU</b><small>Mantiene el modelo seleccionado y una búsqueda más amplia; puede tardar más.</small></span></label>
-            <label class="checkbox-row"><input type="checkbox" id="local-summary" aria-describedby="local-summary-note"><span><b>Minuta automática local con Ollama</b><small id="local-summary-note">Opcional. Necesita transcripción, Ollama y qwen3.5:9b.</small></span></label>
+            <label class="checkbox-row"><input type="checkbox" id="local-summary" aria-describedby="local-summary-note"><span><b>Minuta automática local con Ollama</b><small id="local-summary-note">Motor local independiente del perfil de exportación. Opcional; requiere transcripción, Ollama y qwen3.5:9b.</small></span></label>
             <label class="checkbox-row"><input type="checkbox" id="zip-output" checked><span><b>Exportar un ZIP con resultados</b><small>Organiza los archivos por tipo dentro del ZIP.</small></span></label>
           </div>
-        </div><div class="settings-footer"><span>Las suscripciones de ChatGPT/Gemini no equivalen a acceso API automático.</span><button type="button" class="gold-button" data-go="process">CONTINUAR AL ESTUDIO <span>↗</span></button></div>
+        </div><div class="settings-footer"><span>Los perfiles de exportación no conectan con ninguna API ni envían archivos.</span><button type="button" class="gold-button" data-go="process">CONTINUAR AL ESTUDIO <span>↗</span></button></div>
       </section>
       <section class="screen" id="view-process" data-view="process" aria-labelledby="process-title" hidden>
         <div class="screen-intro"><div><p class="eyebrow ink">03 / MOTOR DE PROCESAMIENTO</p><h1 id="process-title">Estudio <em>de audio.</em></h1><p>Tu reunión se procesa localmente con cortes seguros y transcripción temporal.</p></div><span class="step-count">PASO 03 — 03</span></div>
@@ -372,6 +372,11 @@
 <script>// MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  "PLATAFORMA DE EXPORTACIÓN MANUAL": "MANUAL EXPORT PLATFORM",
+  "Otra IA (manual)": "Other AI (manual)",
+  "Los perfiles de exportación no conectan con ninguna API ni envían archivos.": "Export profiles do not connect to any API or send files.",
+  "Motor local independiente del perfil de exportación. Opcional; requiere transcripción, Ollama y qwen3.5:9b.": "Local engine independent of export profile. Optional; requires transcription, Ollama and qwen3.5:9b.",
+  "Exportación manual: selecciona la duración que prefieras. No se conecta a servicios externos.": "Manual export: choose your preferred duration. No connection to external services.",
   'HISTORIAL DE REUNIONES':'MEETING HISTORY',
   "EDITAR TRANSCRIPCIÓN": "EDIT TRANSCRIPT",
   "Transcripción con marcas (JSON)": "Timestamped transcript (JSON)",
@@ -755,9 +760,11 @@ function setStatus(message,pct){
 function recommendation(adjustDuration=true){
   const ai=el('provider').value,plan=el('plan').value;
   const target=ai==='gemini'&&plan==='free'?5:(ai==='gemini'?20:15);
-  if(adjustDuration)el('minutes').value=String(target);
+  el('plan').disabled=ai==='generic';
+  if(adjustDuration&&ai!=='generic')el('minutes').value=String(target);
   let note;
-  if(ai==='gemini'&&plan==='free')note='Perfil conservador: 5 minutos por fragmento. Verifica el límite total de audio de tu plan; también puedes entregar la transcripción de texto.';
+  if(ai==='generic')note='Exportación manual: selecciona la duración que prefieras. No se conecta a servicios externos.';
+  else if(ai==='gemini'&&plan==='free')note='Perfil conservador: 5 minutos por fragmento. Verifica el límite total de audio de tu plan; también puedes entregar la transcripción de texto.';
   else if(ai==='chatgpt'&&plan==='free')note='ChatGPT Free puede tener restricciones para audios. MeetingSplit produce texto local para utilizarlo como alternativa.';
   else note=`Sugerencia para ${ai==='gemini'?'Gemini':'ChatGPT'} de pago: ${target} min por archivo, contando el solapamiento. Los límites reales pueden cambiar.`;
   currentNotice=note;

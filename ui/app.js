@@ -161,9 +161,11 @@ function setStatus(message,pct){
 function recommendation(adjustDuration=true){
   const ai=el('provider').value,plan=el('plan').value;
   const target=ai==='gemini'&&plan==='free'?5:(ai==='gemini'?20:15);
-  if(adjustDuration)el('minutes').value=String(target);
+  el('plan').disabled=ai==='generic';
+  if(adjustDuration&&ai!=='generic')el('minutes').value=String(target);
   let note;
-  if(ai==='gemini'&&plan==='free')note='Perfil conservador: 5 minutos por fragmento. Verifica el límite total de audio de tu plan; también puedes entregar la transcripción de texto.';
+  if(ai==='generic')note='Exportación manual: selecciona la duración que prefieras. No se conecta a servicios externos.';
+  else if(ai==='gemini'&&plan==='free')note='Perfil conservador: 5 minutos por fragmento. Verifica el límite total de audio de tu plan; también puedes entregar la transcripción de texto.';
   else if(ai==='chatgpt'&&plan==='free')note='ChatGPT Free puede tener restricciones para audios. MeetingSplit produce texto local para utilizarlo como alternativa.';
   else note=`Sugerencia para ${ai==='gemini'?'Gemini':'ChatGPT'} de pago: ${target} min por archivo, contando el solapamiento. Los límites reales pueden cambiar.`;
   currentNotice=note;

@@ -87,16 +87,16 @@
             <p class="run-note" id="gpu-setup-note">La transcripción usa NVIDIA automáticamente cuando CUDA está listo en tu carpeta de datos. Si falta CUDA, usa CPU.</p>
           </div>
           <div class="surface-card settings-card"><div class="card-caption">MINUTAS E INTELIGENCIA ARTIFICIAL <span>02</span></div><div class="fields">
-            <label><span class="field-label">PLATAFORMA DE PREFERENCIA</span><select id="provider"><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option></select></label>
+            <label><span class="field-label">PLATAFORMA DE EXPORTACIÓN MANUAL</span><select id="provider"><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option><option value="generic">Otra IA (manual)</option></select></label>
             <label><span class="field-label">SUSCRIPCIÓN</span><select id="plan"><option value="paid">De pago</option><option value="free">Gratuita</option></select></label>
             <label><span class="field-label">TIPO DE DOCUMENTO</span><select id="report"><option value="both">Resumen + minuta</option><option value="summary">Solo resumen</option><option value="minutes">Solo minuta</option></select></label>
             <label><span class="field-label">IDIOMA DEL DOCUMENTO</span><select id="report-language"><option value="es">Español</option><option value="en">Inglés</option><option value="both">Español e inglés</option></select></label>
           </div><div class="ai-notice" id="provider-hint"><span class="info-symbol">i</span><span>Los resultados se preparan para utilizarlos en tu plataforma preferida.</span></div>
             <label class="checkbox-row"><input type="checkbox" id="preserve-cpu-quality"><span><b>Conservar precisión en CPU</b><small>Mantiene el modelo seleccionado y una búsqueda más amplia; puede tardar más.</small></span></label>
-            <label class="checkbox-row"><input type="checkbox" id="local-summary" aria-describedby="local-summary-note"><span><b>Minuta automática local con Ollama</b><small id="local-summary-note">Opcional. Necesita transcripción, Ollama y qwen3.5:9b.</small></span></label>
+            <label class="checkbox-row"><input type="checkbox" id="local-summary" aria-describedby="local-summary-note"><span><b>Minuta automática local con Ollama</b><small id="local-summary-note">Motor local independiente del perfil de exportación. Opcional; requiere transcripción, Ollama y qwen3.5:9b.</small></span></label>
             <label class="checkbox-row"><input type="checkbox" id="zip-output" checked><span><b>Exportar un ZIP con resultados</b><small>Organiza los archivos por tipo dentro del ZIP.</small></span></label>
           </div>
-        </div><div class="settings-footer"><span>Las suscripciones de ChatGPT/Gemini no equivalen a acceso API automático.</span><button type="button" class="gold-button" data-go="process">CONTINUAR AL ESTUDIO <span>↗</span></button></div>
+        </div><div class="settings-footer"><span>Los perfiles de exportación no conectan con ninguna API ni envían archivos.</span><button type="button" class="gold-button" data-go="process">CONTINUAR AL ESTUDIO <span>↗</span></button></div>
       </section>
       <section class="screen" id="view-process" data-view="process" aria-labelledby="process-title" hidden>
         <div class="screen-intro"><div><p class="eyebrow ink">03 / MOTOR DE PROCESAMIENTO</p><h1 id="process-title">Estudio <em>de audio.</em></h1><p>Tu reunión se procesa localmente con cortes seguros y transcripción temporal.</p></div><span class="step-count">PASO 03 — 03</span></div>

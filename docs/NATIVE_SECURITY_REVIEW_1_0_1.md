@@ -61,3 +61,7 @@ Result: log-level reconciliation advanced; exact receipt inspection and qualifie
 ## 2026-11-29 — receipt reconciliation focused QA
 
 QA 46243522667 completed success: 13 passed using synthetic records. Exact script/tests copied into PR #28 head cf85e8c2bca8a5acde968f3c5910ec33a370c628; CI 46243691608 queued. Tool ready for private decrypted receipts after integration; actual receipts remain unavailable, no license/security clearance or build. Next inspect CI and obtain only existing non-meeting receipt evidence privately.
+
+## 2026-11-29 — native notice collection gap
+
+Existing qa/collect_licenses.py excluded HTML and credits/attribution filenames and silently skipped missing/oversized notices. Candidate 6cd80ac adds HTML credit selection, bounded 16 MiB notices, copied-file byte/hash evidence and explicit collection gaps; synthetic regression d314221, workflow b01c201 [46243880281](https://github.com/kl4ne/meetingsplit/actions/runs/46243880281) in progress. No package generated and no claim that upstream wheels supply complete Chromium notices. Actual private receipts still inaccessible. PR #28 CI 46243691608 browser active and audit passed; PR #27 postmerge 46243634381 passed 715/2 skipped. Next verify CI, integrate if approved, then obtain existing private receipt evidence and authorize candidate version before packaging. Keep release_allowed=false.

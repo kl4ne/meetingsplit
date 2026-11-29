@@ -1,3 +1,8 @@
+# v1.0.2 — private Windows candidate (not yet accepted)
+
+- Consolidates stability, audio, meeting tools, manual provider exports, disabled update security components and native evidence collection integrated after private 1.0.1.
+- Owner-authorized private packaging only; no public release, activation or production signing. Frozen package acceptance, native review and ASUS validation pending.
+
 ## Unreleased — Optional audio tools candidate
 
 - Add optional separate enhanced WAV (bounded peak normalization and noise reduction), fixed-duration cuts, silence review plan, and user-reviewed PCM WAV listening copies with exact sample-frame maps.

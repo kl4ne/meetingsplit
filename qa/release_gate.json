@@ -1,6 +1,6 @@
 {
   "release_allowed": false,
-  "version_policy": "1.0.1 is an owner-only Windows candidate; preserve verified 1.0.0. No public release, tag or package upload. Keep Ollama optional and unchanged.",
+  "version_policy": "1.0.2 is an authorized owner-only Windows candidate; preserve verified private 1.0.1 and 1.0.0. No public release, tag or unencrypted package upload. Keep Ollama optional and unchanged; updater disabled.",
   "required": {
     "asus_gpu_real_speech": false,
     "frozen_app_gpu_and_ollama_on_asus": false,

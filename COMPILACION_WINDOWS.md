@@ -1,3 +1,7 @@
+# Candidato privado 1.0.2 — autorizado, pendiente de validación
+
+No usar CI pública para empaquetar. Preservar 1.0.1 instalada y su respaldo; el actualizador y la publicación permanecen deshabilitados. La documentación histórica siguiente describe el paquete anterior, no el candidato nuevo.
+
 # Estado actual — MeetingSplit 1.0.1
 
 El procedimiento inferior es histórico (0.8) y no debe ejecutarse literalmente. Ver [registro de 1.0.1](docs/RELEASE_1_0_1.md). El flujo público `.github/workflows/windows-build.yml` realiza pruebas y auditoría de dependencias; rechaza las solicitudes antiguas de empaquetado. No sube EXE ni ZIP de distribución. Los scripts locales de compilación se conservan; Python fijado en 3.14.10 x64 y medios LGPL/PyAV verificados según los scripts actuales. No ejecutar un build nuevo ni distribuir binarios sin autorización. La puerta de publicación permanece cerrada.

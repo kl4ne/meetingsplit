@@ -1,3 +1,9 @@
+# Diarización — runtime CPU aprobado; evaluación independiente (29 nov. 2026)
+
+QA 46276759684 success: 95 ruedas con SHA256, pip check aprobado, Pyannote 4.1.1 Pipeline importado y tensor CPU correcto con red bloqueada. Torch 2.15.0+cpu sin CUDA. Scorer DER previo reutilizado, evaluador 6d72ea9 y tests 4726ce4; CI 46276941272 en curso, registro rama 7a40b3e. Gate provisional DER<=20%, conteo exacto, RTF<=1 y RAM<=2 GiB; no inferencia ni pesos. Siguiente: validar scoring y preparar evaluación independiente acotada con acceso al modelo autorizado; CUDA separado. Sin cambios de producción, 1.0.2 intacta, Ollama opcional, release_allowed=false.
+
+---
+
 # Diarización — dependencias resueltas; prueba de runtime aislada (29 nov. 2026)
 
 Resolución Windows 3.13 QA 46276605898 aprobada, artifact 15316496892; pyannote-audio 4.1.1, torch 2.15.0, torchaudio 2.11.1, torchcodec 0.17.0. Workflow f50a116 [46276759684](https://github.com/kl4ne/meetingsplit/actions/runs/46276759684) en ejecución: instala ruedas exactas SHA256 del reporte anterior en venv desechable, pip check, import Pipeline y tensor CPU con red bloqueada y telemetría desactivada. Registro rama c4968c2. Siguiente: verificar resultado y dependencias nativas, preparar prueba acotada de diarización; aún sin pesos, inferencia ni acceso al modelo condicionado. Sin cambios de producción, instalación 1.0.2 intacta, Ollama opcional, release_allowed=false.

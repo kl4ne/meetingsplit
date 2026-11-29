@@ -15,7 +15,7 @@ import re
 import shutil
 import tempfile
 
-from .audio import _run, bundled_exe, probe
+from .audio import _run, bundled_exe
 from .control import Cancellation
 
 
@@ -150,6 +150,9 @@ def make_quality_copy(source: Path, destination: Path, *, normalize=False,
             raise ValueError('Audio channel layout changed during treatment')
         if abs(info.duration-original.duration)>max(.05,1/original.sample_rate):
             raise ValueError('Quality copy duration differs from source')
+        output_peak = peak_db(final,task)
+        if normalize and measured > -90 and output_peak > target + .2:
+            raise ValueError('Quality copy exceeds requested sample peak')
         result_hash = _digest(final,task)
         if _digest(source,task)!=initial_hash:
             raise ValueError('Source changed during treatment')
@@ -166,4 +169,4 @@ def make_quality_copy(source: Path, destination: Path, *, normalize=False,
                 'duration':info.duration,'sample_rate':info.sample_rate,
                 'channels':info.channels,'noise_reduction_db':reduction,
                 'measured_peak_db':measured,'gain_db':gain,
-                'output_peak_db':None,'timeline':'original-duration; no silence removed'}
+                'output_peak_db':output_peak,'timeline':'original-duration; no silence removed'}

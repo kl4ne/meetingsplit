@@ -208,11 +208,11 @@ function finished(){
   el('cancel-job').hidden=true;
   el('cancel-job').disabled=false;
 }
-function beginJob(resume=false,retryMinutes=false,reviewListening=false){
+function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTranscript=false){
   navigate('process');
   if(working) return;
   if(!bridge){setStatus('Vista previa: instala o ejecuta MeetingSplit para procesar audio.',0);return;}
-  if(!chosenFile && !resume && !retryMinutes && !reviewListening){navigate('import');el('file-title').textContent=translate('Primero selecciona una grabación');return;}
+  if(!chosenFile && !resume && !retryMinutes && !reviewListening && !editTranscript){navigate('import');el('file-title').textContent=translate('Primero selecciona una grabación');return;}
   const data={};
   for(const id of ['action','provider','plan','minutes','overlap','format','model','report'])data[id]=el(id).value;
   data.resume_requested=resume;
@@ -235,7 +235,8 @@ function beginJob(resume=false,retryMinutes=false,reviewListening=false){
   el('open-result').hidden=true;
   setStateLabel('PROCESANDO EN TU PC');
   setStatus('Preparando los archivos en el disco...',2);
-  if(reviewListening) bridge.createReviewedListening();
+  if(editTranscript) bridge.editTranscript();
+  else if(reviewListening) bridge.createReviewedListening();
   else if(retryMinutes) bridge.retryLocalMinutes();
   else bridge.startJob(JSON.stringify(data));
 }
@@ -243,6 +244,7 @@ el('start-job').addEventListener('click',()=>beginJob(false));
 el('resume-job').addEventListener('click',()=>beginJob(true));
 el('action').addEventListener('change',()=>{el('local-summary').disabled=el('action').value==='split';});
 el('retry-minutes').addEventListener('click',()=>beginJob(false,true));
+el('edit-transcript').addEventListener('click',()=>{if(bridge && typeof bridge.editTranscript==='function')beginJob(false,false,false,true);});
 el('review-silences').addEventListener('click',()=>{if(bridge && typeof bridge.createReviewedListening==='function')beginJob(false,false,true);});
 el('cancel-job').addEventListener('click',()=>{
   if(bridge&&working){bridge.cancelJob();el('cancel-job').disabled=true;setStatus('Solicitando cancelación segura; los resultados parciales se conservarán.',0);}
@@ -251,15 +253,17 @@ function renderResults(index){
   resultIndexJSON=index;
   const container=el('result-files');
   container.textContent='';
+  el('edit-transcript').hidden=true;
   el('review-silences').hidden=true;el('listening-note').hidden=true;
   const allowed=new Set(['TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SUBTITULOS.srt',
     'RESUMEN_Y_MINUTA_LOCAL.md','MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json','RESULTADOS_COMPLETOS.zip','INSTRUCCIONES_CHATGPT_GEMINI.txt',
-    'AUDIO_MEJORADO.wav','PLAN_REVISION_SILENCIOS.json','TRANSCRIPCION_SIN_MARCAS.txt']);
+    'AUDIO_MEJORADO.wav','PLAN_REVISION_SILENCIOS.json','TRANSCRIPCION_SIN_MARCAS.txt','TRANSCRIPCION_MARCAS_TIEMPO.json']);
   let items=[];
   try { items=JSON.parse(index); }catch(_){ return; }
   if(!Array.isArray(items))return;
   el('results-open-zip').hidden=!items.some(item=>item?.name==='RESULTADOS_COMPLETOS.zip');
   const canReview=bridge && typeof bridge.createReviewedListening==='function' && items.some(item=>item?.name==='PLAN_REVISION_SILENCIOS.json');
+  el('edit-transcript').hidden=!(bridge && typeof bridge.editTranscript==='function' && items.some(item=>item?.name==='TRANSCRIPCION_MARCAS_TIEMPO.json'));
   el('review-silences').hidden=!canReview;el('listening-note').hidden=!canReview;
   for(const item of items){
     if(!item || item.name==='RESULTADOS_COMPLETOS.zip' || !allowed.has(item.name) || typeof item.label!=='string')continue;

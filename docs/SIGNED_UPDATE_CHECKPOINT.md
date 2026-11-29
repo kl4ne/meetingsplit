@@ -88,3 +88,7 @@ PR #25 merged at f2f4962f95a11ac617daef54ec189a4cef62985a after CI 46242720598: 
 ## 2026-11-29 — exact receipt binding merged; strict admission PR
 
 PR #26 merged at eaa32344989b893fa0cb15d4b8f05e1588c3cc6c after CI 46243050179: 704 passed, 2 skipped, 17 browser, dependency audit success; postmerge 46243309654 in progress. Strict offline admission focused QA 46243213766, job 141284460637: 63 passed in 0.86s. Exact two tested files consolidated into [PR #27](https://github.com/kl4ne/meetingsplit/pull/27), head 6255c1c0d0ee237fff5d3747521bf127500b266b, CI [46243339728](https://github.com/kl4ne/meetingsplit/actions/runs/46243339728) in progress. Next verify CI and merge if green. This closes the current offline verifier engineering block, not operational update readiness. Trusted production keys, signer/rotation/revocation policy, privileged host, provisioning and actual installation testing still required before activation. Prioritize native evidence review and next private candidate decision after this PR; avoid expanding inactive updater prototypes without an identified release need. No build, activation or publication.
+
+## 2026-11-29 — offline admission block integrated
+
+PR #27 merged e34454848fc7e22e9e0da2ff8b2dd9c202429335 after CI 46243339728 success: 715 passed, 2 skipped, 17 browser, audit success. Postmerge 46243634381 in progress. Offline verifiers integrated; no operational updater, keys, privileged host, production signing, activation or release. Return to native review and authorized private candidate.

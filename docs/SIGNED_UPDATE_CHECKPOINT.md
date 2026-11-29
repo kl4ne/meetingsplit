@@ -68,3 +68,7 @@ Authenticode positive run 46240375434 canceled after ten-minute limit in signatu
 ## 2026-11-29 — Authenticode integrated and machine anchor policy
 
 PR #22 merged at d27fa60c42a2347841375696e3fbda1c53a26330 after CI 46241395882: 649 passed, 2 skipped, 17 browser, audit success; postmerge 46241724384 active. Reader QA 46241591988 completed success, job 141279399827: 22 simulated registry tests. PR #23 head 537ad4039147136ec852ee71553c4f96d055df24 adds tested reader and pure signed monotonic floor preparation (5e11831) plus tests (537ad40). No real registry write or privileged writer; real ACL/serialization, crash-safe acknowledgement and standard-user validation remain pending. No production keys, installation, build or activation. Verify PR CI before merge.
+
+## 2026-11-29 — actual disposable registry QA
+
+Based on PR #24 head 4b1e624a57465e77414be18aecb0f8fee2363e25. Test f7efe542 and workflow fe29e733 exercise real HKLM 64-bit registry operations on a random disposable SOFTWARE key only on an explicitly opted-in GitHub-hosted Windows runner. Checks privileged writer flush/readback, replay rejection, rejection by the reader when the current elevated process has write rights, and deletion. No production key, ACL change, standard-user impersonation or package. CI 46242263499 in_progress; result pending. Actual standard-user permissions, privileged host serialization and coordinated recovery remain open. PR #24 full CI 46242118986 still running. Next inspect terminal QA; do not enable updater or publish.

@@ -1,3 +1,9 @@
+# Fase 5 — preflight del candidato privado MSIX preparado (29 nov. 2026)
+
+Rama feature/msix-feasibility: verificador read-only 9938b14, tests 5464646, CI 46279329011 activo; plan completo docs/MSIX_PRIVATE_ACCEPTANCE_PLAN.md 928e6cf. Compara copia portable y recibos existentes con hashes y conteos 830/239/4/1, sin ejecutar ni empaquetar. No prueba autenticidad de recibos ni licencia. Sondas MSIX sintéticas previas suficientes: no repetir. Próximo: verificar CI y obtener recibos privados existentes; ensayo MSIX real requiere autorización explícita y entorno desechable. No reconstruir, instalar ni publicar. Diarización espera aceptación personal de Community-1. 1.0.2 intacta, release_allowed=false.
+
+---
+
 # Fase 5 — Qt/almacenamiento MSIX aprobados, privacidad pendiente (29 nov. 2026)
 
 Qt 46278728902 y storage 46278933356 success: Qt 6.12.0 DOM/grab, QSettings entre activaciones, multimedia imports; storage real SAS y clasificación idéntica fuera/dentro MSIX, nube bloqueada y USB/red simulados. Borrador privacidad EN/ES 4b3485b en feature/msix-feasibility; Microsoft Store v7.20 §10.5 exige política, seguridad y consentimiento aplicable. Faltan contacto/editor, URL pública, revisión cifrado/consentimiento y licencias, no certificación. Siguiente: propuesta de ensayo privado del programa completo (autorización del propietario), no repetir fixtures genéricos. Community-1 requiere aceptación personal. Sin publicación, compra ni modificación de 1.0.2; release_allowed=false.

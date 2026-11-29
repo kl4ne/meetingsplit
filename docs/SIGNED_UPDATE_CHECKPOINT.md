@@ -64,3 +64,7 @@ Authenticode positive run 46240375434 canceled after ten-minute limit in signatu
 ## 2026-11-29 — rollback-floor comparison integrated
 
 [PR #21](https://github.com/kl4ne/meetingsplit/pull/21) merged at f91a72d046e21b5d1e40473423e5451bce198578 after [CI 46241201564](https://github.com/kl4ne/meetingsplit/actions/runs/46241201564): 653 tests passed, 2 skipped, 17 browser passed, audit success. Machine-anchor reader candidate on feature/update-machine-anchor, 960fa59, QA [46241591988](https://github.com/kl4ne/meetingsplit/actions/runs/46241591988) in progress, branch checkpoint 21a406a. Simulated registry policy only; actual HKLM provisioning, privileged monotonic writer, ACL and standard-user validation remain open. PR #22 CI 46241395882 continues. No activation or package.
+
+## 2026-11-29 — Authenticode integrated and machine anchor policy
+
+PR #22 merged at d27fa60c42a2347841375696e3fbda1c53a26330 after CI 46241395882: 649 passed, 2 skipped, 17 browser, audit success; postmerge 46241724384 active. Reader QA 46241591988 completed success, job 141279399827: 22 simulated registry tests. PR #23 head 537ad4039147136ec852ee71553c4f96d055df24 adds tested reader and pure signed monotonic floor preparation (5e11831) plus tests (537ad40). No real registry write or privileged writer; real ACL/serialization, crash-safe acknowledgement and standard-user validation remain pending. No production keys, installation, build or activation. Verify PR CI before merge.

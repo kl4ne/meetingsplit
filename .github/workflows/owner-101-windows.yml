@@ -43,6 +43,11 @@ jobs:
           if ((Get-FileHash -LiteralPath $patch -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'Wrong patch digest' }
           git apply --check $patch
           git apply $patch
+          $versionPatch = Join-Path $env:GITHUB_WORKSPACE 'qa-bundle/qa/owner-101/MeetingSplit-1.0.1-version-qa.patch'
+          $expectedVersionPatch = '827728b84995b7c8b6819889f72f03ff45c585a2f297a89f3e6c0a9b1957def9'
+          if ((Get-FileHash -LiteralPath $versionPatch -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expectedVersionPatch) { throw 'Wrong version QA patch digest' }
+          git apply --check --unidiff-zero $versionPatch
+          git apply --unidiff-zero $versionPatch
           $gate = Get-Content qa/release_gate.json -Raw | ConvertFrom-Json
           if ($gate.release_allowed -ne $false) { throw 'Public release must stay blocked' }
           if (@($gate.required.PSObject.Properties | Where-Object { $_.Value -ne $false }).Count -ne 0) { throw 'Unexpected acceptance gate' }

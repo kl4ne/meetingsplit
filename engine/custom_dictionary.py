@@ -50,10 +50,14 @@ def save_dictionary(base,rules,expected_hash):
     from .job import _job_lock,_write_json
     base=validate_local_folder(Path(base))
     clean=validate_rules(rules)
+    # Bound the serialized form before replacing a valid prior dictionary.
+    data={'schema':1,'rules':clean}
+    if len(json.dumps(data,ensure_ascii=False,indent=2).replace('\n','\r\n').encode('utf-8'))>MAX_BYTES:
+        raise ValueError('Dictionary file exceeds size limit')
     with _job_lock(base):
         if load_dictionary(base)['sha256']!=expected_hash:
             raise ValueError('Dictionary changed; reopen it before saving')
-        _write_json(base/NAME,{'schema':1,'rules':clean})
+        _write_json(base/NAME,data)
         return load_dictionary(base)
 
 

@@ -1,3 +1,9 @@
+# Fase 5 — antirollback integrado, lector de ancla máquina (29 nov. 2026)
+
+PR #21 fusionado f91a72d046e21b5d1e40473423e5451bce198578 tras CI 46241201564: 653 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada. Rama feature/update-machine-anchor: lector HKLM de solo lectura 960fa59, tests simulados 9f01424, QA 46241591988 en curso, checkpoint 21a406a. Falta escritor privilegiado monotónico, provisión y ACL reales, y aceptación con usuario no elevado; no es ancla operativa. PR #22 CI 46241395882 sigue en curso. Registro main 22f97c1. Siguiente: resultados terminales, integrar fuentes aprobadas y resolver política de protección persistente y confirmación de instalación. Sin compilación, activación, publicación ni modificación de 1.0.1; release_allowed=false.
+
+---
+
 # Fase 5 — Authenticode positivo aprobado (29 nov. 2026)
 
 Run 46241256526 success: PE firmado python.exe Valid/Authenticode, 1 prueba aprobada (pin correcto, incorrecto y bytes alterados). PR #22 head 500f340468eff00a1f9e43290bc8b63d41d3328c, CI 46241395882; código read-only sin activación. PR #20 postmerge 46241161968: 645/2 omitidas. PR #21 46241201564 sigue en curso. Registro 7d8f5e4. Siguiente: validar y fusionar PRs aprobados; resolver ancla persistente y política de firma de producción. No compilar ni publicar; 1.0.1 intacta, release_allowed=false.

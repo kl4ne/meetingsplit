@@ -98,15 +98,22 @@ def test_tampered_pending_signature_rejected(setup):
         state.accept_update(root,*envelope('1.0.3',3),**opts)
 
 
+def stage(root,update,stream,opts,**kw):
+    settings={k:v for k,v in opts.items() if k!='now'}
+    settings['clock']=lambda:opts['now']
+    settings.update(kw)
+    return staging.stage_installer(root,update,stream,**settings)
+
+
 def test_staging_exact_bytes_and_reuse(setup):
     root,opts,envelope=setup
     update=state.accept_update(root,*envelope(),**opts)
-    path=staging.stage_installer(root,update,io.BytesIO(PAYLOAD),explicit_download=True)
+    path=stage(root,update,io.BytesIO(PAYLOAD),opts,explicit_download=True)
     assert path.read_bytes()==PAYLOAD
-    assert staging.stage_installer(root,update,io.BytesIO(b''),explicit_download=True)==path
+    assert stage(root,update,io.BytesIO(b''),opts,explicit_download=True)==path
     path.write_bytes(b'x'*len(PAYLOAD))
     with pytest.raises(ValueError,match='digest'):
-        staging.stage_installer(root,update,io.BytesIO(PAYLOAD),explicit_download=True)
+        stage(root,update,io.BytesIO(PAYLOAD),opts,explicit_download=True)
     assert path.read_bytes()==b'x'*len(PAYLOAD)
 
 
@@ -115,7 +122,7 @@ def test_bad_download_not_published(setup,payload):
     root,opts,envelope=setup
     update=state.accept_update(root,*envelope(),**opts)
     with pytest.raises(ValueError):
-        staging.stage_installer(root,update,io.BytesIO(payload),explicit_download=True)
+        stage(root,update,io.BytesIO(payload),opts,explicit_download=True)
     assert not list(root.glob('download-*'))
     assert not list(root.glob('.update-*'))
     assert state.pending_update(root,**opts)==update
@@ -125,11 +132,30 @@ def test_cancel_download_and_consent(setup):
     root,opts,envelope=setup
     update=state.accept_update(root,*envelope(),**opts)
     with pytest.raises(ValueError,match='consent'):
-        staging.stage_installer(root,update,io.BytesIO(PAYLOAD),explicit_download=False)
+        stage(root,update,io.BytesIO(PAYLOAD),opts,explicit_download=False)
     task=Cancellation()
     def progress(*_):task.cancel()
     with pytest.raises(JobCancelled):
-        staging.stage_installer(root,update,io.BytesIO(PAYLOAD),explicit_download=True,progress=progress,cancel=task)
+        stage(root,update,io.BytesIO(PAYLOAD),opts,explicit_download=True,progress=progress,cancel=task)
     assert not list(root.glob('download-*'))
     assert not list(root.glob('.update-*'))
     assert state.pending_update(root,**opts)==update
+
+
+def test_superseded_update_cannot_be_staged(setup):
+    root,opts,envelope=setup
+    old=state.accept_update(root,*envelope(),**opts)
+    state.accept_update(root,*envelope('1.0.3',3),**opts)
+    with pytest.raises(ValueError,match='reservation changed'):
+        stage(root,old,io.BytesIO(PAYLOAD),opts,explicit_download=True)
+    assert not list(root.glob('download-*'))
+
+
+def test_expiry_during_download_blocks_publication(setup):
+    root,opts,envelope=setup
+    update=state.accept_update(root,*envelope(),**opts)
+    times=iter([NOW,datetime(2026,12,6,12,tzinfo=timezone.utc)])
+    with pytest.raises(ValueError,match='expired'):
+        stage(root,update,io.BytesIO(PAYLOAD),opts,explicit_download=True,clock=lambda:next(times))
+    assert not list(root.glob('download-*'))
+    assert not list(root.glob('.update-*'))

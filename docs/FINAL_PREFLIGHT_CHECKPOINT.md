@@ -24,3 +24,8 @@ Run #46236153027 job 141262522027 completed success: 17 passed, 1 skipped; 534 n
 ## Terminal guard QA
 
 Run #46236395830 job 141263262352 succeeded: 20 passed, 1 skipped in 0.27s; repeated installed-wheel inventory, source synthetic PDF, QtMultimedia import and runtime floor passed. Source candidate integrate/final-preflight on exact main d8ded690; temporary workflow excluded. Full ordinary PR CI required. No actual frozen package reviewed, no legal clearance or installer. Signed update verifier proceeds independently.
+
+
+## Source preflight integrated
+
+[PR #18](https://github.com/kl4ne/meetingsplit/pull/18) merged at `25ab4442a6c918b9ef1ba48a1493a29ec608617e` after [CI #46236560359](https://github.com/kl4ne/meetingsplit/actions/runs/46236560359), with 563 passed, 2 skipped, 16 browser tests and successful version and dependency checks. [PR #19](https://github.com/kl4ne/meetingsplit/pull/19) subsequently integrated the disabled update readiness UI and protected state. Use [NEXT_ACTION.md](../NEXT_ACTION.md) for the consolidated acceptance work. Keep prior owner-only installer receipts as evidence for their exact build. The wheel inventory and unbundled source checks cannot establish the contents, licensing or runtime behavior of a newer frozen candidate.

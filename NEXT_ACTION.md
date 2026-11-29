@@ -1,3 +1,19 @@
+# Siguiente acción después de la integración del PR #19
+
+La 1.0.1 [entregada en privado](docs/RELEASE_1_0_1.md) está instalada. Para continuar las fases de la versión, usa [HANDOFF.md](HANDOFF.md) y parte de la integración de fuentes `e8c1fd89b1febce34266eb114af3abf49cb5f82a`.
+
+| Área | Evidencia disponible | Trabajo pendiente |
+| --- | --- | --- |
+| Fuentes y regresión | [PR #19](https://github.com/kl4ne/meetingsplit/pull/19) y [CI #46238841173](https://github.com/kl4ne/meetingsplit/actions/runs/46238841173) aprobada | Reutilizar estas ejecuciones para esta fuente. Repetir solo cuando cambie código relevante o haya un fallo documentado. |
+| Revisión nativa | [Matriz 1.0.1](docs/NATIVE_SECURITY_REVIEW_1_0_1.md) y [preflight](docs/FINAL_PREFLIGHT_CHECKPOINT.md) | Contrastar los recibos privados existentes del paquete exacto cuando estén accesibles. Resolver Qt/Chromium, FFmpeg/PyAV, cuDNN, los DLL sin origen coincidente y los avisos y fuentes aplicables. La revisión de licencias y de seguridad nativa requiere evidencia del paquete y revisión cualificada. |
+| Candidato congelado | QA de la 1.0.1 privada y comprobaciones de fuentes posteriores | Para un siguiente candidato privado autorizado, fijar versión, commit y hashes. Validar instalación limpia, actualización, cancelación, desinstalación y preservación de datos en Windows aislado. Verificar interfaz EN/ES, reproducción y documentos, manejo de interrupciones, CPU/GPU, voz real y carga larga en ASUS. Registrar el alcance de cada resultado. |
+| Actualización firmada | [Registro técnico](docs/SIGNED_UPDATE_CHECKPOINT.md) y [ensayo de Authenticode](https://github.com/kl4ne/meetingsplit/actions/runs/46238895280) | Antes de habilitar el canal, resolver identidad instalada verificable, resistencia al retroceso del estado, política de firma y revocación y validación positiva con un instalador firmado. |
+| Distribución pública | `qa/release_gate.json` con `release_allowed=false` | Requiere aprobación del propietario y evidencia de todos los controles de publicación. |
+
+Mantén el alcance privado de audio y transcripción. La aceptación editorial de Ollama y la diarización siguen pausadas. Los planes inferiores conservan el historial.
+
+---
+
 # Estado vigente — 1.0.1
 
 Consultar el [registro 1.0.1](docs/RELEASE_1_0_1.md). No hay tarea editorial activa ni publicación de binarios aprobada. Los pasos de abajo son criterios pendientes de distribución general o registros históricos; no impiden integrar el código fuente 1.0.1.

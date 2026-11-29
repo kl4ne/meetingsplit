@@ -1,3 +1,19 @@
+# MeetingSplit 1.0.1 — continuidad vigente, 29 de noviembre de 2026
+
+La [entrega privada de Windows 1.0.1](docs/RELEASE_1_0_1.md) quedó instalada y el propietario confirmó que funcionó. El instalador y el portable corresponden a la compilación privada ya validada. Las integraciones posteriores de estabilidad, audio, editor y reproductor, diccionario, historial, Word/PDF, lotes, proveedores de IA y comprobaciones de empaquetado están en las fuentes de `main`. Para probarlas en conjunto como aplicación de Windows hace falta un candidato congelado identificado por su commit y sus hashes.
+
+## Último avance verificado
+
+- El checkpoint [38d4c1a](https://github.com/kl4ne/meetingsplit/commit/38d4c1aaecbcda464a44a62da1689007d93b0634) está en `feature/signed-update-verifier`. El [ensayo de Windows #46238895280](https://github.com/kl4ne/meetingsplit/actions/runs/46238895280) confirmó la corrección de importación de PowerShell para inspeccionar un ejecutable PE sin firma. Pasaron 73 pruebas focalizadas y 9 de navegador. Falta la aceptación positiva de un instalador con firma de confianza. El candidato Authenticode está en su [rama de verificación](https://github.com/kl4ne/meetingsplit/blob/79e504cb79d806f45120b0b3d08eb7f4963acde1/docs/SIGNED_UPDATE_CHECKPOINT.md).
+- Se fusionó el [PR #19](https://github.com/kl4ne/meetingsplit/pull/19) en [`e8c1fd8`](https://github.com/kl4ne/meetingsplit/commit/e8c1fd89b1febce34266eb114af3abf49cb5f82a). Su [CI #46238841173](https://github.com/kl4ne/meetingsplit/actions/runs/46238841173) aprobó 632 pruebas de motor e integración, omitió 2, aprobó 17 de navegador y pasó las comprobaciones de versión. La auditoría Python no registró vulnerabilidades conocidas. La pantalla bilingüe de actualizaciones está deshabilitada y el estado local usa DPAPI de usuario en Windows. Ver [registro de actualizaciones](docs/SIGNED_UPDATE_CHECKPOINT.md).
+- La [CI posterior #46239103323](https://github.com/kl4ne/meetingsplit/actions/runs/46239103323) aprobó 632 pruebas de motor e integración, omitió 2 y pasó las comprobaciones de versión.
+
+## Continuación
+
+Sigue [NEXT_ACTION.md](NEXT_ACTION.md) y las [comprobaciones de empaquetado](docs/FINAL_PREFLIGHT_CHECKPOINT.md). Reutiliza la evidencia existente de la 1.0.1 y registra por separado la evidencia del próximo candidato de Windows. La publicación pública sigue bloqueada en `qa/release_gate.json`. Ollama continúa como opción y las pruebas editoriales y de diarización siguen pausadas. La rama `fix/minutes-editorial-diagnostics` conserva el cierre histórico de minutas.
+
+---
+
 # ESTADO VIGENTE — diccionario e historial integrados; exportación documental
 
 El [PR #13](https://github.com/kl4ne/meetingsplit/pull/13) se fusionó en main 435f8100d6f8c3a664c80786fa6e654404aac933 tras [CI 46232218854](https://github.com/kl4ne/meetingsplit/actions/runs/46232218854): 512 motor, 2 omitidas, 14 navegador, 10 comprobaciones de versión, auditoría Python sin vulnerabilidades conocidas detectadas. CI posterior [46232565332](https://github.com/kl4ne/meetingsplit/actions/runs/46232565332) en curso al registrar. Diccionario e historial integrados en fuentes; no nueva instalación. Exportación Word/PDF en rama independiente `feature/document-export`, checkpoint 3a9a660c4d2a1f604902dfc6ea418bfbab1bc062: Word pasó, PDF falló extracción independiente; corrección en prueba [46232685697](https://github.com/kl4ne/meetingsplit/actions/runs/46232685697). No fusionar documentos hasta aprobar y conservar cambios de diccionario/historial al consolidar los archivos desktop compartidos. Siguientes: procesamiento múltiple, IA intercambiable y seguridad/licencias/instalador. Diarización y Ollama pausados. 1.0.1 instalada intacta, release_allowed=false, no publicar binarios.

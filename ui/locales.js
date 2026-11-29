@@ -1,6 +1,11 @@
 // MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  "EDITAR TRANSCRIPCIÓN": "EDIT TRANSCRIPT",
+  "Transcripción con marcas (JSON)": "Timestamped transcript (JSON)",
+  "Verificando transcripción original": "Verifying original transcript",
+  "Guardando revisión manual": "Saving manual revision",
+  "Revisión manual guardada": "Manual revision saved",
   "CREAR COPIA DE ESCUCHA REVISADA": "CREATE REVIEWED LISTENING COPY",
   "Solo WAV PCM mono o estéreo original. Los intervalos revisados se guardan en una carpeta separada; el ZIP original no cambia.": "Original mono or stereo PCM WAV only. Reviewed intervals are saved in a separate folder; the original ZIP stays unchanged.",
   "Verificando plan de silencios": "Verifying silence review plan",

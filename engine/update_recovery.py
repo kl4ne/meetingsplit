@@ -19,6 +19,8 @@ def recover_confirmed_installation(root, installed_root, receipt, signature, *,
     must agree exactly on version/sequence. If the reservation is absent or
     the floor has advanced further, fail closed. A privileged single-writer
     host and trust provisioning remain prerequisites for production use.
+    Confirmation requires a schema-2 manifest binding the exact receipt bytes;
+    the already-confirmed return is a no-op, not historical release attestation.
     """
     if explicit_recovery is not True:
         raise ValueError('Explicit installation recovery required')
@@ -48,5 +50,8 @@ def recover_confirmed_installation(root, installed_root, receipt, signature, *,
             return 'already_confirmed'
         if previous is None or identity != state._identity(previous.version, previous.sequence):
             raise ValueError('Installed receipt differs from pending reservation')
+        if (previous.installed_receipt_sha256 is None or
+                actual.receipt_sha256 != previous.installed_receipt_sha256):
+            raise ValueError('Installed receipt does not match signed release binding')
         state._write(root, {'schema': 1, 'installed': identity, 'pending': None})
         return 'confirmed'

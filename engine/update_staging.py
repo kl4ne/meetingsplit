@@ -6,15 +6,17 @@ import os
 from pathlib import Path
 import tempfile
 from .control import Cancellation
-from .update_state import _root,_unsafe
-from .update_verifier import verify_installer
+from .update_state import _root,_unsafe,_read,_identity
+from .update_verifier import verify_installer,verify_manifest
+import base64
 
 
-def stage_installer(root,update,stream,*,explicit_download,progress=lambda *_:None,cancel=None):
+def stage_installer(root,update,stream,*,explicit_download,trusted_keys,installed_version,
+                    installed_sequence,clock,progress=lambda *_:None,cancel=None):
     """Read an explicitly authorized binary stream into a private local directory.
 
-    Caller must supply a freshly verified pending update and an approved
-    transport. No URL, network client, installer execution, or trust enrollment
+    Recheck the stored signed reservation and expiry under the same lock
+    before publication. No URL, network client, installer execution, or trust enrollment
     is provided here. Existing verified downloads may be reused; mismatches
     are never overwritten automatically.
     """
@@ -31,14 +33,25 @@ def stage_installer(root,update,stream,*,explicit_download,progress=lambda *_:No
         raise ValueError('Invalid installer filename')
     if type(update.size) is not int or not 0<update.size<=8*1024**3:
         raise ValueError('Invalid installer size')
+    def recheck():
+        state=_read(root)
+        if state['installed']!=_identity(installed_version,installed_sequence) or state['pending'] is None:
+            raise ValueError('No matching pending update')
+        pending=state['pending']
+        verified=verify_manifest(base64.b64decode(pending['manifest'],validate=True),pending['signature'],
+            trusted_keys=trusted_keys,current_version=installed_version,highest_sequence=installed_sequence,now=clock())
+        if verified!=update:
+            raise ValueError('Update reservation changed')
     with _job_lock(root):
         task.check()
+        recheck()
         target=root/('download-'+update.sha256)
         if target.exists() or target.is_symlink():
             if _unsafe(target) or not target.is_dir() or target.resolve().parent!=root:
                 raise ValueError('Unsafe installer cache directory')
             path=target/update.filename
             verify_installer(path,update,cancel=task)
+            recheck()
             return path
         # The staged directory is removed on any ordinary failure/cancellation.
         with tempfile.TemporaryDirectory(prefix='.update-',dir=root) as temp:
@@ -66,6 +79,7 @@ def stage_installer(root,update,stream,*,explicit_download,progress=lambda *_:No
                 out.flush()
                 os.fsync(out.fileno())
             verify_installer(path,update,cancel=task)
+            recheck()
             task.check()
             if target.exists() or target.is_symlink():
                 raise ValueError('Installer cache changed during staging')

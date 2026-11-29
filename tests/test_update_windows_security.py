@@ -97,6 +97,12 @@ def test_real_unsigned_pe_inspection(tmp_path):
     path=tmp_path/'unsigned.exe'
     path.write_bytes(source.read_bytes())
     assert path.read_bytes()[:2]==b'MZ'
-    info=auth._inspect(path)
+    try:
+        info=auth._inspect(path)
+    except ValueError as exc:
+        # Only synthetic fixture diagnostics in CI; do not expose production
+        # paths or subprocess details in the application UI.
+        cause=exc.__cause__
+        pytest.fail('Unsigned PE inspection failed: '+str(getattr(cause,'stderr',None))[:3000])
     assert info['status']=='NotSigned'
     assert info['certificate_sha256'] is None

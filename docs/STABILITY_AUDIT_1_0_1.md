@@ -24,3 +24,7 @@ Local Linux Python 3.13.5: 6 passed (existing test_output.py and new test_zip_st
 ## Next checkpoint
 
 Read Windows focused run result and logs, record exact passed/skipped counts; review the isolated patch before any integration. Keep main unchanged and Ollama paused. No claims of full project security, no release gate changes. Then prioritize manual packaging safety and remaining file-integrity review. Stop if there is no demonstrated defect or if evidence requires user decision. No new installer or portable requested.
+
+## Windows focused run terminal verification
+
+Run #46218541130, job 141207984609, exact head 19dad4d30835f6554b50b3ab2bea3034b2effd74, completed success. 6 passed. No package, release or model calls. Main remains unchanged; candidate is ready for patch review, not a new installed build.

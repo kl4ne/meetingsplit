@@ -1,3 +1,9 @@
+# Fase 5 — escritor integrado y registro real aprobado (29 nov. 2026)
+
+PR #24 fusionado 3f6786babdebc5f81b072960288507429e0fe8bb tras CI 46242118986: 688 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada. Registro real aislado 46242263499: 1 aprobada, escritura/persistencia/replay y limpieza. Rama feature/update-anchor-real-registry 3951553, QA 46242385179 en curso: prueba con token restringido sin privilegios de administrador (no login independiente). Registro técnico 3cb788c. Siguiente: resultado de permisos, resolver ACL de provisión, host exclusivo y recuperación coordinada. Sin activación, compilación, publicación ni cambio de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — QA real de registro Windows aislado (29 nov. 2026)
 
 Rama feature/update-anchor-real-registry desde PR #24 head 4b1e624: test f7efe542, workflow fe29e733, ejecución 46242263499 en curso, registro 0914e36. Prueba real de escritura HKLM/flush/readback, rechazo de replay y rechazo de lector con permiso de escritura, en clave aleatoria temporal exclusiva de runner hospedado; no clave de producción ni cambio de ACL. PR #24 CI 46242118986 en curso, auditoría aprobada. Falta verificar resultados, permisos de usuario estándar, host privilegiado exclusivo y recuperación coordinada. Sin compilación, activación, publicación ni modificación de instalación; release_allowed=false.

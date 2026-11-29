@@ -5,22 +5,23 @@ import json
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_packaging_requires_pinned_lgpl_media_and_remains_manual():
+def test_public_ci_is_tests_only_and_rejects_legacy_packaging_requests():
     workflow = (ROOT/'.github/workflows/windows-build.yml').read_text(encoding='utf-8')
-    marker = 'Prepare verified LGPL FFmpeg and source-built PyAV (QA packaging only)'
     assert 'branches: [main]' in workflow
     assert 'qa/consolidated-20261021' not in workflow
-    assert marker in workflow
-    prep = workflow.split(marker, 1)[1].split('      - name:', 1)[0]
-    assert "github.event_name == 'workflow_dispatch' && (inputs.package_for_qa || inputs.portable_for_qa)" in prep
-    portable_marker = 'Compile Windows portable for QA'
-    portable = workflow.split(portable_marker, 1)[1].split('      - name:', 1)[0]
-    assert "github.event_name == 'workflow_dispatch' && inputs.portable_for_qa" in portable
-    assert '--portable-only' in portable
-    assert workflow.index(marker) < workflow.index(portable_marker)
-    assert './scripts/prepare_lgpl_media.ps1' in prep
-    assert workflow.index(marker) < workflow.index('Compile native Windows EXE')
-    assert 'build/lgpl-wheel/lgpl-media-receipt.json' in workflow
+    guard = workflow.split('Reject legacy public packaging requests before checkout', 1)[1].split('      - uses:', 1)[0]
+    assert "github.event_name == 'workflow_dispatch' && (inputs.package_for_qa || inputs.portable_for_qa)" in guard
+    assert "run: throw 'Binary packaging is disabled in public CI." in guard
+    assert workflow.index('Reject legacy public packaging requests before checkout') < workflow.index('actions/checkout@v4')
+    assert workflow.count('default: false') == 2
+    assert 'Python engine and integration tests' in workflow
+    assert 'Browser UI regression tests' in workflow
+    assert 'pip_audit --local' in workflow
+    assert workflow.count('uses: actions/upload-artifact@v4') == 1
+    assert 'path: python-sbom-audit.json' in workflow
+    for forbidden in ('compilar_windows.bat', 'prepare_lgpl_media.ps1', 'windows_installer_smoke.ps1',
+                      'dist/', '0.8.6', 'MeetingSplit_Setup', 'choco install innosetup'):
+        assert forbidden not in workflow
     gate = json.loads((ROOT/'qa/release_gate.json').read_text(encoding='utf-8'))
     assert gate['release_allowed'] is False
 

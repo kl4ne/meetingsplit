@@ -28,6 +28,10 @@ def setup(tmp_path,monkeypatch):
             'bytes':len(PAYLOAD),'sha256':hashlib.sha256(PAYLOAD).hexdigest(),'key_id':'qa'}
         data.update(extra)
         return json.dumps(data).encode(),base64.b64encode(key.sign(verifier.signing_bytes(data))).decode()
+    if __import__('os').name!='nt':
+        from engine import update_dpapi
+        monkeypatch.setattr(update_dpapi,'seal',lambda data:b'QA-only:'+data)
+        monkeypatch.setattr(update_dpapi,'unseal',lambda data:data[8:] if data.startswith(b'QA-only:') else (_ for _ in ()).throw(ValueError('Invalid QA envelope')))
     state.initialize_state(tmp_path,installed_version='1.0.1',installed_sequence=1,explicit_provisioning=True)
     return tmp_path,opts,envelope
 
@@ -91,9 +95,10 @@ def test_tampered_pending_signature_rejected(setup):
     root,opts,envelope=setup
     state.accept_update(root,*envelope(),**opts)
     path=root/state.STATE
-    saved=json.loads(path.read_text(encoding='utf-8'))
+    from engine.update_dpapi import seal,unseal
+    saved=json.loads(unseal(path.read_bytes()).decode('utf-8'))
     saved['pending']['signature']=base64.b64encode(b'\0'*64).decode()
-    path.write_text(json.dumps(saved),encoding='utf-8')
+    path.write_bytes(seal(json.dumps(saved).encode('utf-8')))
     with pytest.raises(ValueError,match='signature'):
         state.accept_update(root,*envelope('1.0.3',3),**opts)
 

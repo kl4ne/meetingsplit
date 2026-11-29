@@ -1,3 +1,9 @@
+# Fase 5 — admisión estricta de actualización en QA (29 nov. 2026)
+
+Rama feature/update-admission desde PR #26 head fd684120: control read-only de identidad instalada y manifiesto schema 2 (4839555), pruebas 4e01c26, CI 46243213766 en curso, registro 8850b98. Exige pin independiente del recibo actual, coincidencia exacta con piso máquina, consentimiento y manifiesto firmado; no es reserva ni permiso de ejecución. Postmerge PR #25 46243010841: 695 aprobadas, 2 omitidas. PR #26 CI 46243050179 aún activo, auditoría aprobada. Siguiente: verificar resultados y consolidar; después retomar controles pendientes de seguridad nativa y candidato privado autorizado, sin habilitar actualizaciones. Falta configuración de confianza real y host privilegiado exclusivo. Sin compilación, activación, publicación o cambio de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — recuperación integrada y vinculación exacta en PR (29 nov. 2026)
 
 PR #25 fusionado f2f4962f95a11ac617daef54ec189a4cef62985a tras CI 46242720598: 695 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46243010841 en curso. Vinculación de recibo: 104 pruebas aprobadas en 46242907755; PR #26 head fd6841203565757f611d84478bf337703fd3aa1e, CI 46243050179 pendiente. Registro técnico 3cd942d. Siguiente: validar CI y consolidar; exigir schema 2 en admisión de producción, resolver vínculo persistente, despliegue privilegiado y política de firma. Mantener auditoría nativa y candidato privado como controles independientes. Sin compilación, activación, publicación ni modificación de instalación; release_allowed=false.

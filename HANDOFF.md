@@ -1,3 +1,9 @@
+# Fase 5 — cierre de ingeniería autónomo de 1.0.2 (29 nov. 2026)
+
+Postmerge #30 46268210779 Windows success, 729 aprobadas/2 omitidas y 10 comprobaciones de versión; auditoría omitida por diseño. Estado maestro 2d9ae27 y próximas acciones d9bfadd sincronizados. Código congelado 1.0.2 coincide con main salvo documentación; propietario confirma NVIDIA rápido y funcionamiento satisfactorio. Pendientes con dependencia real: recibos privados, aceptación física individual, actualización/cancelación Setup aislada y revisión cualificada/firma; no nuevos builds, cambios artificiales ni activaciones. La instrucción «continúa» no amplía permisos. Cierre privado funcional entregado, no certificación de todo el alcance público. release_allowed=false.
+
+---
+
 # Fase 5 — comparación de inventarios nativos 1.0.1/1.0.2 (29 nov. 2026)
 
 Revisión de logs exactos completa en docs/NATIVE_SECURITY_REVIEW_1_0_2.md, commit 290c3b6: 700→830 archivos, 213→239 nativos, 130 rutas añadidas/0 retiradas, 4 sin coincidencia y 1 GPU vendor en ambos. Identificadas familias QtMultimedia/FFmpeg, lxml, Pillow y charset-normalizer; WebEngine/Chromium y versiones de runtime registradas. No confundir rutas con hashes ni identificación con revisión cualificada. Siguiente: cierre de evidencia disponible y lista de aceptación restante; recibos reales cifrados inaccesibles desde chat, no repetir build. Postmerge #30 46268210779 activo. Sin cambio de código ni instalación; release_allowed=false.

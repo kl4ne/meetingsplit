@@ -1,3 +1,9 @@
+# Fase 5 — vinculación criptográfica de recibo (29 nov. 2026)
+
+Rama feature/update-receipt-binding desde PR #25 head efc2ad2: manifiesto schema 2 con hash de recibo firmado 19a0d95, recuperación estricta 2755514, pruebas d61f654/97548ca, CI 46242907755 en curso, registro adc1214. Schema 1 sigue disponible para QA deshabilitada, no confirma recuperación pendiente. Reintento ya confirmado no modifica estado ni acredita vínculo histórico. PR #25 CI 46242720598 navegador activo, auditoría aprobada. Siguiente: resultados e integración, exigir schema 2 y ancla vinculada en admisión de producción; host privilegiado/provisión pendientes. Sin compilación, activación, publicación o cambio de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — recuperación aprobada en QA focalizada (29 nov. 2026)
 
 Recuperación 46242602222: 28 pruebas aprobadas; PR #25 head efc2ad2c4c4ca71318e7e8b42e88feead960d099, CI 46242720598 en curso. Registro técnico 3860db5. Siguiente: validar CI y fusionar fuentes si procede; revisar vinculación exacta recibo/manifiesto, política de firma y despliegue privilegiado antes de activar. QA de recuperación usa piso simulado, no instalación real. Auditoría nativa y candidato privado siguen siendo controles independientes. Sin compilación, activación, publicación o cambio de instalación; release_allowed=false.

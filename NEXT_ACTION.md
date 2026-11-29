@@ -1,3 +1,9 @@
+# Continuación vigente — compilación privada 1.0.2 en curso (29 nov. 2026)
+
+Propietario autorizó 1.0.2 privada. Fuente congelada ab3f9169a245af1d70050d79583104a9d1807aee, workflow bcf7fcc7152220d597ba81b9b5f19ad0c6472738, [CI 46264198481](https://github.com/kl4ne/meetingsplit/actions/runs/46264198481) en curso; verificación de fuente/versión/gate aprobada. Ver [registro 1.0.2 privado](docs/RELEASE_1_0_2_PRIVATE.md). Entrega cifrada únicamente; nueva clave privada fuera del repo. Siguiente: verificar resultado terminal, inspeccionar recibos/hashes y aceptar candidato en entorno aislado; no instalar en ASUS hasta aceptación. Main conserva 1.0.1; release_allowed=false, actualizador deshabilitado. No publicación.
+
+---
+
 # Continuación vigente — decisión del candidato privado (29 nov. 2026)
 
 PR #29 integrado, CI 46244006568: 729 pruebas aprobadas, 2 omitidas, 17 navegador y auditoría aprobada. El procedimiento histórico de entrega cifrada se revisó en docs/FINAL_PREFLIGHT_CHECKPOINT.md. No se autoriza reutilizar parches 1.0.1 ni el CI público para empaquetar. Próxima decisión explícita del propietario: versión propuesta 1.0.2 y autorización de compilación privada; después fijar fuente, sincronizar versión, validar y conservar 1.0.1. Los recibos privados anteriores siguen inaccesibles y la revisión cualificada permanece pendiente. Actualizaciones deshabilitadas y release_allowed=false.

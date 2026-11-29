@@ -57,6 +57,14 @@ class TranscriptDialog(QDialog):
         self.editor.setPlaceholderText(tr('Select a segment to edit','Selecciona un segmento para editar'))
         self.editor.setEnabled(False)
         layout.addWidget(self.editor)
+        dictionary_row=QHBoxLayout()
+        self.dictionary_button=QPushButton(tr('Manage dictionary','Gestionar diccionario'))
+        self.suggest_button=QPushButton(tr('Suggest correction','Sugerir corrección'))
+        self.suggest_button.setEnabled(False)
+        dictionary_row.addWidget(self.dictionary_button);dictionary_row.addWidget(self.suggest_button)
+        layout.addLayout(dictionary_row)
+        self.dictionary_button.clicked.connect(self.manage_dictionary)
+        self.suggest_button.clicked.connect(self.suggest_dictionary)
         self.count=QLabel()
         layout.addWidget(self.count)
         self.buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel)
@@ -92,6 +100,25 @@ class TranscriptDialog(QDialog):
         if self.player_panel is not None and not self.player_panel.shutdown():
             return
         super().done(result)
+
+    def manage_dictionary(self):
+        from desktop.dictionary_dialog import DictionaryDialog
+        try:
+            DictionaryDialog(self.folder.parent,self.tr,self).exec()
+        except Exception as exc:
+            QMessageBox.warning(self,self.tr('Cannot open dictionary','No se pudo abrir el diccionario'),str(exc))
+
+    def suggest_dictionary(self):
+        if self.rows.currentItem() is None:
+            return
+        from desktop.dictionary_dialog import suggest_correction
+        try:
+            preview=suggest_correction(self,self.folder.parent,self.editor.text(),self.tr)
+            if preview is not None:
+                self.editor.setText(preview)
+                self.edit_row(preview)
+        except Exception as exc:
+            QMessageBox.warning(self,self.tr('Cannot suggest correction','No se pudo sugerir corrección'),str(exc))
 
     def edits(self):
         return [{'index':i,'text':v} for i,v in sorted(self.changes.items())]
@@ -130,6 +157,7 @@ class TranscriptDialog(QDialog):
         if self.player_panel is not None:
             self.player_panel.set_segment(None if current is None else self.snapshot['segments'][current.data(Qt.ItemDataRole.UserRole)])
         self.editor.setEnabled(current is not None)
+        self.suggest_button.setEnabled(current is not None)
         if current is None:
             self.editor.clear()
             self.position.clear()

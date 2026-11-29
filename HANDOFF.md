@@ -1,3 +1,9 @@
+# Diarización — ejecutor aprobado y referencia pública fija (29 nov. 2026)
+
+QA 46277187483: 38 aprobadas sin modelo. Referencia pública AMI ES2004a 120–240 s fijada antes de inferencia, script a81a81a, workflow 1ce57c3, CI 46277417837 en curso/cola. Manual NXT v1.6.2, CC BY 4.0, revisión del espejo fijada; hashes y conteo real pendientes de ejecución. Próximo: verificar recibo y preparar ensayo de pesos oficiales una vez autorizado su acceso; no enviar tokens ni grabaciones privadas. 1.0.2 intacta, Ollama opcional, release_allowed=false.
+
+---
+
 # Diarización — ejecutor local acotado (29 nov. 2026)
 
 QA scoring 46276941272: 27 aprobadas, sin modelo. Rama feature/speaker-community1-evaluation: ejecutor f53414e con verificación de pesos/revisión local, WAV PCM y referencia independiente, telemetría/red Python bloqueadas y métricas agregadas; tests 8c47d84, CI 46277187483 pendiente, registro ddf3adb. AMI manual v1.6.2 (CC BY 4.0) identificado como referencia pública candidata; aún sin descarga/selección de extracto ni pesos. Siguiente: comprobar QA y fijar referencia pública independiente antes de evaluar modelo oficial; acceso requiere aceptación personal, no enviar tokens. CPU aislada aprobada, GPU no probada. No cambios en 1.0.2, Ollama opcional, release_allowed=false.

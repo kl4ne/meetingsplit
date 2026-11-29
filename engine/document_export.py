@@ -1,7 +1,6 @@
 """Local, loss-conscious transcript document exports; no AI or remote resources."""
 from __future__ import annotations
 
-import hashlib
 import math
 from pathlib import Path
 import tempfile
@@ -62,9 +61,9 @@ def _element(parent,tag,**attrs):
 def _paragraph(body,text,*,kind='body'):
     paragraph=_element(body,'p')
     props=_element(paragraph,'pPr')
-    _element(props,'spacing',after={'title':160,'meta':220,'body':120}[kind],line=276,lineRule='auto')
     if kind=='title':
         _element(props,'keepNext')
+    _element(props,'spacing',after={'title':160,'meta':220,'body':120}[kind],line=276,lineRule='auto')
     run=_element(paragraph,'r')
     style=_element(run,'rPr')
     _element(style,'rFonts',ascii='Calibri',hAnsi='Calibri')

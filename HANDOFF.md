@@ -1,3 +1,9 @@
+# Fase 5 — guía de usuario y recuperación 1.0.2 (29 nov. 2026)
+
+Guía ES basada en fuente congelada: docs/USER_GUIDE_1_0_2_ES.md (7c90d17). Documenta audio, edición, lotes, reanudación y límites sin modificar app. PR #30 CI 46267898291 auditoría aprobada y navegador activo. Siguiente: fusionar fuentes 1.0.2 si CI verde; verificar evidencia y cierre privado. Mantener instalación, pausas y release_allowed=false. Sin nuevos paquetes.
+
+---
+
 # Fase 5 — cierre privado durante ausencia del propietario (29 nov. 2026)
 
 Propietario solicita avanzar con instrucciones «continúa» de otra persona; no amplían autorizaciones. PR #30 de fuente exacta 1.0.2 ab3f9169a245af1d70050d79583104a9d1807aee, CI 46267898291 en curso. Matriz de cierre y orden de trabajo: docs/PRIVATE_1_0_2_COMPLETION.md, commit 3cee65c. Siguiente: verificar y fusionar PR #30 tras CI verde; guía de uso/recuperación y revisión de evidencia existente, no nuevos paquetes ni modificación de instalación. Mantener actualizador deshabilitado, Ollama editorial/diarización pausados y release_allowed=false. Confirmación NVIDIA registrada en 884d8f5.

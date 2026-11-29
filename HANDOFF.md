@@ -1,3 +1,9 @@
+# Fase 5 — vinculación de recibo integrada y admisión en PR (29 nov. 2026)
+
+PR #26 fusionado eaa32344989b893fa0cb15d4b8f05e1588c3cc6c tras CI 46243050179: 704 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46243309654 en curso. Admisión estricta: 63 aprobadas en 46243213766; PR #27 head 6255c1c0d0ee237fff5d3747521bf127500b266b, CI 46243339728 en curso. Registro técnico 4813570. Siguiente: validar y fusionar PR #27 si procede; concluir bloque de verificadores offline, no confundir con actualizador operativo. Retomar revisión nativa y decisión de candidato privado; quedan pendientes firma y confianza de producción, host privilegiado y validación real del instalador. Sin compilación, activación, publicación ni modificación de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — admisión estricta de actualización en QA (29 nov. 2026)
 
 Rama feature/update-admission desde PR #26 head fd684120: control read-only de identidad instalada y manifiesto schema 2 (4839555), pruebas 4e01c26, CI 46243213766 en curso, registro 8850b98. Exige pin independiente del recibo actual, coincidencia exacta con piso máquina, consentimiento y manifiesto firmado; no es reserva ni permiso de ejecución. Postmerge PR #25 46243010841: 695 aprobadas, 2 omitidas. PR #26 CI 46243050179 aún activo, auditoría aprobada. Siguiente: verificar resultados y consolidar; después retomar controles pendientes de seguridad nativa y candidato privado autorizado, sin habilitar actualizaciones. Falta configuración de confianza real y host privilegiado exclusivo. Sin compilación, activación, publicación o cambio de instalación; release_allowed=false.

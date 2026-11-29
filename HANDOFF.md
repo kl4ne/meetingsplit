@@ -1,3 +1,9 @@
+# Diarización — dependencias resueltas; prueba de runtime aislada (29 nov. 2026)
+
+Resolución Windows 3.13 QA 46276605898 aprobada, artifact 15316496892; pyannote-audio 4.1.1, torch 2.15.0, torchaudio 2.11.1, torchcodec 0.17.0. Workflow f50a116 [46276759684](https://github.com/kl4ne/meetingsplit/actions/runs/46276759684) en ejecución: instala ruedas exactas SHA256 del reporte anterior en venv desechable, pip check, import Pipeline y tensor CPU con red bloqueada y telemetría desactivada. Registro rama c4968c2. Siguiente: verificar resultado y dependencias nativas, preparar prueba acotada de diarización; aún sin pesos, inferencia ni acceso al modelo condicionado. Sin cambios de producción, instalación 1.0.2 intacta, Ollama opcional, release_allowed=false.
+
+---
+
 # Diarización — adaptador aprobado y resolución de dependencias (29 nov. 2026)
 
 QA 46275015468: 6 pruebas aprobadas de anotaciones simuladas, sin inferencia. Rama feature/speaker-community1-evaluation: pyannote-audio 4.1.1 seleccionado solo para preflight; Python 3.13 x64 aislado, workflow ed0c923, CI 46276605898 en curso, registro 5940e2c. Resolución de ruedas sin instalación ni modelo; pendiente revisar reporte/hashes, compatibilidad CPU/CUDA y licencia. Modelo oficial exige aceptación personal de condiciones, no solicitar token en chat. Desactivar telemetría y bloquear red en eventual ensayo. Microsoft Store MSIX ofrece firma gratuita tras certificación según documentación oficial; no publicar ni pagar. 1.0.2 intacta, Ollama opcional, release_allowed=false.

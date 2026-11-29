@@ -10,7 +10,7 @@ configure_web_rendering()
 
 from PySide6.QtCore import QEvent, QObject, QThread, QTimer, Qt, QUrl, QSettings, Signal, Slot
 from PySide6.QtGui import QColor, QDesktopServices
-from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox
+from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox, QDialog, QVBoxLayout, QLabel, QListWidget, QListWidgetItem, QDialogButtonBox, QPushButton
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import QWebEngineUrlRequestInterceptor, QWebEngineProfile
 from PySide6.QtWebEngineWidgets import QWebEngineView
@@ -40,7 +40,13 @@ class JobWorker(QObject):
     def run(self):
         try:
             progress=lambda message,pct:self.progress.emit(message,pct)
-            if folder:=self.configuration.get('retry_minutes_folder'):
+            if review:=self.configuration.get('review_listening'):
+                from engine.audio_review import create_reviewed_copy
+                output=create_reviewed_copy(**review,progress=progress,cancel=self.control)
+                # The completed meeting remains the result context, not the derived folder.
+                self.progress.emit('Copia de escucha lista: '+output.name,100)
+                output=Path(review['folder'])
+            elif folder:=self.configuration.get('retry_minutes_folder'):
                 output=retry_minutes(folder,self.configuration['output'],progress,self.control)
             else:
                 output=run_job(self.configuration,progress,self.control,
@@ -195,6 +201,59 @@ class DesktopBridge(QObject):
         self._start_worker(conf)
 
     @Slot()
+    def createReviewedListening(self):
+        """Native confirmation: no interval is selected automatically."""
+        if self._thread and self._thread.isRunning():
+            self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'))
+            return
+        try:
+            from engine.audio_review import review_plan, selected_ranges
+            from engine.job import _project_folder
+            if not self._last_folder or not self._output:
+                raise ValueError(self._tr('No completed meeting selected.','No hay una reunión completada seleccionada.'))
+            base=validate_local_folder(Path(self._output))
+            folder=_project_folder(self._last_folder,base)
+            plan=review_plan(folder)
+            if not plan['intervals']:
+                raise ValueError(self._tr('No eligible silence intervals.','No hay intervalos de silencio elegibles.'))
+            source,_=QFileDialog.getOpenFileName(None,self._tr('Select original PCM WAV','Selecciona el WAV PCM original'),
+                         str(Path(self._source).parent) if self._source else self._output,'WAV (*.wav)')
+            if not source:
+                self.cancelled.emit(self._tr('Listening copy cancelled','Copia de escucha cancelada'))
+                return
+            dialog=QDialog()
+            dialog.setWindowTitle(self._tr('Review silences','Revisar silencios'))
+            layout=QVBoxLayout(dialog)
+            note=QLabel(self._tr('Listen to the original before selecting intervals. Quiet speech may be detected as silence. Only checked intervals are shortened in a separate copy; original and ZIP stay unchanged.',
+                'Escucha el original antes de seleccionar intervalos. La voz baja puede detectarse como silencio. Solo se acortan los intervalos marcados en una copia independiente; el original y el ZIP no cambian.'))
+            note.setWordWrap(True);layout.addWidget(note)
+            listen=QPushButton(self._tr('Open original in audio player','Abrir original en reproductor'))
+            listen.clicked.connect(lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(source)))
+            layout.addWidget(listen)
+            choices=QListWidget();layout.addWidget(choices)
+            def stamp(value):
+                minutes,seconds=divmod(value,60)
+                return f'{int(minutes):02d}:{seconds:06.3f}'
+            for start,end in plan['intervals']:
+                item=QListWidgetItem(f'{stamp(start)} – {stamp(end)}  ({end-start-.5:.2f} s)')
+                item.setFlags(item.flags()|Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(Qt.CheckState.Unchecked)
+                choices.addItem(item)
+            buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel)
+            buttons.accepted.connect(dialog.accept);buttons.rejected.connect(dialog.reject)
+            layout.addWidget(buttons);dialog.resize(650,500)
+            if dialog.exec()!=QDialog.DialogCode.Accepted:
+                self.cancelled.emit(self._tr('Listening copy cancelled','Copia de escucha cancelada'));return
+            indices=[i for i in range(choices.count()) if choices.item(i).checkState()==Qt.CheckState.Checked]
+            if not indices:
+                self.cancelled.emit(self._tr('No intervals selected','No se seleccionaron intervalos'));return
+            selected_ranges(plan,indices)
+            self._start_worker({'review_listening':{'folder':str(folder),'base':str(base),'source':source,
+                'indices':indices,'expected_plan_hash':plan['plan_sha256']}})
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
+    @Slot()
     def retryLocalMinutes(self):
         if self._thread and self._thread.isRunning():
             self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'))
@@ -278,6 +337,16 @@ class DesktopBridge(QObject):
                'MINUTA_EVIDENCIAS.json':self._tr('Minutes evidence (JSON)','Evidencias de minuta (JSON)'),
                'RESULTADOS_COMPLETOS.zip':'Paquete ZIP',
                'INSTRUCCIONES_CHATGPT_GEMINI.txt':'Instrucciones para IA'}
+        try:
+            manifest_path=root/'manifest.json'
+            if not manifest_path.is_symlink():
+                from engine.audio_options import recorded_copies
+                copies=recorded_copies(json.loads(manifest_path.read_text(encoding='utf-8')))
+                for name,label in {'AUDIO_MEJORADO.wav':'Copia de audio mejorado (WAV)',
+                                   'PLAN_REVISION_SILENCIOS.json':'Plan de revisión de silencios (JSON)'}.items():
+                    if name in copies: exact[name]=label
+        except (OSError,ValueError,KeyError,TypeError):
+            pass
         files=[]
         for name,title in exact.items():
             path=root/name
@@ -294,9 +363,19 @@ class DesktopBridge(QObject):
                'MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json',
                'RESUMEN_Y_MINUTA_LOCAL.md','RESULTADOS_COMPLETOS.zip',
                'INSTRUCCIONES_CHATGPT_GEMINI.txt'}
-        if name not in names:
-            return
         root=Path(self._last_folder).resolve()
+        if name in ('AUDIO_MEJORADO.wav','PLAN_REVISION_SILENCIOS.json'):
+            try:
+                from engine.audio_options import recorded_copies
+                manifest_path=root/'manifest.json'
+                if manifest_path.is_symlink() or name not in recorded_copies(json.loads(manifest_path.read_text(encoding='utf-8'))):
+                    return
+            except (OSError,ValueError,KeyError,TypeError):
+                return
+            if (root/name).is_symlink():
+                return
+        elif name not in names:
+            return
         file=(root/name).resolve()
         if file.parent==root and file.is_file():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(file)))

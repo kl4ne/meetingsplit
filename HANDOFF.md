@@ -1,3 +1,9 @@
+# Fase 5 — Authenticode integrado, política del ancla máquina (29 nov. 2026)
+
+PR #22 fusionado d27fa60c42a2347841375696e3fbda1c53a26330 tras CI 46241395882: 649 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46241724384 en curso. Lector ancla máquina: 22 pruebas aprobadas en 46241591988. PR #23 head 537ad4039147136ec852ee71553c4f96d055df24, CI 46241822281, integra lector y preparación pura de avance monotónico con manifiesto firmado; no escribe registro real ni eleva privilegios. Registro técnico 203ac304. Siguiente: verificar CI, integrar si pasa; completar escritor privilegiado serializado, ACL y recuperación segura antes de cualquier activación. Sin compilación, firma de producción, publicación o cambio de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — antirollback integrado, lector de ancla máquina (29 nov. 2026)
 
 PR #21 fusionado f91a72d046e21b5d1e40473423e5451bce198578 tras CI 46241201564: 653 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada. Rama feature/update-machine-anchor: lector HKLM de solo lectura 960fa59, tests simulados 9f01424, QA 46241591988 en curso, checkpoint 21a406a. Falta escritor privilegiado monotónico, provisión y ACL reales, y aceptación con usuario no elevado; no es ancla operativa. PR #22 CI 46241395882 sigue en curso. Registro main 22f97c1. Siguiente: resultados terminales, integrar fuentes aprobadas y resolver política de protección persistente y confirmación de instalación. Sin compilación, activación, publicación ni modificación de 1.0.1; release_allowed=false.

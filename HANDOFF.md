@@ -1,3 +1,9 @@
+# Fase 5 — permisos restringidos aprobados y recuperación en QA (29 nov. 2026)
+
+QA real 46242385179: 2 aprobadas, incluida lectura con token restringido y rechazo individual de permisos de escritura. No equivale a ACL definitiva ni a login estándar independiente. Postmerge PR #24 46242417842: 688 aprobadas, 2 omitidas; ejecución anterior 46242089142 cancelada. Rama feature/update-recovery: código 83bc70e, tests 47f614b, CI 46242602222 en curso, registro bc6356c. Recuperación explícita de instalación ya verificada exige coincidencia de recibo firmado, reserva y piso máquina; conserva estado si falla, sin ejecutar instalador. Piso simulado en esta suite; falta host privilegiado exclusivo, vinculación completa de recibos, provisión ACL definitiva y recuperación de reserva perdida. Siguiente: validar CI e integrar fuentes aprobadas. Sin compilación, activación ni publicación; 1.0.1 intacta, release_allowed=false.
+
+---
+
 # Fase 5 — escritor integrado y registro real aprobado (29 nov. 2026)
 
 PR #24 fusionado 3f6786babdebc5f81b072960288507429e0fe8bb tras CI 46242118986: 688 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada. Registro real aislado 46242263499: 1 aprobada, escritura/persistencia/replay y limpieza. Rama feature/update-anchor-real-registry 3951553, QA 46242385179 en curso: prueba con token restringido sin privilegios de administrador (no login independiente). Registro técnico 3cb788c. Siguiente: resultado de permisos, resolver ACL de provisión, host exclusivo y recuperación coordinada. Sin activación, compilación, publicación ni cambio de instalación; release_allowed=false.

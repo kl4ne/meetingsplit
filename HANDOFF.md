@@ -1,3 +1,9 @@
+# Fase 5 — compilación privada 1.0.2 autorizada (29 nov. 2026)
+
+Propietario autorizó 1.0.2 privada. Fuente congelada ab3f9169a245af1d70050d79583104a9d1807aee, workflow bcf7fcc7152220d597ba81b9b5f19ad0c6472738, [CI 46264198481](https://github.com/kl4ne/meetingsplit/actions/runs/46264198481) en curso; verificación de fuente/versión/gate aprobada. Ver [registro 1.0.2 privado](docs/RELEASE_1_0_2_PRIVATE.md). Entrega cifrada únicamente; nueva clave privada fuera del repo. Siguiente: verificar resultado terminal, inspeccionar recibos/hashes y aceptar candidato en entorno aislado; no instalar en ASUS hasta aceptación. Main conserva 1.0.1; release_allowed=false, actualizador deshabilitado. No publicación.
+
+---
+
 # Fase 5 — evidencia de licencia cuDNN, autorización pendiente (29 nov. 2026)
 
 Revisado acuerdo oficial cuDNN 9.1.0: permite redistribución condicional de DLL de runtime; falta probar origen del binario exacto y cumplimiento de términos. Registro 466c72f. No se obtuvo manifiesto de hashes del proveedor. CI postmerge #29 46244226934 completed/success al consultar. Siguiente decisión explícita del propietario: versión 1.0.2 y compilación privada. Sin autorización no cambiar versión ni generar paquete; release_allowed=false, actualizador deshabilitado y 1.0.1 intacta.

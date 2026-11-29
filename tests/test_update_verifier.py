@@ -93,3 +93,30 @@ def test_numeric_version_order(signed):
     manifest,_,verify=signed
     assert verify(dict(manifest,version='1.0.10',filename='MeetingSplit_Setup_v1.0.10.exe'),
                   current_version='1.0.9').version=='1.0.10'
+
+
+def test_v2_manifest_binds_receipt_and_signature_domain(signed):
+    manifest, sign, verify = signed
+    bound = dict(manifest, schema=2, installed_receipt_sha256='a'*64)
+    assert verify(bound).installed_receipt_sha256 == 'a'*64
+    assert verify().installed_receipt_sha256 is None
+    signature = sign(bound)
+    with pytest.raises(ValueError, match='signature verification'):
+        verify(dict(bound, installed_receipt_sha256='b'*64), signature=signature)
+    with pytest.raises(ValueError, match='signature verification'):
+        verify(manifest, signature=signature)
+
+
+@pytest.mark.parametrize('digest', [None, '', 'a'*63, 'A'*64, 1])
+def test_invalid_v2_receipt_digest_rejected(signed, digest):
+    manifest, _, verify = signed
+    with pytest.raises(ValueError):
+        verify(dict(manifest, schema=2, installed_receipt_sha256=digest))
+
+
+def test_v2_requires_receipt_and_v1_forbids_it(signed):
+    manifest, _, verify = signed
+    with pytest.raises(ValueError):
+        verify(dict(manifest, schema=2))
+    with pytest.raises(ValueError):
+        verify(dict(manifest, installed_receipt_sha256='a'*64))

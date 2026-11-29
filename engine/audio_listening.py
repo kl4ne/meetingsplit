@@ -37,8 +37,8 @@ def make_listening_copy(source: Path, destination: Path, silence_ranges, *,
         with wave.open(str(source),'rb') as reader:
             rate, frames = reader.getframerate(), reader.getnframes()
             channels, width = reader.getnchannels(), reader.getsampwidth()
-            if not rate or not frames or reader.getcomptype()!='NONE':
-                raise ValueError('Nonempty PCM WAV required')
+            if not rate or not frames or channels not in (1,2) or reader.getcomptype()!='NONE':
+                raise ValueError('Nonempty mono or stereo PCM WAV required')
             plan = silence_edit_map(frames/rate, silence_ranges,
                                     minimum_silence=minimum_silence, edge_padding=edge_padding)
             # Round retained intervals outward, so quantization never cuts extra audio.

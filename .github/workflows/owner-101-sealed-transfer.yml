@@ -1,0 +1,62 @@
+name: Segment sealed Meeting Split 1.0.1 artifact
+on:
+  push:
+    branches: [qa/owner-1.0.1]
+    paths: ['.github/workflows/owner-101-sealed-transfer.yml']
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: meetingsplit-owner-101-sealed-transfer
+  cancel-in-progress: false
+jobs:
+  sealed-transfer:
+    if: github.repository == 'kl4ne/meetingsplit' && github.ref == 'refs/heads/qa/owner-1.0.1'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Validate the original encrypted artifact and split its ZIP into three pieces
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p sealed-parts
+          curl --fail --silent --show-error --location --retry 2 --max-time 240 \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/kl4ne/meetingsplit/actions/artifacts/15287940607/zip" \
+            -o original-sealed.zip
+          test "$(wc -c < original-sealed.zip)" -eq 788735766
+          printf '%s  %s\n' 'e13ae425c4b1664462a574108dda63c7018c3156ce4e7356b871fa117424db01' original-sealed.zip | sha256sum -c -
+          split -b 280M -d -a 1 original-sealed.zip sealed-parts/part-
+          test -f sealed-parts/part-0
+          test -f sealed-parts/part-1
+          test -f sealed-parts/part-2
+          test ! -e sealed-parts/part-3
+          sha256sum sealed-parts/part-{0,1,2} > sealed-parts/parts.sha256
+          cat sealed-parts/part-{0,1,2} | sha256sum
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeetingSplit-101-sealed-p0
+          path: |
+            sealed-parts/part-0
+            sealed-parts/parts.sha256
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeetingSplit-101-sealed-p1
+          path: sealed-parts/part-1
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeetingSplit-101-sealed-p2
+          path: sealed-parts/part-2
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7

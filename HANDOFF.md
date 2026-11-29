@@ -1,3 +1,15 @@
+# MeetingSplit — fase 5: reconciliación de evidencia y alcance de candidato (29 nov. 2026)
+
+Retomado desde main 817ad1e4d59a317add5ea626f1f44998c32b9876, un commit exclusivamente documental posterior a la integración PR #19 e8c1fd89b1febce34266eb114af3abf49cb5f82a. Se verificaron los dos PR históricos abiertos y la CI de PR #19 (Windows y auditoría correctos) y posterior [46239103323](https://github.com/kl4ne/meetingsplit/actions/runs/46239103323) (Windows 632 aprobadas/2 omitidas; auditoría omitida en esa ejecución). No se repitió CI.
+
+- [Reconciliación de logs de la entrega privada](docs/NATIVE_SECURITY_REVIEW_1_0_1.md), b1fcae4cec18a24902ec698c05e8687ae52b6f37: se confirmó la ruta _internal/ctranslate2/cudnn64_9.dll, Qt/WebEngine, FFmpeg/PyAV y los nombres exactos de los recibos. Artefacto 15287940607 cifrado y no expirado al consultar; no se inspeccionaron los recibos internos ni se asumió aprobación legal.
+- [Alcance del siguiente candidato privado](docs/FINAL_PREFLIGHT_CHECKPOINT.md), 73d42f611d3443cf6aa5e8866d88ec9ac4d32e8b: matriz de aceptación exacta para las cinco fases, Windows aislado y ASUS. No es ejecución de pruebas.
+- [Siguiente acción](NEXT_ACTION.md), 1ad1e3d1afc6a7b1957d2458a995aa74c2fa27e3: obtener privadamente native-inventory.json y native-provenance.json del paquete existente y clasificar los cuatro binarios sin origen coincidente; completar revisión de avisos, media y hashes. Confirmar versión y autorización de compilación con el propietario antes de crear otro paquete.
+
+La instalación 1.0.1 permanece intacta. No se cambió código, versión, firma ni release_allowed=false; Ollama editorial, diarización e integraciones externas siguen pausados. Los commits de esta sesión son documentales con [skip ci]. No declarar cerradas las fases hasta validar el candidato y resolver los controles pendientes.
+
+---
+
 # MeetingSplit 1.0.1 — continuidad vigente, 29 de noviembre de 2026
 
 La [entrega privada de Windows 1.0.1](docs/RELEASE_1_0_1.md) quedó instalada y el propietario confirmó que funcionó. El instalador y el portable corresponden a la compilación privada ya validada. Las integraciones posteriores de estabilidad, audio, editor y reproductor, diccionario, historial, Word/PDF, lotes, proveedores de IA y comprobaciones de empaquetado están en las fuentes de `main`. Para probarlas en conjunto como aplicación de Windows hace falta un candidato congelado identificado por su commit y sus hashes.

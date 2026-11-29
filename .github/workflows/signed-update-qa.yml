@@ -24,8 +24,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Record actual library version
         run: python -c "import cryptography; print('cryptography',cryptography.__version__)"
-      - name: Verify signatures, persistent state, staging and restricted HTTPS transport
-        run: python -m pytest -q -rs tests/test_update_verifier.py tests/test_update_state.py tests/test_update_transport.py
+      - name: Verify signatures, state, HTTPS transport and real loopback TLS
+        run: python -m pytest -q -rs tests/test_update_verifier.py tests/test_update_state.py tests/test_update_transport.py tests/test_update_tls_loopback.py
       - name: Audit test dependency environment
         shell: pwsh
         run: |

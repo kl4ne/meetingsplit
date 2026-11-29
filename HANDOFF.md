@@ -1,3 +1,9 @@
+# Fase 5 — corrección del entorno Appx (29 nov. 2026)
+
+MSIX runtime 46278156751 falló antes de generar/instalar el fixture: PowerShell 7 no pudo cargar Appx (0x80131539). Corregido exclusivamente host a Windows PowerShell 5.1, b5ff868; CI 46278269353 activo, registro bc2b686 en feature/msix-feasibility. SDK previo aprobado. Si Appx nativo sigue indisponible, registrar límite de runner y no repetir a ciegas. Sin cambios de app, gastos, firma de producción ni publicación. 1.0.2 intacta, acceso Community-1 pendiente, release_allowed=false.
+
+---
+
 # Fase 5 — MSIX esquema aprobado; ejecución sintética (29 nov. 2026)
 
 SDK MakeAppx 46277889704 aprobado con identidad ficticia. Rama feature/msix-feasibility: sonda C# 0214079 y workflow 6267aed, CI 46278156751 en cola. Prueba exclusivamente sintética en runner desechable con certificado temporal y limpieza; valida identidad, escritura externa, HKCU, procesos hijos y datos tras desinstalación. No aplicación real, firma de producción, cuenta, gasto ni publicación. Próximo: revisar resultado y limitaciones del runner. Acceso Community-1 sigue pendiente. 1.0.2 intacta, release_allowed=false.

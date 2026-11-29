@@ -44,5 +44,33 @@
     "local_inference_required": true,
     "not_legal_clearance": true
   },
-  "release_allowed": false
+  "release_allowed": false,
+  "core": {
+    "name": "sherpa-onnx-core",
+    "version": "2.0.3",
+    "filename": "sherpa_onnx_core-2.0.3-py3-none-win_amd64.whl",
+    "sha256": "798ba3803b6461bac9eca5a7f3927f04e7a54173155e3f0479e6abd89bb4bc59",
+    "source": "https://pypi.org/project/sherpa-onnx-core/2.0.3/",
+    "license": "Apache-2.0 declared by PyPI; native bundled notices require inspection"
+  },
+  "fixed_fixtures": {
+    "sequential": {
+      "wav": "3b4b03aefddc79f0701e223d41acb5cff5925d18c11332fbe400d4949fac83c0",
+      "json": "9e2cf383d04373a3698ed3c65427ee631897fcc922b060599ea6c6c931d7375c"
+    },
+    "overlap": {
+      "wav": "6e77618e382d0b72737375238f9259734740923018454612bfeb6ba21fb749e5",
+      "json": "42e1049d612123947578a91dda0698f1a1468a1ec53d2f1bcc72a6a40128d8bd"
+    }
+  },
+  "cpu_config": {
+    "provider": "cpu",
+    "num_threads": 2,
+    "num_clusters": -1,
+    "threshold": 0.5,
+    "window_shift_ratio": 0.1,
+    "min_duration_on": 0.3,
+    "min_duration_off": 0.5
+  },
+  "cpu_config_basis": "Official v2.0.3 Python offline example defaults, automatic count, explicit two-thread CPU budget; no tuning"
 }

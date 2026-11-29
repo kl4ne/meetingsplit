@@ -1,0 +1,69 @@
+name: Community-1 isolated pinned runtime smoke
+on:
+  push:
+    branches: [feature/speaker-community1-evaluation]
+    paths: ['.github/workflows/community1-runtime-smoke.yml']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  smoke:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - uses: actions/download-artifact@v4
+        with:
+          name: Community1-wheel-resolution
+          run-id: 46276605898
+          github-token: ${{ github.token }}
+          path: resolution
+      - name: Freeze exact wheel URLs and SHA256 from prior resolution
+        shell: pwsh
+        run: |
+          python -c "import json,pathlib,urllib.parse,re; d=json.loads(pathlib.Path('resolution/speaker-resolution.json').read_text(encoding='utf-8')); rows=d['install']; assert rows; assert all(urllib.parse.urlsplit(x['download_info']['url']).scheme=='https' and urllib.parse.urlsplit(x['download_info']['url']).hostname=='files.pythonhosted.org' and x['download_info']['url'].endswith('.whl') and re.fullmatch('[a-f0-9]{64}',x['download_info']['archive_info']['hashes']['sha256']) for x in rows); pathlib.Path('speaker-lock.txt').write_text('\n'.join(x['metadata']['name']+' @ '+x['download_info']['url']+' --hash=sha256:'+x['download_info']['archive_info']['hashes']['sha256'] for x in rows)+'\n',encoding='utf-8'); print('Pinned wheel count:',len(rows))"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m venv .speaker-smoke
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py = '.\.speaker-smoke\Scripts\python.exe'
+          & $py -m pip install --require-hashes --no-deps --only-binary=:all: -r speaker-lock.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify imports and CPU tensor operations with outbound blocked
+        shell: pwsh
+        env:
+          PYANNOTE_METRICS_ENABLED: '0'
+          HF_HUB_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          DO_NOT_TRACK: '1'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $py = (Resolve-Path '.\.speaker-smoke\Scripts\python.exe').Path
+          $base = (Get-Command python.exe).Source
+          $names = @()
+          try {
+            foreach ($exe in @($py,$base) | Select-Object -Unique) {
+              $name = 'MeetingSplit-community1-' + [guid]::NewGuid().ToString()
+              New-NetFirewallRule -DisplayName $name -Direction Outbound -Program $exe -Action Block -Profile Any | Out-Null
+              $names += $name
+            }
+            if (@(Get-NetFirewallProfile | Where-Object { -not $_.Enabled }).Count -ne 0) { throw 'Firewall disabled' }
+            & $py -c "import torch, importlib.metadata as m; from pyannote.audio import Pipeline; print('torch',torch.__version__,'CUDA build',torch.version.cuda,'CUDA available',torch.cuda.is_available()); print('pyannote',m.version('pyannote.audio')); assert (torch.tensor([1.,2.])+1).tolist()==[2.,3.]; print('CPU tensor and Pipeline import passed; no weights loaded')"
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            foreach ($name in $names) { Remove-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue }
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Community1-pinned-wheel-lock
+          path: speaker-lock.txt
+          if-no-files-found: ignore
+          retention-days: 7

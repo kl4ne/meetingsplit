@@ -1,0 +1,99 @@
+name: MSIX synthetic Qt desktop compatibility
+on:
+  push:
+    branches: [feature/msix-feasibility]
+    paths: ['.github/workflows/msix-qt-qa.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Freeze minimal Qt probe only (not MeetingSplit)
+        shell: pwsh
+        run: |
+          python -m venv .qt-probe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py = '.\.qt-probe\Scripts\python.exe'
+          & $py -m pip install --only-binary=:all: PySide6==6.12.0 pyinstaller==6.22.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m PyInstaller --noconfirm --clean --onedir --windowed --name MeetingSplitQA --distpath qt-dist --workpath qt-work --specpath qt-work qa/msix_qt_probe.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Validate Qt WebEngine and QSettings under disposable MSIX identity
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Windows PowerShell required for Appx' }
+          Import-Module Appx -ErrorAction Stop
+          Write-Output ('Appx preflight: Windows PowerShell ' + $PSVersionTable.PSVersion)
+          $sdk = Get-ChildItem (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin') -Directory |
+            Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'x64' } |
+            Where-Object { (Test-Path (Join-Path $_ 'makeappx.exe')) -and (Test-Path (Join-Path $_ 'signtool.exe')) } | Select-Object -First 1
+          if (!$sdk) { throw 'Windows SDK signing/packaging tools missing' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          if (!(Test-Path $csc)) { throw 'C# compiler missing' }
+          $name = 'MeetingSplit.Feasibility.QA'
+          if (Get-AppxPackage -Name $name) { throw 'Unexpected existing QA package' }
+          $root = Join-Path $env:RUNNER_TEMP ('msix-fixture-' + [guid]::NewGuid())
+          $data = Join-Path $env:USERPROFILE ('msix-runtime-' + [guid]::NewGuid())
+          $pkg = "$root.msix"
+          $cer = "$root.cer"
+          $launcher = "$root-launcher.exe"
+          $cert = $null
+          try {
+            python -m qa.msix_manifest_fixture $root
+            if ($LASTEXITCODE -ne 0) { throw 'Fixture generation failed' }
+            New-Item -ItemType Directory -Path $data | Out-Null
+            Set-Content -LiteralPath (Join-Path $data 'qa-sentinel.txt') -Value 'synthetic only'
+            $source = (Resolve-Path -LiteralPath "qa\msix_upgrade_probe.cs").Path
+            & $csc /nologo /target:exe /platform:x64 "/out:$launcher" $source
+            if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
+            Copy-Item -Path 'qt-dist/MeetingSplitQA/*' -Destination $root -Recurse -Force
+            if (!(Test-Path -LiteralPath (Join-Path $root 'MeetingSplitQA.exe'))) { throw 'Synthetic Qt executable missing' }
+            & (Join-Path $sdk 'makeappx.exe') pack /d $root /p $pkg /o
+            if ($LASTEXITCODE -ne 0) { throw 'Synthetic package failed' }
+            $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=MeetingSplit-QA-NotForDistribution' -KeyUsage DigitalSignature -CertStoreLocation 'Cert:\CurrentUser\My' -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}') -NotAfter (Get-Date).AddHours(2) -FriendlyName 'Disposable MeetingSplit QA'
+            Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+            Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+            & (Join-Path $sdk 'signtool.exe') sign /fd SHA256 /s My /sha1 $cert.Thumbprint $pkg
+            if ($LASTEXITCODE -ne 0) { throw 'Synthetic signing failed' }
+            Add-AppxPackage -Path $pkg
+            $registered = Get-AppxPackage -Name $name
+            if (!$registered) { throw 'QA registration missing' }
+            & $launcher activate ($registered.PackageFamilyName + '!MeetingSplitQA') $data seed
+            if ($LASTEXITCODE -ne 0) { throw 'Package activation failed' }
+            $result = Join-Path $data 'result.txt'
+            $deadline = (Get-Date).AddSeconds(45)
+            while (!(Test-Path $result) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+            if (!(Test-Path $result)) { throw 'Probe did not report before deadline' }
+            $lines = @(Get-Content -LiteralPath $result)
+            $lines | Write-Output
+            if ($lines[0] -ne 'PASS' -or $lines[1] -ne $registered.PackageFullName) { throw 'Runtime probe failed' }
+            if ($registered.Version.ToString() -ne '1.0.2.0') { throw 'Unexpected synthetic version' }
+            Remove-Item -LiteralPath $result
+            & $launcher activate ($registered.PackageFamilyName + '!MeetingSplitQA') $data verify
+            if ($LASTEXITCODE -ne 0 -or !(Test-Path -LiteralPath $result)) { throw 'Second Qt activation failed' }
+            $lines = @(Get-Content -LiteralPath $result)
+            $lines | Write-Output
+            if ($lines[0] -ne 'PASS' -or $lines[1] -ne $registered.PackageFullName) { throw 'Qt restart persistence failed' }
+            Remove-AppxPackage -Package $registered.PackageFullName
+            if (Get-AppxPackage -Name $name) { throw 'QA package remains registered' }
+            Write-Output 'PASS: packaged Qt local WebEngine, QSettings across processes, QtMultimedia imports'
+          } finally {
+            Get-AppxPackage -Name $name | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }
+            if ($cert) {
+              Remove-Item -LiteralPath "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
+              Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
+            }
+            foreach ($p in @($root,$data,$pkg,$cer,$launcher)) {
+              Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue
+            }
+          }

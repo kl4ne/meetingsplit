@@ -1,0 +1,58 @@
+name: Audio and inference IPC staging focused Windows QA
+on:
+  push:
+    branches: [fix/101-zip-staging-audit]
+    paths: ['.github/workflows/staging-integrity-focused-qa.yml']
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9cf5e17db437c48db1ed0d0c04058b3c142fc361
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install pytest only
+        run: python -m pip install "pytest>=8,<10"
+      - name: Reproduce two staging defects on exact 1.0.1 baseline
+        shell: pwsh
+        run: |
+          Copy-Item tests/test_staging_integrity.py baseline/tests/test_staging_integrity.py
+          Push-Location baseline
+          try {
+            $PSNativeCommandUseErrorActionPreference = $false
+            $result = & python -m pytest -q tests/test_staging_integrity.py -k 'test_audio_legacy_partial_preserved or test_ipc_legacy_tmp_preserved' 2>&1
+            $code = $LASTEXITCODE
+            $result | ForEach-Object { Write-Host $_ }
+            $report = $result -join "`n"
+            if ($code -ne 1 -or $report -notmatch '2 failed' -or
+                $report -notmatch 'FAILED.*test_audio_legacy_partial_preserved' -or
+                $report -notmatch 'FAILED.*test_ipc_legacy_tmp_preserved') {
+              throw 'Expected exact baseline regression failures not reproduced.'
+            }
+            Write-Host 'BASELINE: both intended regressions reproduced.'
+          } finally {
+            Pop-Location
+          }
+      - name: Ensure FFmpeg available for short synthetic audio regressions
+        shell: pwsh
+        run: |
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue) -or -not (Get-Command ffprobe -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+          }
+          ffmpeg -version | Select-Object -First 1
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg unavailable' }
+          ffprobe -version | Select-Object -First 1
+          if ($LASTEXITCODE -ne 0) { throw 'FFprobe unavailable' }
+      - name: Verify corrected staging and existing audio and real worker IPC
+        run: python -m pytest -q -rs tests/test_staging_integrity.py tests/test_audio.py tests/test_inference_worker.py

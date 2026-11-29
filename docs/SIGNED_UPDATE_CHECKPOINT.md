@@ -15,3 +15,7 @@ Base main d8ded690cdf5c6456ca53186db5e831886cb12df (PDF integrated). Final prefl
 5. Test hostile transport, interrupted downloads, concurrent access, expired/revoked keys, tampered state, real signed installer upgrade/failure/uninstall and preservation of data. Establish server, release channel, owner approval and actual signatures only when authorized.
 
 Next verify QA terminal evidence and decide whether to consolidate the verifier (without enabling network or installer); native license/security issues, physical hardware, installer acceptance and release gates still open. No new executable and no version bump.
+
+## Terminal verifier QA and integrated preflight
+
+Initial workflow #46236664167 failed before creating jobs because the plain YAML scalar contained the pip `--only-binary=:all:` flag followed by a space. Fixed in 6a8e2eb using a shell block, no acceptance criteria changed. Retry #46236770461 job 141264424043 completed success: cryptography 50.0.2, 23 tests passed in 0.20s; isolated Python audit no known vulnerabilities detected. No production dependency added and no actual signing credential. Final preflight PR #18 merged at 25ab4442a6c918b9ef1ba48a1493a29ec608617e after exact head c66e2577 final #46236560359: 563 passed, 2 skipped, 16 browser, 10 version checks, Python dependency audit passed. Native/physical/legal blockers remain. Next implement crash-safe state and trust policy in isolated candidate; do not enable transport or actual installation, no public release.

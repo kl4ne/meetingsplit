@@ -21,5 +21,5 @@ jobs:
           architecture: x64
       - name: Install existing Qt and independent QA readers
         run: python -m pip install "PySide6==6.12.0" "pytest>=8,<10" python-docx pypdf
-      - name: Validate Word/PDF content, pagination and native editor integration
+      - name: Recheck Word/PDF after explicit PDF painting correction
         run: python -m pytest -q -rs tests/test_document_export.py tests/test_document_export_native.py tests/test_transcript_editor.py tests/test_transcript_editor_native.py

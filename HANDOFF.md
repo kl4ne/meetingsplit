@@ -1,3 +1,9 @@
+# Fase 5 — avisos integrados, candidato privado pendiente de autorización (29 nov. 2026)
+
+PR #29 fusionado 6faeb3d09c6a76a8620d3f8493876d1ad459f975 tras CI 46244006568: 729 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46244226934 en curso. PR #28 postmerge 46243977031: 728 aprobadas. Revisado procedimiento histórico privado y límites del CI público; documentación 8b92788 y 3649511. Próximo paso: confirmar explícitamente versión propuesta 1.0.2 y autorización para compilar candidato privado. No se modificó versión ni se compiló; recibos históricos inaccesibles, revisión legal/nativa y aceptación física pendientes. Preservar 1.0.1, actualizador deshabilitado y release_allowed=false.
+
+---
+
 # Fase 5 — conciliación nativa integrada y avisos en PR (29 nov. 2026)
 
 PR #28 fusionado 7be3b0e27ae60b0fb071959986937b2ab1c32053 tras CI 46243691608: 728 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46243977031 activo. Avisos HTML: 1 prueba aprobada en 46243880281; PR #29 head aaa946fe3d50e9d3818c6b170f0cbc89852c0a4b, CI 46244006568 en curso. Registro nativo 001610d. Búsqueda de recibos disponibles en conversación/biblioteca sin resultados. Siguiente: comprobar y fusionar PR #29 si procede; obtener recibos existentes privados o confirmar con propietario versión y autorización de compilación del siguiente candidato. No ampliar cambios especulativos sin defecto concreto. Revisión cualificada, firma de producción, aceptación real Windows/ASUS pendientes. Sin compilación, activación ni publicación; 1.0.1 intacta, release_allowed=false.

@@ -9,7 +9,7 @@ import tempfile
 
 from PySide6.QtWidgets import QApplication
 from PySide6.QtCore import QPointF
-from PySide6.QtGui import QFont,QFontInfo,QFontDatabase,QRawFont,QPainter,QPdfWriter
+from PySide6.QtGui import QFont,QFontInfo,QFontDatabase,QRawFont,QPainter,QPdfWriter,QTextDocument
 from pypdf import PdfReader
 import pypdfium2 as pdfium
 
@@ -62,20 +62,33 @@ def main():
         'font_families':QFontDatabase.families()[:30]},ensure_ascii=True),flush=True)
     with tempfile.TemporaryDirectory(prefix='pdf-diagnostic-') as tmp:
         root=Path(tmp)
-        direct=root/'direct.pdf'
-        writer=QPdfWriter(str(direct))
+        phrase='English words and  two spaces.'
+        for kerning in (True,False):
+            direct=root/f'direct-kerning-{kerning}.pdf'
+            writer=QPdfWriter(str(direct))
+            writer.setResolution(72)
+            painter=QPainter(writer)
+            if not painter.isActive():
+                raise RuntimeError('Direct painter did not start')
+            font.setKerning(kerning)
+            painter.setFont(font)
+            painter.drawText(QPointF(30,60),phrase)
+            painter.end()
+            del painter,writer
+            print('PDF_DIAGNOSTIC '+json.dumps(inspect(direct),ensure_ascii=True),flush=True)
+        document=root/'document.pdf'
+        writer=QPdfWriter(str(document))
         writer.setResolution(72)
-        painter=QPainter(writer)
-        if not painter.isActive():
-            raise RuntimeError('Direct painter did not start')
-        painter.setFont(font)
-        painter.drawText(QPointF(30,60),'Buenos días: acción, año, $150.')
-        painter.end()
-        del painter,writer
+        text=QTextDocument()
+        text.setDefaultFont(QFont('Arial',11))
+        text.setPlainText('Buenos días: acción, año, $150.\n'+phrase)
+        text.print_(writer)
+        del text,writer
         candidate=root/'candidate.pdf'
-        write_pdf(candidate,'Transcripción','Original',['Buenos días: acción, año, $150.'],Cancellation())
-        for path in (direct,candidate):
+        write_pdf(candidate,'Transcripción','Original',['Buenos días: acción, año, $150.',phrase],Cancellation())
+        for path in (document,candidate):
             print('PDF_DIAGNOSTIC '+json.dumps(inspect(path),ensure_ascii=True),flush=True)
+
 
 
 if __name__=='__main__':

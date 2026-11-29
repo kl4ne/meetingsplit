@@ -1,0 +1,48 @@
+name: Crash-safe archive publication focused QA
+on:
+  push:
+    branches: [fix/101-zip-staging-audit]
+    paths: ['.github/workflows/archive-crash-recovery-qa.yml']
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 3aa284f6bea2392c33f194f8dd851a5253ca27d3
+          path: baseline
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install pytest only
+        run: python -m pip install "pytest>=8,<10"
+      - name: Confirm original false-completion defect
+        shell: pwsh
+        run: |
+          Copy-Item tests/test_job_archive_integrity.py baseline/tests/test_job_archive_integrity.py
+          Push-Location baseline
+          try {
+            $PSNativeCommandUseErrorActionPreference = $false
+            $result = & python -m pytest -q tests/test_job_archive_integrity.py -k test_interrupted_archive_publication_can_resume_without_audio 2>&1
+            $code = $LASTEXITCODE
+            $result | ForEach-Object { Write-Host $_ }
+            $report = $result -join "`n"
+            if ($code -ne 1 -or $report -notmatch '1 failed' -or
+                $report -notmatch 'FAILED.*test_interrupted_archive_publication_can_resume_without_audio' -or
+                $report -notmatch "assert 'complete' != 'complete'") {
+              throw 'Expected exact original false-completion defect not reproduced.'
+            }
+          } finally {
+            Pop-Location
+          }
+          exit 0
+      - name: Verify archive recovery and existing ZIP contracts
+        run: python -m pytest -q -rs tests/test_job_archive_integrity.py tests/test_audit_resume.py tests/test_output.py tests/test_zip_staging.py

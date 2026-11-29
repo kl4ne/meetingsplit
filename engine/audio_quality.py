@@ -124,6 +124,10 @@ def make_quality_copy(source: Path, destination: Path, *, normalize=False,
     original = inspect_audio(source,task)
     # PCM storage estimate includes one intermediate and final when both enabled.
     estimated = math.ceil(original.duration*original.sample_rate*original.channels*3)
+    # Standard RIFF WAV uses 32-bit chunk sizes; do not publish a truncated
+    # large PCM copy. RF64 support is a separate compatibility decision.
+    if estimated > 0xffffffff - 65536:
+        raise ValueError('Quality copy exceeds standard WAV size limit')
     passes = 2 if normalize and reduction else 1
     if shutil.disk_usage(destination.parent).free < estimated*passes+16*1024**2:
         raise OSError('Insufficient free disk space for quality copy')

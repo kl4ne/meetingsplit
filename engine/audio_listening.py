@@ -55,6 +55,8 @@ def make_listening_copy(source: Path, destination: Path, silence_ranges, *,
             retained = sum(b-a for a,b in spans)
             if not 0<retained<=frames:
                 raise ValueError('Invalid retained frames')
+            if retained*channels*width > 0xffffffff - 65536:
+                raise ValueError('Listening copy exceeds standard WAV size limit')
             if shutil.disk_usage(destination.parent).free < retained*channels*width+16*1024**2:
                 raise OSError('Insufficient free disk space for listening copy')
             mapping=[]

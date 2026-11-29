@@ -95,7 +95,10 @@ def prepare_optional_outputs(source, folder, manifest, duration, silences, task,
                   'edge_padding_seconds':.25,
                   'retained_intervals':[asdict(item) for item in plan],
                   'proposed_duration_seconds':plan[-1].copy_end,
-                  'review_required':True,'audio_removed':False}
+                  'detector_threshold_db':-35,'detected_silence_ranges':silences,
+                  'proposed_removed_seconds':max(0.,duration-plan[-1].copy_end),
+                  'review_required':True,'audio_removed':False,
+                  'warning':'Quiet speech may be included in detected silence. Review every interval before creating a shorter listening copy.'}
             persist(path,data)
             receipt={'source_sha256':data['source_sha256'],'output_sha256':digest(path,task),
                      'review_required':True}

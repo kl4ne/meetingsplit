@@ -408,7 +408,10 @@ def _retry_minutes_locked(folder, base, manifest, progress, task):
     # Validate the existing recorded audio before invoking the optional model.
     for name, digest in _recorded_exports(manifest).items():
         _verify_checkpoint(folder/name,digest,task)
-    for name,digest in recorded_copies(manifest).items():
+    copies=recorded_copies(manifest)
+    if set(copies)!=expected_names(settings):
+        raise ValueError('Missing completed optional audio output')
+    for name,digest in copies.items():
         _verify_checkpoint(folder/name,digest,task)
     rows=[]
     clips=manifest.get('clips',[])

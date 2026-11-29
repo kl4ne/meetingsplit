@@ -127,3 +127,58 @@ def test_cancel_during_revision_removes_staging(completed):
                                     snapshot['source_transcript_sha256'],progress,task)
     assert not list(folder.glob('.revision-*'))
     assert not list(folder.glob('REVISION_TRANSCRIPCION-*'))
+
+
+def test_reopen_revision_and_save_child(completed):
+    folder,original=completed
+    first=save(folder,[{'index':0,'text':'Primera revisión: año 2026.'}])
+    before={p.name:sha(p) for p in first.iterdir()}
+    assert editor.list_revisions(folder)==[first.name]
+    reopened=editor.load_revision_snapshot(folder,first.name)
+    assert reopened['segments'][0]['text']=='Primera revisión: año 2026.'
+    child=save(folder,[{'index':1,'text':'The amount is $152.'}],
+               parent_revision=first.name,
+               expected_revision_hash=reopened['revision_receipt_sha256'])
+    snap=editor.load_revision_snapshot(folder,child.name)
+    assert snap['segments'][0]==reopened['segments'][0]
+    assert snap['segments'][1]['text']=='The amount is $152.'
+    receipt=json.loads((child/'REVISION_MANUAL.json').read_text(encoding='utf-8'))
+    assert receipt['changed_indices']==[0,1]
+    assert receipt['parent_revision']==first.name
+    assert receipt['parent_revision_receipt_sha256']==reopened['revision_receipt_sha256']
+    assert before=={p.name:sha(p) for p in first.iterdir()}
+    assert editor.load_editor_snapshot(folder)['segments']==original
+
+
+def test_revert_child_to_original(completed):
+    folder,original=completed
+    first=save(folder,[{'index':0,'text':'Changed.'}])
+    reopened=editor.load_revision_snapshot(folder,first.name)
+    second=save(folder,[{'index':0,'text':original[0]['text']}],
+                parent_revision=first.name,
+                expected_revision_hash=reopened['revision_receipt_sha256'])
+    assert editor.load_revision_snapshot(folder,second.name)['segments']==original
+    receipt=json.loads((second/'REVISION_MANUAL.json').read_text(encoding='utf-8'))
+    assert receipt['changed_indices']==[]
+
+
+@pytest.mark.parametrize('revision',['../outside','REVISION_TRANSCRIPCION-other',None,'C:/Windows'])
+def test_unsafe_revision_identifier(completed,revision):
+    folder,_=completed
+    with pytest.raises(ValueError,match='Invalid revision identifier'):
+        editor.load_revision_snapshot(folder,revision)
+
+
+def test_modified_revision_export_rejected(completed):
+    folder,_=completed
+    first=save(folder,[{'index':0,'text':'Changed.'}])
+    (first/'TRANSCRIPCION_EDITADA_SIN_MARCAS.txt').write_text('tampered',encoding='utf-8')
+    with pytest.raises(ValueError,match='Revision export integrity'):
+        editor.load_revision_snapshot(folder,first.name)
+
+
+def test_stale_parent_revision_rejected(completed):
+    folder,_=completed
+    first=save(folder,[{'index':0,'text':'Changed.'}])
+    with pytest.raises(ValueError,match='Parent revision changed'):
+        save(folder,[{'index':1,'text':'Changed.'}],parent_revision=first.name,expected_revision_hash='0'*64)

@@ -2,7 +2,9 @@
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true') { throw 'Installer smoke test is restricted to disposable CI runners.' }
 $repoTask = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$setupTask = Join-Path $repoTask 'dist\MeetingSplit_Setup_v1.0.1.exe'
+. (Join-Path $PSScriptRoot 'windows_package_version.ps1')
+$versionTask = Get-MeetingSplitPackageVersion (Join-Path $repoTask 'desktop\version.py')
+$setupTask = Join-Path $repoTask "dist\MeetingSplit_Setup_v$versionTask.exe"
 $portableTask = Join-Path $repoTask 'dist\MeetingSplit'
 $qaRootTask = Join-Path $repoTask 'work\installer-smoke'
 $installTask = Join-Path $qaRootTask 'app'
@@ -43,7 +45,7 @@ if (-not (Test-Path -LiteralPath $exeTask)) { throw 'Clean install did not creat
 if (-not (Test-Path -LiteralPath (Join-Path $installTask '_internal\docs\OPTIONAL_COMPONENTS.md'))) { throw 'Component/license notices missing.' }
 Invoke-BoundedInstallerTask 'self-check' $exeTask @('--self-check',('"'+(Join-Path $qaRootTask 'frozen-check.json')+'"'))
 $checkTask = Get-Content -LiteralPath (Join-Path $qaRootTask 'frozen-check.json') -Raw | ConvertFrom-Json
-if ($checkTask.version -ne '1.0.1') { throw 'Wrong installed version.' }
+if ($checkTask.version -ne $versionTask) { throw 'Wrong installed version.' }
 if (-not $checkTask.packaged) { throw 'Self-check did not run from frozen application.' }
 $env:QT_QPA_PLATFORM = 'offscreen'
 $env:QTWEBENGINE_CHROMIUM_FLAGS = '--disable-gpu'

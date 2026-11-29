@@ -1,3 +1,9 @@
+# Fase 5 — actualización MSIX sintética aprobada (29 nov. 2026)
+
+Run 46278547967 success: upgrade ficticio conserva HKCU, familia y SHA256 externo; desinstalación conserva datos. Nuevo probe Qt 68af7bc/2278cff, CI 46278728902 activo: WebEngine local, QSettings entre dos activaciones, import QtMultimedia bajo identidad MSIX ficticia. No MeetingSplit real, migración Inno, GPU, audio físico ni firma de producción. Community-1 espera acceso personal. 1.0.2 intacta, sin servicios de pago contratados, release_allowed=false.
+
+---
+
 # Fase 5 — ejecución MSIX sintética aprobada (29 nov. 2026)
 
 Run 46278381617 success: instalación, firma temporal, activación, identidad proceso/hijo, HKCU y conservación de archivo externo tras desinstalación. Nuevo ensayo upgrade sintético fee72e8/ccb1482, CI 46278547967 en cola, verifica identidad, registro y SHA256 externo entre dos versiones ficticias. No es instalación MeetingSplit ni migración Inno Setup; Qt/CUDA/Ollama aún requieren pruebas reales. Sin gastos, paquete real, firma de producción ni publicación. Community-1 espera acceso personal. 1.0.2 intacta, release_allowed=false.

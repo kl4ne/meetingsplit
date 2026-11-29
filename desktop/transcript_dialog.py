@@ -17,6 +17,7 @@ def stamp(seconds):
 
 
 class TranscriptDialog(QDialog):
+    EXPORT_DOCUMENTS=2
     def __init__(self, folder, original, revisions, tr, parent=None):
         super().__init__(parent)
         self.folder=folder
@@ -25,6 +26,7 @@ class TranscriptDialog(QDialog):
         self.tr=tr
         self.changes={}
         self.revision_index=0
+        self.document_options=None
         self.setWindowTitle(tr('Transcript editor','Editor de transcripciones'))
         self.resize(900,660)
         layout=QVBoxLayout(self)
@@ -57,6 +59,9 @@ class TranscriptDialog(QDialog):
         self.editor.setPlaceholderText(tr('Select a segment to edit','Selecciona un segmento para editar'))
         self.editor.setEnabled(False)
         layout.addWidget(self.editor)
+        self.export_button=QPushButton(tr('Export saved transcript to Word/PDF','Exportar transcripción guardada a Word/PDF'))
+        self.export_button.clicked.connect(self.export_documents)
+        layout.addWidget(self.export_button)
         self.count=QLabel()
         layout.addWidget(self.count)
         self.buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel)
@@ -92,6 +97,18 @@ class TranscriptDialog(QDialog):
         if self.player_panel is not None and not self.player_panel.shutdown():
             return
         super().done(result)
+
+    def export_documents(self):
+        if self.changes:
+            QMessageBox.information(self,self.tr('Save corrections first','Guarda primero las correcciones'),
+                self.tr('Save a new revision before exporting draft changes.','Guarda una nueva revisión antes de exportar los cambios del borrador.'))
+            return
+        from desktop.document_export_dialog import DocumentExportDialog
+        dialog=DocumentExportDialog(self.tr,self)
+        if dialog.exec()!=QDialog.DialogCode.Accepted:
+            return
+        self.document_options=dialog.options()
+        self.done(self.EXPORT_DOCUMENTS)
 
     def edits(self):
         return [{'index':i,'text':v} for i,v in sorted(self.changes.items())]

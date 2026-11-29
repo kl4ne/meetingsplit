@@ -136,3 +136,55 @@ def test_pdf_multipage_content(tmp_path):
     text=' '.join(' '.join(p.extract_text().split()) for p in reader.pages)
     assert all(line in text for line in blocks)
     app.processEvents()
+
+
+def test_pdf_refuses_missing_font_database(tmp_path,monkeypatch):
+    os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+    pytest.importorskip('PySide6')
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtGui import QFontDatabase
+    app=QApplication.instance() or QApplication([])
+    monkeypatch.setattr(QFontDatabase,'families',staticmethod(lambda:[]))
+    path=tmp_path/'invalid.pdf'
+    with pytest.raises(RuntimeError,match='installed Arial font'):
+        de.write_pdf(path,'Transcripción','Original',['Texto de prueba.'],Cancellation())
+    assert not path.exists()
+    app.processEvents()
+
+
+def test_pdf_from_actual_export_worker_thread(project):
+    """The production Qt worker renders without relying on the GUI thread."""
+    os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+    pytest.importorskip('PySide6')
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtCore import QThread
+    from desktop.main import JobWorker
+    pdf=pytest.importorskip('pypdf')
+    app=QApplication.instance() or QApplication([])
+    folder,rows=project
+    thread=QThread()
+    worker=JobWorker({'document_export':{'folder':str(folder),'base':str(folder.parent),
+        'formats':['pdf'],'language':'es','include_timestamps':True,
+        'expected_transcript_hash':sha(folder/editor.AGGREGATE)}},Cancellation())
+    worker.moveToThread(thread)
+    thread.started.connect(worker.run)
+    worker.finished.connect(thread.quit)
+    thread.start()
+    try:
+        from PySide6.QtTest import QTest
+        for _ in range(600):
+            if not thread.isRunning():
+                break
+            QTest.qWait(50)
+        assert not thread.isRunning(),'Document worker did not finish'
+        outputs=list(folder.glob('DOCUMENTOS-*'))
+        assert len(outputs)==1,'Document worker did not publish output'
+        reader=pdf.PdfReader(outputs[0]/de.NAMES['pdf'])
+        text=' '.join(' '.join(p.extract_text().split()) for p in reader.pages)
+        assert '00:00:00.123456' in text
+        assert ' '.join(rows[0]['text'].split()) in text
+    finally:
+        thread.quit()
+        assert thread.wait(5000)
+        worker.deleteLater()
+        app.processEvents()

@@ -357,12 +357,12 @@
         <div class="screen-intro"><div><p class="eyebrow ink">03 / MOTOR DE PROCESAMIENTO</p><h1 id="process-title">Estudio <em>de audio.</em></h1><p>Tu reunión se procesa localmente con cortes seguros y transcripción temporal.</p></div><span class="step-count">PASO 03 — 03</span></div>
         <div class="two-cols process-layout">
           <div class="dark-card processing-stage"><span class="card-caption light">PROCESAMIENTO INTELIGENTE <span>03</span></span><div class="waveform" aria-hidden="true"><svg id="wave-svg" viewBox="0 0 310 105" preserveAspectRatio="none"></svg></div><h2>La precisión <em>es prioridad.</em></h2><p>Detectamos pausas naturales, conservamos segundos de contexto y registramos la procedencia de cada fragmento.</p><div class="stage-features"><span>ANÁLISIS LOCAL</span><span>CORTES CON SOLAPAMIENTO</span><span>IDIOMAS MIXTOS</span></div></div>
-          <div class="surface-card run-card"><div class="card-caption">ESTADO DEL TRABAJO <span>LIVE</span></div><div class="state-label" id="state-label">ESPERANDO GRABACIÓN</div><div class="progress-track"><span id="progress-fill"></span></div><p id="job-status" role="status" aria-live="polite">Importa una grabación para comenzar.</p><p id="job-device" class="run-note" role="status" aria-live="polite" hidden></p><p id="job-elapsed" class="job-elapsed" role="status" aria-live="off" hidden></p><button id="start-job" class="gold-button full" type="button">INICIAR PROCESAMIENTO <span>↗</span></button><button id="resume-job" class="outline-cta full" type="button">CONTINUAR TRABAJO ↗</button><button id="cancel-job" class="cancel-button full" type="button" hidden>CANCELAR PROCESAMIENTO ✕</button><button id="open-result" class="outline-cta full" type="button" hidden>VER RESULTADOS ↗</button><div class="run-note">El modelo de voz puede requerir Internet únicamente la primera vez para su descarga. Los análisis posteriores son locales.</div></div>
+          <div class="surface-card run-card"><div class="card-caption">ESTADO DEL TRABAJO <span>LIVE</span></div><div class="state-label" id="state-label">ESPERANDO GRABACIÓN</div><div class="progress-track"><span id="progress-fill"></span></div><p id="job-status" role="status" aria-live="polite">Importa una grabación para comenzar.</p><p id="job-device" class="run-note" role="status" aria-live="polite" hidden></p><p id="job-elapsed" class="job-elapsed" role="status" aria-live="off" hidden></p><button id="start-job" class="gold-button full" type="button">INICIAR PROCESAMIENTO <span>↗</span></button><button id="start-batch" class="outline-cta full" type="button">PROCESAR VARIAS GRABACIONES</button><button id="batch-queues" class="outline-cta full" type="button">COLAS GUARDADAS</button><button id="resume-job" class="outline-cta full" type="button">CONTINUAR TRABAJO ↗</button><button id="cancel-job" class="cancel-button full" type="button" hidden>CANCELAR PROCESAMIENTO ✕</button><button id="open-result" class="outline-cta full" type="button" hidden>VER RESULTADOS ↗</button><div class="run-note">El modelo de voz puede requerir Internet únicamente la primera vez para su descarga. Los análisis posteriores son locales.</div></div>
         </div>
       </section>
       <section class="screen" id="view-results" data-view="results" aria-labelledby="results-title" hidden>
         <div class="screen-intro"><div><p class="eyebrow ink">04 / ENTREGA Y EXPORTACIÓN</p><h1 id="results-title">Tus <em>resultados.</em></h1><p>Transcripciones con tiempos, fragmentos numerados y documentos de seguimiento.</p></div><span class="step-count">ARCHIVO LOCAL</span></div>
-        <div class="results-layout surface-card"><div class="result-emblem">▤</div><div class="result-eyebrow" id="result-eyebrow">TODAVÍA NO HAY UNA REUNIÓN PROCESADA</div><h2 id="result-heading">Tu información,<br><em>organizada con claridad.</em></h2><p id="result-description">Cuando termine una reunión, podrás abrir la carpeta elegida y consultar los archivos generados sin salir de MeetingSplit.</p><div class="results-path" id="result-path" hidden></div><p id="result-device" class="run-note" hidden></p><p id="result-minutes-status" role="status" hidden></p><button type="button" id="retry-minutes" class="text-button" hidden>REINTENTAR MINUTA LOCAL</button><div class="result-files" id="result-files" hidden></div><button type="button" id="edit-transcript" class="outline-cta full" hidden>EDITAR TRANSCRIPCIÓN</button><button type="button" id="review-silences" class="outline-cta full" hidden>CREAR COPIA DE ESCUCHA REVISADA</button><p class="run-note" id="listening-note" hidden>Solo WAV PCM mono o estéreo original. Los intervalos revisados se guardan en una carpeta separada; el ZIP original no cambia.</p><button type="button" id="results-open-zip" class="gold-button" hidden>ABRIR ZIP ORGANIZADO</button><button type="button" id="results-open-folder" class="text-button" hidden>ABRIR CARPETA DE TRABAJO</button><button type="button" id="meeting-history" class="outline-cta full">HISTORIAL DE REUNIONES</button><button type="button" id="results-new" data-go="import" class="text-button">PREPARAR UNA REUNIÓN ↗</button></div>
+        <div class="results-layout surface-card"><div class="result-emblem">▤</div><div class="result-eyebrow" id="result-eyebrow">TODAVÍA NO HAY UNA REUNIÓN PROCESADA</div><h2 id="result-heading">Tu información,<br><em>organizada con claridad.</em></h2><p id="result-description">Cuando termine una reunión, podrás abrir la carpeta elegida y consultar los archivos generados sin salir de MeetingSplit.</p><div class="results-path" id="result-path" hidden></div><p id="result-device" class="run-note" hidden></p><p id="result-minutes-status" role="status" hidden></p><button type="button" id="retry-minutes" class="text-button" hidden>REINTENTAR MINUTA LOCAL</button><div class="result-files" id="result-files" hidden></div><button type="button" id="edit-transcript" class="outline-cta full" hidden>EDITAR TRANSCRIPCIÓN</button><button type="button" id="review-silences" class="outline-cta full" hidden>CREAR COPIA DE ESCUCHA REVISADA</button><p class="run-note" id="listening-note" hidden>Solo WAV PCM mono o estéreo original. Los intervalos revisados se guardan en una carpeta separada; el ZIP original no cambia.</p><button type="button" id="results-open-zip" class="gold-button" hidden>ABRIR ZIP ORGANIZADO</button><button type="button" id="results-open-folder" class="text-button" hidden>ABRIR CARPETA DE TRABAJO</button><button type="button" id="results-batch-queues" class="outline-cta full">COLAS GUARDADAS</button><button type="button" id="meeting-history" class="outline-cta full">HISTORIAL DE REUNIONES</button><button type="button" id="results-new" data-go="import" class="text-button">PREPARAR UNA REUNIÓN ↗</button></div>
       </section>
     </main>
     <div class="bottomline"><span>MEETINGSPLIT <b>·</b> PRIVATE AUDIO STUDIO</span><div class="credit-stack"><span class="developer-signature" id="developer-signature">Designed &amp; Developed by <span id="developer-name">Roberto S. Macfie</span></span><span class="copyright-line" id="copyright-line">© 2026 Roberto S. Macfie. All rights reserved.</span></div></div>
@@ -372,6 +372,12 @@
 <script>// MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  'PROCESAR VARIAS GRABACIONES':'PROCESS MULTIPLE RECORDINGS',
+  'COLAS GUARDADAS':'SAVED QUEUES',
+  'COLA COMPLETADA':'QUEUE COMPLETED',
+  'COLA REQUIERE REVISIÓN':'QUEUE NEEDS REVIEW',
+  'Preparando cola de grabaciones':'Preparing recording queue',
+  'Revisa las colas guardadas.':'Review saved queues.',
   'HISTORIAL DE REUNIONES':'MEETING HISTORY',
   "EDITAR TRANSCRIPCIÓN": "EDIT TRANSCRIPT",
   "Transcripción con marcas (JSON)": "Timestamped transcript (JSON)",
@@ -611,6 +617,7 @@ function translate(text){
   const direct=enDictionary[text];if(direct)return direct;
   // Native processing emits useful progress from Python. Translate without discarding counts.
   let m;
+  if((m=/^Grabaciones completadas: (\d+)\/(\d+)\. Revisa las colas guardadas\.$/.exec(text)))return 'Recordings completed: '+m[1]+'/'+m[2]+'. Review saved queues.';
   if((m=/^Exportando audio (\d+) de (\d+)$/.exec(text)))return `Exporting audio ${m[1]} of ${m[2]}`;
   if((m=/^Transcribiendo audio (\d+) de (\d+)$/.exec(text)))return `Transcribing audio ${m[1]} of ${m[2]}`;
   if((m=/^Analizando evidencias \/ Checking evidence: (\d+)\/(\d+)$/.exec(text)))return `Checking evidence: ${m[1]}/${m[2]}`;
@@ -702,7 +709,8 @@ let jobStarted = 0, jobTimer = null;
 function formatElapsed(seconds){const m=Math.floor(seconds/60);return String(m).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
 function showWorking(){
   const button=el('start-job');
-  button.disabled=working;el('resume-job').disabled=working;button.classList.toggle('processing',working);
+  button.disabled=working;el('resume-job').disabled=working;
+  for(const id of ['start-batch','batch-queues','results-batch-queues'])el(id).disabled=working;button.classList.toggle('processing',working);
   button.setAttribute('aria-busy',working?'true':'false');
   button.innerHTML = working ? ('<span class="processing-spinner" aria-hidden="true"></span> '+(uiLocale==='en'?'PROCESSING…':'PROCESANDO…'))
                              : (translate('INICIAR PROCESAMIENTO')+' <span>↗</span>');
@@ -803,14 +811,9 @@ function finished(){
   el('cancel-job').hidden=true;
   el('cancel-job').disabled=false;
 }
-function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTranscript=false){
-  navigate('process');
-  if(working) return;
-  if(!bridge){setStatus('Vista previa: instala o ejecuta MeetingSplit para procesar audio.',0);return;}
-  if(!chosenFile && !resume && !retryMinutes && !reviewListening && !editTranscript){navigate('import');el('file-title').textContent=translate('Primero selecciona una grabación');return;}
+function collectJobConfig(){
   const data={};
   for(const id of ['action','provider','plan','minutes','overlap','format','model','report'])data[id]=el(id).value;
-  data.resume_requested=resume;
   data.input_language=el('input-language').value;
   data.report_language=el('report-language').value;
   data.preserve_cpu_quality=el('preserve-cpu-quality').checked;
@@ -820,7 +823,9 @@ function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTran
   data.noise_reduction_db=el('noise-reduction-db').value;
   data.normalize_audio=el('normalize-audio').checked;
   data.silence_review=el('silence-review').checked;
-  data.ollama_model='qwen3.5:9b';
+  return data;
+}
+function startWorking(){
   working=true;jobStarted=Date.now();
   renderLiveTranscriptionDevice('');
   showWorking();updateJobElapsed();
@@ -830,6 +835,16 @@ function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTran
   el('open-result').hidden=true;
   setStateLabel('PROCESANDO EN TU PC');
   setStatus('Preparando los archivos en el disco...',2);
+}
+function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTranscript=false){
+  navigate('process');
+  if(working) return;
+  if(!bridge){setStatus('Vista previa: instala o ejecuta MeetingSplit para procesar audio.',0);return;}
+  if(!chosenFile && !resume && !retryMinutes && !reviewListening && !editTranscript){navigate('import');el('file-title').textContent=translate('Primero selecciona una grabación');return;}
+  const data=collectJobConfig();
+  data.resume_requested=resume;
+  data.ollama_model='qwen3.5:9b';
+  startWorking();
   if(editTranscript) bridge.editTranscript();
   else if(reviewListening) bridge.createReviewedListening();
   else if(retryMinutes) bridge.retryLocalMinutes();
@@ -837,6 +852,15 @@ function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTran
 }
 el('start-job').addEventListener('click',()=>beginJob(false));
 el('resume-job').addEventListener('click',()=>beginJob(true));
+el('start-batch').addEventListener('click',()=>{
+  if(working||!bridge||typeof bridge.startBatch!=='function')return;
+  const settings=collectJobConfig();
+  delete settings.local_summary;
+  bridge.startBatch(JSON.stringify(settings));
+});
+for(const id of ['batch-queues','results-batch-queues']){
+  el(id).addEventListener('click',()=>{if(!working&&bridge&&typeof bridge.openBatchQueues==='function')bridge.openBatchQueues();});
+}
 el('action').addEventListener('change',()=>{el('local-summary').disabled=el('action').value==='split';});
 el('retry-minutes').addEventListener('click',()=>beginJob(false,true));
 el('edit-transcript').addEventListener('click',()=>{if(bridge && typeof bridge.editTranscript==='function')beginJob(false,false,false,true);});
@@ -945,6 +969,16 @@ if(typeof QWebChannel!=='undefined' && typeof qt!=='undefined' && qt.webChannelT
     bridge.progress.connect((msg,pct)=>{setStatus(msg,pct);});
     if(bridge.transcriptionDeviceChanged) bridge.transcriptionDeviceChanged.connect(renderLiveTranscriptionDevice);
     bridge.completed.connect((path)=>showResult(path));
+    if(bridge.batchStarted)bridge.batchStarted.connect(()=>{
+      navigate('process');startWorking();setStatus('Preparando cola de grabaciones',0);
+    });
+    if(bridge.batchFinished)bridge.batchFinished.connect((raw)=>{
+      finished();navigate('process');
+      let state;
+      try{state=JSON.parse(raw);}catch(_){setStatus('Revisa las colas guardadas.',0);return;}
+      setStateLabel(state.status==='complete'?'COLA COMPLETADA':'COLA REQUIERE REVISIÓN');
+      setStatus('Grabaciones completadas: '+state.complete+'/'+state.total+'. Revisa las colas guardadas.',100);
+    });
     bridge.failed.connect((msg)=>{
       finished();
       setStateLabel('REVISAR PROCESAMIENTO');

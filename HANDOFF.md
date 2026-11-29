@@ -1,3 +1,9 @@
+# Fase 5 — versión 1.0.2 consolidada (29 nov. 2026)
+
+PR #30 fusionado 8ec20a2a2b7aec38e7cda4bf9517b2da36045501, CI 46267898291: 729 aprobadas, 2 omitidas, 17 interfaz, 10 comprobaciones de versión, auditoría aprobada; postmerge 46268210779 en curso. Comparación fuente congelada ab3f916 vs main: solo cinco Markdown adicionales; versión y código coinciden. Guía ES completada; matriz docs/PRIVATE_1_0_2_COMPLETION.md actualizada. Siguiente: revisar evidencia concreta pendiente y preparar cierre privado, sin recompilar ni tocar instalación. Recibos exactos siguen inaccesibles desde chat; motivos individuales de dos skips no documentados por pytest -q. Actualizador deshabilitado, release_allowed=false.
+
+---
+
 # Fase 5 — guía de usuario y recuperación 1.0.2 (29 nov. 2026)
 
 Guía ES basada en fuente congelada: docs/USER_GUIDE_1_0_2_ES.md (7c90d17). Documenta audio, edición, lotes, reanudación y límites sin modificar app. PR #30 CI 46267898291 auditoría aprobada y navegador activo. Siguiente: fusionar fuentes 1.0.2 si CI verde; verificar evidencia y cierre privado. Mantener instalación, pausas y release_allowed=false. Sin nuevos paquetes.

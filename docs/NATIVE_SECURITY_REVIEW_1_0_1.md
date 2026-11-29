@@ -57,3 +57,7 @@ Artifact [15287940607](https://github.com/kl4ne/meetingsplit/actions/runs/462049
 Minimum private evidence from the owner's existing decrypted handoff: native-inventory.json, native-provenance.json, portable-receipt.json, installer-qa.json, the two package .sha256 files, and from inside the portable _internal/legal/{DEPENDENCY_INVENTORY.json,LGPL_MEDIA_BUILD_RECEIPT.json,ffmpeg-build.txt,ffprobe-build.txt} plus relevant original notices. Only provide non-meeting build evidence privately; do not publish the private packages, keys or actual receipt contents to this repository. A read-only installed inventory can supplement missing files but cannot reconstruct the build provenance.
 
 Result: log-level reconciliation advanced; exact receipt inspection and qualified native security/licensing review remain blocked on private evidence. No approval of redistribution, no change of release gate, no new binaries, no Ollama or diarization work. Next: prepare frozen-candidate acceptance scope while the existing evidence is preserved; require owner decision on version/build before packaging.
+
+## 2026-11-29 — receipt reconciliation focused QA
+
+QA 46243522667 completed success: 13 passed using synthetic records. Exact script/tests copied into PR #28 head cf85e8c2bca8a5acde968f3c5910ec33a370c628; CI 46243691608 queued. Tool ready for private decrypted receipts after integration; actual receipts remain unavailable, no license/security clearance or build. Next inspect CI and obtain only existing non-meeting receipt evidence privately.

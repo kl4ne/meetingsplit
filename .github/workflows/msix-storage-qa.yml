@@ -1,0 +1,96 @@
+name: MSIX storage policy parity QA
+on:
+  push:
+    branches: [feature/msix-feasibility]
+    paths: ['.github/workflows/msix-storage-qa.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Freeze minimal storage probe only (not MeetingSplit)
+        shell: pwsh
+        run: |
+          python -m venv .storage-probe
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $py = '.\.storage-probe\Scripts\python.exe'
+          & $py -m pip install --only-binary=:all: pyinstaller==6.22.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m PyInstaller --noconfirm --clean --onedir --console --paths . --name MeetingSplitQA --distpath storage-dist --workpath storage-work --specpath storage-work qa/msix_storage_probe.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Compare actual storage policy under disposable MSIX identity
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Windows PowerShell required for Appx' }
+          Import-Module Appx -ErrorAction Stop
+          Write-Output ('Appx preflight: Windows PowerShell ' + $PSVersionTable.PSVersion)
+          $sdk = Get-ChildItem (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin') -Directory |
+            Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'x64' } |
+            Where-Object { (Test-Path (Join-Path $_ 'makeappx.exe')) -and (Test-Path (Join-Path $_ 'signtool.exe')) } | Select-Object -First 1
+          if (!$sdk) { throw 'Windows SDK signing/packaging tools missing' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          if (!(Test-Path $csc)) { throw 'C# compiler missing' }
+          $name = 'MeetingSplit.Feasibility.QA'
+          if (Get-AppxPackage -Name $name) { throw 'Unexpected existing QA package' }
+          $root = Join-Path $env:RUNNER_TEMP ('msix-fixture-' + [guid]::NewGuid())
+          $data = Join-Path $env:USERPROFILE ('msix-runtime-' + [guid]::NewGuid())
+          $pkg = "$root.msix"
+          $cer = "$root.cer"
+          $launcher = "$root-launcher.exe"
+          $cert = $null
+          try {
+            python -m qa.msix_manifest_fixture $root
+            if ($LASTEXITCODE -ne 0) { throw 'Fixture generation failed' }
+            New-Item -ItemType Directory -Path $data | Out-Null
+            Set-Content -LiteralPath (Join-Path $data 'qa-sentinel.txt') -Value 'synthetic only'
+            $source = (Resolve-Path -LiteralPath "qa\msix_upgrade_probe.cs").Path
+            & $csc /nologo /target:exe /platform:x64 "/out:$launcher" $source
+            if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
+            Copy-Item -Path 'storage-dist/MeetingSplitQA/*' -Destination $root -Recurse -Force
+            if (!(Test-Path -LiteralPath (Join-Path $root 'MeetingSplitQA.exe'))) { throw 'Synthetic storage executable missing' }
+            & (Join-Path $sdk 'makeappx.exe') pack /d $root /p $pkg /o
+            if ($LASTEXITCODE -ne 0) { throw 'Synthetic package failed' }
+            $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=MeetingSplit-QA-NotForDistribution' -KeyUsage DigitalSignature -CertStoreLocation 'Cert:\CurrentUser\My' -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}') -NotAfter (Get-Date).AddHours(2) -FriendlyName 'Disposable MeetingSplit QA'
+            Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+            Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+            & (Join-Path $sdk 'signtool.exe') sign /fd SHA256 /s My /sha1 $cert.Thumbprint $pkg
+            if ($LASTEXITCODE -ne 0) { throw 'Synthetic signing failed' }
+            Add-AppxPackage -Path $pkg
+            $registered = Get-AppxPackage -Name $name
+            if (!$registered) { throw 'QA registration missing' }
+            $baseline = (Resolve-Path 'storage-dist/MeetingSplitQA/MeetingSplitQA.exe').Path
+            $p = Start-Process -FilePath $baseline -ArgumentList @('baseline', ('"' + $data + '"')) -PassThru -Wait
+            if ($p.ExitCode -ne 0) { throw 'Unpackaged storage baseline failed' }
+            & $launcher activate ($registered.PackageFamilyName + '!MeetingSplitQA') $data seed
+            if ($LASTEXITCODE -ne 0) { throw 'Storage probe activation failed' }
+            $before = Get-Content -Raw -LiteralPath (Join-Path $data 'baseline.json') | ConvertFrom-Json
+            $after = Get-Content -Raw -LiteralPath (Join-Path $data 'packaged.json') | ConvertFrom-Json
+            if ($before.identity -or $after.identity -ne $registered.PackageFullName) { throw 'Identity mismatch' }
+            foreach ($field in @('drive_type','native_bus','effective_bus','system_drive','local_folder_allowed','cloud_blocked','policy_checks')) {
+              if ($before.$field -ne $after.$field) { throw "Storage policy differs under MSIX: $field" }
+            }
+            if (!$after.cloud_blocked -or !$after.policy_checks) { throw 'Storage guard failed' }
+            $after | ConvertTo-Json -Compress | Write-Output
+            Remove-AppxPackage -Package $registered.PackageFullName
+            if (Get-AppxPackage -Name $name) { throw 'QA package remains registered' }
+            Write-Output 'PASS: unchanged storage module behaves identically with and without synthetic MSIX identity'
+          } finally {
+            Get-AppxPackage -Name $name | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }
+            if ($cert) {
+              Remove-Item -LiteralPath "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
+              Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
+            }
+            foreach ($p in @($root,$data,$pkg,$cer,$launcher)) {
+              Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue
+            }
+          }

@@ -251,3 +251,5 @@
   .fields select{min-height:32px;height:32px;padding:1px 9px;}
   .screen.active-screen{gap:12px;}
 }
+
+.audio-options{margin:6px 17px 10px;padding:8px 0;border-top:1px solid #d7dbdf;border-bottom:1px solid #d7dbdf}.audio-options summary{cursor:pointer;color:var(--light-ink);font-weight:650;font-size:15px;padding:6px 0}.audio-options .fields{padding-inline:0}.audio-options .checkbox-row{padding-inline:0}.audio-options .run-note{margin:8px 0;font-size:14px}

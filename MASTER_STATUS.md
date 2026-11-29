@@ -1,3 +1,9 @@
+# Fase 2 — procesamiento de audio, candidato de fuentes
+
+`integrate/audio-phase2`: nuevas opciones explícitas, copias separadas, selección de silencios revisados y mapa temporal. Pruebas de audio, navegador, widgets Qt y cuatro horas sintéticas aprobadas en rama de investigación. [Evidencias y límites](docs/PHASES_TASKS_21_80.md). PR final requerido. No hay nueva entrega; 1.0.1 instalada intacta. Fases 3–5 y revisión nativa/licencias pendientes. No reactivar experimentos de Ollama ni diarización sin decisión específica.
+
+---
+
 # ESTADO VIGENTE — estabilidad integrada en main
 
 El [PR #10](https://github.com/kl4ne/meetingsplit/pull/10) fue fusionado tras la regresión final [46220521736](https://github.com/kl4ne/meetingsplit/actions/runs/46220521736) aprobada: 389 motor, 2 omitidas, 11 interfaz, 10 comprobaciones de versión y auditoría Python sin vulnerabilidades conocidas detectadas. Merge `8134ddbfb294c56ddfbffb59c1cf366539950e99`. La CI automática posterior [46220732588](https://github.com/kl4ne/meetingsplit/actions/runs/46220732588) está en curso al registrar este checkpoint. Código fuente 1.0.1 mejorado; los paquetes 1.0.1 ya instalados NO contienen estas correcciones y permanecen intactos. No se generó ejecutable, no hay release, `release_allowed=false`. La seguridad nativa, licencias y aceptación física siguen abiertas. No reiniciar Ollama. Leer [auditoría de estabilidad](docs/STABILITY_AUDIT_1_0_1.md), [seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md) y [propuesta de hablantes](docs/SPEAKER_DIARIZATION_PROPOSAL.md). Siguiente: verificar CI de main y abrir rama independiente de diarización, comenzar por alineación sintética y evaluación de viabilidad sin descargar modelos ni alterar el motor actual. Las entradas inferiores son históricas.

@@ -1,3 +1,9 @@
+## Unreleased — Optional audio tools candidate
+
+- Add optional separate enhanced WAV (bounded peak normalization and noise reduction), fixed-duration cuts, silence review plan, and user-reviewed PCM WAV listening copies with exact sample-frame maps.
+- Preserve original audio, transcription offsets and completed ZIP; maintain legacy defaults and opt-in resume integrity.
+- Add bilingual settings/results and browser/native-widget regression. Human speech quality and exact frozen package acceptance remain pending. No version bump or binary delivery.
+
 ## Unreleased - Stability hardening candidate
 
 - Protect ZIP, audio and isolated-worker staging; preserve existing outputs on failure and cancellation.

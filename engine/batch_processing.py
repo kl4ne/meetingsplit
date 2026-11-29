@@ -6,6 +6,8 @@ import re
 import uuid
 from .control import Cancellation,JobCancelled
 from . import job
+from .meeting_history import _linked
+from .audio_options import recorded_copies,expected_names
 
 MAX_RECORDINGS=100
 BATCH=re.compile(r'MeetingSplitQueue-([0-9a-f]{32})')
@@ -54,9 +56,12 @@ def create_batch(base,recordings,settings,task=None):
             raise ValueError('Duplicate recording content in batch')
         seen.add(digest)
         config=dict(settings,file=str(path),output=str(base),local_summary=False)
-        job._validate(config)
+        normalized=job._validate(config)
+        signature=job._resume_signature(path,normalized,config,task)
+        if (signature['source_sha256'],signature['source_bytes'])!=(digest,size):
+            raise ValueError('Source changed while preparing queue')
         entries.append({'index':index,'source':str(path),'sha256':digest,'bytes':size,
-            'folder':f'MeetingSplit-batch-{ident}-{index:03d}','status':'queued'})
+            'folder':f'MeetingSplit-batch-{ident}-{index:03d}','signature':signature,'status':'queued'})
     queue=base/f'MeetingSplitQueue-{ident}'
     queue.mkdir(exist_ok=False)
     _save(queue,{'schema':1,'id':ident,'status':'queued','settings':settings,'entries':entries})
@@ -65,7 +70,7 @@ def create_batch(base,recordings,settings,task=None):
 
 def _load(queue,base):
     queue=Path(queue)
-    if queue.is_symlink() or not BATCH.fullmatch(queue.name) or queue.resolve().parent!=base:
+    if _linked(queue) or not BATCH.fullmatch(queue.name) or queue.resolve().parent!=base:
         raise ValueError('Invalid batch directory')
     queue=queue.resolve(strict=True)
     path=queue/'queue.json'
@@ -91,19 +96,52 @@ def _load(queue,base):
             type(entry.get('bytes')) is not int or entry['bytes']<=0 or
             entry.get('status') not in ('queued','running','complete','failed','cancelled')):
             raise ValueError('Invalid batch entry')
+        signature=entry.get('signature')
+        if (not isinstance(signature,dict) or signature.get('schema')!=1 or signature.get('source_sha256')!=digest
+                or signature.get('source_bytes')!=entry['bytes'] or not isinstance(signature.get('settings'),dict)
+                or signature['settings'].get('local_summary') is not False):
+            raise ValueError('Invalid queued job signature')
         seen.add(digest)
     return queue,state
 
 
 def _existing(folder,entry):
     """Validate deterministic result folder and recorded identity; never adopt unrelated jobs."""
-    if folder.is_symlink() or folder.resolve().parent!=folder.parent or not folder.is_dir():
+    if _linked(folder) or folder.resolve().parent!=folder.parent or not folder.is_dir():
         raise ValueError('Unsafe batch result folder')
     manifest=job._read_manifest(folder)
     signature=manifest.get('resume_signature',{})
-    if signature.get('source_sha256')!=entry['sha256'] or signature.get('source_bytes')!=entry['bytes']:
+    if not job._matches_resume_signature(signature,entry['signature']):
         raise ValueError('Existing result belongs to a different recording')
     return manifest
+
+
+def _verify_complete(folder,manifest,task):
+    settings=manifest['resume_signature']['settings']
+    clips=manifest.get('clips')
+    if not isinstance(clips,list) or not clips:
+        raise ValueError('Completed job missing clip plan')
+    numbers=[clip['number'] for clip in clips]
+    if numbers!=list(range(1,len(clips)+1)):
+        raise ValueError('Invalid completed clip plan')
+    exports=job._recorded_exports(manifest)
+    if settings['action'] in ('split','both'):
+        expected={f"parte_{i:02d}.{settings['fmt']}" for i in numbers}
+        if set(exports)!=expected:
+            raise ValueError('Completed batch audio missing')
+    for name,digest in exports.items():
+        job._verify_checkpoint(folder/name,digest,task)
+    copies=recorded_copies(manifest)
+    if set(copies)!=expected_names(settings):
+        raise ValueError('Completed optional audio missing')
+    for name,digest in copies.items():
+        job._verify_checkpoint(folder/name,digest,task)
+    if settings['action'] in ('transcribe','both'):
+        from .transcript_editor import load_editor_snapshot
+        load_editor_snapshot(folder,task)
+    if settings.get('zip_output') and (not (folder/'RESULTADOS_COMPLETOS.zip').is_file()
+            or (folder/'RESULTADOS_COMPLETOS.zip').is_symlink()):
+        raise ValueError('Completed batch archive missing')
 
 
 def run_batch(queue,base,progress,cancel=None,*,on_transcription_device=lambda _:None):
@@ -124,12 +162,8 @@ def run_batch(queue,base,progress,cancel=None,*,on_transcription_device=lambda _
                 if folder.exists() or folder.is_symlink():
                     manifest=_existing(folder,entry)
                 if manifest and manifest.get('status')=='complete':
-                    # A crash between job completion and ledger publication is safe:
-                    # verify the recorded archive/output membership before skipping.
-                    settings=manifest['resume_signature']['settings']
-                    if settings.get('zip_output') and (not (folder/'RESULTADOS_COMPLETOS.zip').is_file()
-                            or (folder/'RESULTADOS_COMPLETOS.zip').is_symlink()):
-                        raise ValueError('Completed batch archive missing')
+                    # Recover a completion after a crash only from its exact job signature.
+                    _verify_complete(folder,manifest,task)
                     entry['status']='complete'
                     entry.pop('error',None)
                     _save(queue,state)
@@ -143,6 +177,9 @@ def run_batch(queue,base,progress,cancel=None,*,on_transcription_device=lambda _
                 entry.pop('error',None)
                 _save(queue,state)
                 config=dict(state['settings'],file=str(path),output=str(base),local_summary=False)
+                current=job._resume_signature(path,job._validate(config),config,task)
+                if current!=entry['signature']:
+                    raise ValueError('Queued settings or source changed')
                 kwargs={'expected_source_sha256':digest}
                 if manifest is not None:
                     config['resume_folder']=str(folder)
@@ -151,8 +188,12 @@ def run_batch(queue,base,progress,cancel=None,*,on_transcription_device=lambda _
                 def notify(message,pct):
                     progress(f'[{i+1}/{len(entries)}] {message}',int((i+max(0,min(100,pct))/100)*100/len(entries)))
                 result=job.run_job(config,notify,task,on_transcription_device=on_transcription_device,**kwargs)
-                if result!=folder or _existing(folder,entry).get('status')!='complete':
+                if result!=folder:
+                    raise ValueError('Batch job used the wrong reserved folder')
+                completed=_existing(folder,entry)
+                if completed.get('status')!='complete':
                     raise ValueError('Batch job did not complete in its reserved folder')
+                _verify_complete(folder,completed,task)
                 entry['status']='complete'
                 _save(queue,state)
             except JobCancelled:

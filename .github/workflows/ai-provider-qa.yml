@@ -21,7 +21,7 @@ jobs:
         run: python -m pip install "pytest>=8,<10" playwright
       - name: Check providers, local adapter and existing mocked minutes tests
         run: python -m pytest -q -rs tests/test_ai_providers.py tests/test_job_archive_integrity.py tests/test_minutes_report_modes.py tests/test_minutes_repair_checkpoint.py
-      - name: Check browser profile controls
+      - name: Check browser profile controls after collection fix
         shell: pwsh
         run: |
           python -m playwright install chromium

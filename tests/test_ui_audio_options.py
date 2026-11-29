@@ -22,6 +22,7 @@ window.QWebChannel=function(transport,ready){
   desktop.getUILanguage=fn=>fn('en');
   desktop.setUILanguage=()=>{};
   desktop.startJob=value=>window.audioQA.payload=JSON.parse(value);
+  desktop.createReviewedListening=()=>window.audioQA.reviewRequested=true;
   desktop.getResultIndex=fn=>fn(JSON.stringify([
     {name:'AUDIO_MEJORADO.wav',label:'Copia de audio mejorado (WAV)'},
     {name:'PLAN_REVISION_SILENCIOS.json',label:'Plan de revisión de silencios (JSON)'},
@@ -74,5 +75,11 @@ def test_audio_controls_and_payload_in_both_languages():
         page.locator('#result-files button').filter(has_text='Enhanced audio copy').click()
         assert page.evaluate('window.audioQA.opened')=='AUDIO_MEJORADO.wav'
         assert not page.locator('#result-files').get_by_text('Unrelated file').count()
+        assert page.locator('#review-silences').is_visible()
+        page.locator('#review-silences').click()
+        assert page.evaluate('window.audioQA.reviewRequested') is True
+        assert page.locator('#view-process').is_visible()
+        page.evaluate("window.audioQA.signals.cancelled('Cancelled')")
+        assert not page.locator('#start-job').is_disabled()
         assert not errors
         browser.close()

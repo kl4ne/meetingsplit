@@ -1,3 +1,9 @@
+# Fase 5 — recuperación integrada y vinculación exacta en PR (29 nov. 2026)
+
+PR #25 fusionado f2f4962f95a11ac617daef54ec189a4cef62985a tras CI 46242720598: 695 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46243010841 en curso. Vinculación de recibo: 104 pruebas aprobadas en 46242907755; PR #26 head fd6841203565757f611d84478bf337703fd3aa1e, CI 46243050179 pendiente. Registro técnico 3cd942d. Siguiente: validar CI y consolidar; exigir schema 2 en admisión de producción, resolver vínculo persistente, despliegue privilegiado y política de firma. Mantener auditoría nativa y candidato privado como controles independientes. Sin compilación, activación, publicación ni modificación de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — vinculación criptográfica de recibo (29 nov. 2026)
 
 Rama feature/update-receipt-binding desde PR #25 head efc2ad2: manifiesto schema 2 con hash de recibo firmado 19a0d95, recuperación estricta 2755514, pruebas d61f654/97548ca, CI 46242907755 en curso, registro adc1214. Schema 1 sigue disponible para QA deshabilitada, no confirma recuperación pendiente. Reintento ya confirmado no modifica estado ni acredita vínculo histórico. PR #25 CI 46242720598 navegador activo, auditoría aprobada. Siguiente: resultados e integración, exigir schema 2 y ancla vinculada en admisión de producción; host privilegiado/provisión pendientes. Sin compilación, activación, publicación o cambio de instalación; release_allowed=false.

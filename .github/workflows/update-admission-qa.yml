@@ -1,0 +1,26 @@
+name: Offline update admission QA
+on:
+  push:
+    branches: [feature/update-admission]
+    paths: ['.github/workflows/update-admission-qa.yml', 'engine/update_admission.py', 'tests/test_update_admission.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install focused dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: cryptography==50.0.2 "pytest>=8,<10"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify offline admission and receipt binding
+        run: python -m pytest -q -rs tests/test_update_admission.py tests/test_update_verifier.py tests/test_update_installed_identity.py tests/test_update_recovery.py

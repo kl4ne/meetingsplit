@@ -30,7 +30,7 @@ if errorlevel 1 exit /b 1
 .venv\Scripts\python.exe -m pip install -r requirements.txt
 if errorlevel 1 exit /b 1
 rem Independent QA readers only; not imported by shipped application.
-.venv\Scripts\python.exe -m pip install python-docx==1.2.0 pypdf==7.2.0 pypdfium2==5.15.2
+.venv\Scripts\python.exe -m pip install python-docx==1.2.0 pypdf==7.2.0 pypdfium2==5.15.2 cryptography==50.0.2
 if errorlevel 1 exit /b 1
 .venv\Scripts\python.exe -m pip check
 if errorlevel 1 exit /b 1

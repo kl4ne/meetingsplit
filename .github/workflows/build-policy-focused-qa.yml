@@ -1,0 +1,44 @@
+name: Public CI policy and installer version offline QA
+on:
+  push:
+    branches: [fix/101-zip-staging-audit]
+    paths: ['.github/workflows/build-policy-focused-qa.yml']
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install lightweight test dependencies
+        run: python -m pip install "pytest>=8,<10" "PyYAML>=6,<7"
+      - name: Test policy and existing pinned media and runtime contracts
+        run: python -m pytest -q tests/test_lgpl_build_gate.py tests/test_build_runtime_security.py tests/test_release_gate_strict.py
+      - name: Parse actual public workflow and verify binary paths are absent
+        shell: pwsh
+        run: |
+          @'
+          from pathlib import Path
+          import yaml
+          data = yaml.load(Path('.github/workflows/windows-build.yml').read_text(encoding='utf-8'), Loader=yaml.BaseLoader)
+          assert set(data['jobs']) == {'windows','dependency-audit'}
+          windows = data['jobs']['windows']['steps']
+          assert 'Reject legacy public packaging requests' in windows[0]['name']
+          assert windows[0]['if'] == "github.event_name == 'workflow_dispatch' && (inputs.package_for_qa || inputs.portable_for_qa)"
+          assert windows[0]['run'].startswith('throw ')
+          assert all(data['on']['workflow_dispatch']['inputs'][x]['default'] == 'false' for x in ('package_for_qa','portable_for_qa'))
+          uploads = [step for job in data['jobs'].values() for step in job['steps'] if step.get('uses','').startswith('actions/upload-artifact')]
+          assert len(uploads) == 1 and uploads[0]['with']['path'] == 'python-sbom-audit.json'
+          print('PASS: parsed public CI policy, only dependency audit upload remains.')
+          '@ | python -
+          if ($LASTEXITCODE -ne 0) { throw 'Public CI policy parser check failed.' }
+      - name: Check installer version fixtures and parse PowerShell without running Setup
+        shell: pwsh
+        run: ./qa/test_windows_package_version.ps1

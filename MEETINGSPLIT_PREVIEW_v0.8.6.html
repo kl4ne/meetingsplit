@@ -340,6 +340,7 @@
             <p class="run-note">Las copias WAV pueden ocupar mucho espacio. La reducción de ruido puede afectar la voz.</p></details>
             <button type="button" class="text-button" id="setup-components" aria-describedby="gpu-setup-note">Configurar NVIDIA CUDA / Ollama</button>
             <p class="run-note" id="gpu-setup-note">La transcripción usa NVIDIA automáticamente cuando CUDA está listo en tu carpeta de datos. Si falta CUDA, usa CPU.</p>
+            <button type="button" class="text-button" id="open-updates">Actualizaciones de MeetingSplit</button>
           </div>
           <div class="surface-card settings-card"><div class="card-caption">MINUTAS E INTELIGENCIA ARTIFICIAL <span>02</span></div><div class="fields">
             <label><span class="field-label">PLATAFORMA DE EXPORTACIÓN MANUAL</span><select id="provider"><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini</option><option value="generic">Otra IA (manual)</option></select></label>
@@ -372,6 +373,7 @@
 <script>// MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  'Actualizaciones de MeetingSplit':'MeetingSplit updates',
   "PLATAFORMA DE EXPORTACIÓN MANUAL": "MANUAL EXPORT PLATFORM",
   "Otra IA (manual)": "Other AI (manual)",
   "Los perfiles de exportación no conectan con ninguna API ni envían archivos.": "Export profiles do not connect to any API or send files.",
@@ -606,6 +608,9 @@ window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
 <script>(function(){
 'use strict';
 const el = (id) => document.getElementById(id);
+el('open-updates').addEventListener('click',()=>{
+  if(!working&&bridge&&typeof bridge.openUpdates==='function')bridge.openUpdates();
+});
 el('setup-components').addEventListener('click',()=>{
   if(bridge && typeof bridge.configureComponents==='function')bridge.configureComponents();
 });

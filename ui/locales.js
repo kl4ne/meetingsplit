@@ -1,6 +1,7 @@
 // MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  'Actualizaciones de MeetingSplit':'MeetingSplit updates',
   "PLATAFORMA DE EXPORTACIÓN MANUAL": "MANUAL EXPORT PLATFORM",
   "Otra IA (manual)": "Other AI (manual)",
   "Los perfiles de exportación no conectan con ninguna API ni envían archivos.": "Export profiles do not connect to any API or send files.",

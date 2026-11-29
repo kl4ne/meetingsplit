@@ -46,3 +46,8 @@ Independent QA DER scorer qa/speaker_der.py dc24afd and tests 2c6108e: overlap-a
 | overlap | 21.00775 | 8 | 6e77618e382d0b72737375238f9259734740923018454612bfeb6ba21fb749e5 | 42e1049d612123947578a91dda0698f1a1468a1ec53d2f1bcc72a6a40128d8bd |
 
 Next: verify actual preflight logs and exact notices; resolve wheel dependencies and compatibility, then design one bounded local CPU inference run with independent reference. Synthetic envelope score is provisional; real consented annotated speech and >4-speaker fixture still necessary. Do not tune using evaluation fixtures. No production dependency changes, no GPU/real speech inference, no model selected for distribution. Main and installed 1.0.1 unchanged.
+
+
+### Terminal asset preflight
+
+Run #46221582516 job 141217254677 success. All three pinned downloads verified by SHA-256, including segmentation archive size and inner model digest. Exact bundled MIT license notice has Copyright (c) 2022 CNRS (different year from current upstream notice); preserve actual archive notice, SHA256 14d7016ad68e7394d6e6b78d96cc2ae431c905287b89674cfdf021e79e62b8ba. Wheel METADATA confirms sherpa_onnx 2.0.3, Apache licensed, Requires-Python >=3.7, Requires-Dist: sherpa-onnx-core==2.0.3. This core native wheel and any dependencies still need exact digest, license, size, install/import and compatibility verification. No model inference, no package uploaded, no legal clearance. Next: isolated native core preflight and bounded CPU inference on fixed synthetic fixtures, with independent scoring and explicit limitations. No changes to main or owner installation.

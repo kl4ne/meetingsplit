@@ -1,3 +1,9 @@
+# Diarización — ejecutor local acotado (29 nov. 2026)
+
+QA scoring 46276941272: 27 aprobadas, sin modelo. Rama feature/speaker-community1-evaluation: ejecutor f53414e con verificación de pesos/revisión local, WAV PCM y referencia independiente, telemetría/red Python bloqueadas y métricas agregadas; tests 8c47d84, CI 46277187483 pendiente, registro ddf3adb. AMI manual v1.6.2 (CC BY 4.0) identificado como referencia pública candidata; aún sin descarga/selección de extracto ni pesos. Siguiente: comprobar QA y fijar referencia pública independiente antes de evaluar modelo oficial; acceso requiere aceptación personal, no enviar tokens. CPU aislada aprobada, GPU no probada. No cambios en 1.0.2, Ollama opcional, release_allowed=false.
+
+---
+
 # Diarización — runtime CPU aprobado; evaluación independiente (29 nov. 2026)
 
 QA 46276759684 success: 95 ruedas con SHA256, pip check aprobado, Pyannote 4.1.1 Pipeline importado y tensor CPU correcto con red bloqueada. Torch 2.15.0+cpu sin CUDA. Scorer DER previo reutilizado, evaluador 6d72ea9 y tests 4726ce4; CI 46276941272 en curso, registro rama 7a40b3e. Gate provisional DER<=20%, conteo exacto, RTF<=1 y RAM<=2 GiB; no inferencia ni pesos. Siguiente: validar scoring y preparar evaluación independiente acotada con acceso al modelo autorizado; CUDA separado. Sin cambios de producción, 1.0.2 intacta, Ollama opcional, release_allowed=false.

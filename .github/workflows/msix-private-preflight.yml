@@ -1,0 +1,21 @@
+name: MSIX private payload preflight QA
+on:
+  push:
+    branches: [feature/msix-feasibility]
+    paths: ['.github/workflows/msix-private-preflight.yml', 'qa/msix_private_payload_preflight.py', 'tests/test_msix_private_payload_preflight.py']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q -rs tests/test_msix_private_payload_preflight.py

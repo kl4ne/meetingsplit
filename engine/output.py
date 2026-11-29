@@ -44,8 +44,14 @@ def _archive_path(path: Path) -> str:
     return f'{folder}/{name}'
 
 
-def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None) -> dict:
+def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None, *, included_names: set[str]|None=None) -> dict:
     """ZIP is stored (audio is already compressed), assembled with atomic replacement."""
+    if included_names is not None:
+        for name in included_names:
+            path = folder / name
+            if (Path(name).name != name or name.startswith('.') or name.endswith('.partial')
+                    or name == target.name or not path.is_file() or path.is_symlink()):
+                raise ValueError('Unsafe or missing selected ZIP member: '+name)
     # Create a unique file exclusively and write through its open descriptor.
     # Never truncate a pre-existing predictable temporary path or its links.
     fd, name = tempfile.mkstemp(prefix='.zip-', suffix='.partial', dir=target.parent)
@@ -57,6 +63,8 @@ def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None) -> d
             directories = set()
             for path in sorted(folder.iterdir()):
                 if cancel: cancel.check()
+                if included_names is not None and path.name not in included_names:
+                    continue
                 if path.is_file() and not path.is_symlink() and not path.name.startswith('.') and path.name != target.name and not path.name.endswith('.partial'):
                     member = _archive_path(path)
                     directory = member.split('/', 1)[0] + '/'

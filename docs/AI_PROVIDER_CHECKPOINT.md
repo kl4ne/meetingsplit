@@ -1,0 +1,17 @@
+# Provider architecture — explicit separation checkpoint
+
+Initial base main 4758c705e55084e1198a73378ff5e96f4e5b8248. Batch PR #15 merged at f80f1f7c1da1a1359a02a41a8461926182a37c89 after run #46234302361: 538 engine passed, 2 skipped, 15 browser, 10 version checks and Python dependency audit passed. Postmerge run #46234504169 in_progress. **Consolidate on current main; shared engine/job.py, ui/app.js, ui/index.html, ui/locales.js and preview have batch changes. Never replace them wholesale with this older branch.**
+
+Implemented registry engine/ai_providers.py 8218f6f/c784b31: ChatGPT, Gemini and generic manual export only; Ollama executable local adapter, strict explicit boolean opt-in. No external API, credentials, cloud upload, automatic fallback or new provider connection. Engine job integration 5b2d4b3 validates manual profile and local-summary boolean; existing local generator routed through adapter preserving model, endpoint, checkpoints, narrative strategy, failure classification and old default resume signatures. No real model invocation or new editorial experiment. Existing optional local minute quality remains unaccepted and diarization frozen NO-GO. UI fbd0adb labels manual export explicitly, offers generic profile with user duration and disabled plan field; separate existing local checkbox. Generic profile uses same legacy instructions file and report formatting, not a new AI model.
+
+Tests f22159e and 9072fdd, workflow a3bd5f6, [run #46234468479](https://github.com/kl4ne/meetingsplit/actions/runs/46234468479), status completed, conclusion failure at checkpoint. Mocked local backend tests only; no new API connection or model inference. Phase 4 contract initial implementation, not complete provider interchangeability across external APIs. Future direct provider adapters require explicit user consent, isolated credentials, no hidden transfer, tested cancellation, failure/limits and separate authorization for actual calls. Preserve privacy/offline behavior.
+
+Next: verify exact targeted logs and fix actual failures; consolidate with batch/main and run full CI. Decide bounded PDF alternative, native security and third-party license review, physical audio/installer acceptance and public signing/distribution. No installer, version bump or release gate change; existing 1.0.1 remains intact.
+
+## Initial QA outcome and browser test collection fix
+
+Run #46234468479 job 141257332491: 41 core/mocked legacy tests passed in 0.66s. Browser step failed at collection, not product behavior: test inherited unused width/height parametrization from another test. Removed stray decorator b97bd3b; retry workflow acd5768, [46234584706](https://github.com/kl4ne/meetingsplit/actions/runs/46234584706) in_progress, conclusion pending. No test acceptance weakened. Next verify browser result and consolidate provider changes onto batch main without overwriting batch behavior. No actual inference or API calls.
+
+## Targeted QA passed and source consolidation
+
+Run #46234584706 job 141257686405: 41 engine/mock tests passed (0.49s), 9 browser tests passed (14.10s). Batch postmerge #46234504169 succeeded. Candidate based on main f80f1f7, provider changes reapplied to shared files, batch controls and reserved job signature retained, preview regenerated and ordinary browser test registered. Temporary workflow excluded. Final PR CI required. No inference/API calls, installation or release changes.

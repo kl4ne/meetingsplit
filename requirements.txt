@@ -9,5 +9,10 @@ setuptools==84.2.1
 av==16.0.1
 pyinstaller==6.22.3
 
+# Searchable PDF writer: exact versions validated in isolated Windows QA.
+reportlab==5.1.2
+pillow==13.0.0
+charset-normalizer==3.5.3
+
 # Build-time regression gate; not imported by the shipped application.
 pytest>=8,<10

@@ -1,3 +1,9 @@
+# Continuación vigente — decisión del candidato privado (29 nov. 2026)
+
+PR #29 integrado, CI 46244006568: 729 pruebas aprobadas, 2 omitidas, 17 navegador y auditoría aprobada. El procedimiento histórico de entrega cifrada se revisó en docs/FINAL_PREFLIGHT_CHECKPOINT.md. No se autoriza reutilizar parches 1.0.1 ni el CI público para empaquetar. Próxima decisión explícita del propietario: versión propuesta 1.0.2 y autorización de compilación privada; después fijar fuente, sincronizar versión, validar y conservar 1.0.1. Los recibos privados anteriores siguen inaccesibles y la revisión cualificada permanece pendiente. Actualizaciones deshabilitadas y release_allowed=false.
+
+---
+
 # Continuación vigente — fase 5, 29 de noviembre de 2026
 
 La revisión de los logs de la 1.0.1 privada confirmó el DLL cuDNN y la lista exacta de recibos cifrados. Ver [matriz de seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md), commit b1fcae4cec18a24902ec698c05e8687ae52b6f37. El [alcance de aceptación del próximo candidato](docs/FINAL_PREFLIGHT_CHECKPOINT.md), commit 73d42f611d3443cf6aa5e8866d88ec9ac4d32e8b, está preparado. El CI de PR #19 y postmerge Windows sigue aprobado; no repetir pruebas de fuentes sin cambios relevantes.

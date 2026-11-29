@@ -109,12 +109,35 @@ def test_word_parse_with_independent_reader(project):
     assert [p.text for p in docx.Document(out/de.NAMES['docx']).paragraphs][2:]==[r['text'] for r in rows]
 
 
-def test_unaccepted_pdf_is_never_published(project):
+def test_combined_pdf_word_preserves_verified_source(project):
+    from test_pdf_reportlab_candidate import read_both
+    folder,rows=project
+    before={p.name:sha(p) for p in folder.iterdir() if p.is_file()}
+    out=export(folder,['docx','pdf'])
+    assert (out/de.NAMES['docx']).is_file()
+    assert (out/de.NAMES['pdf']).is_file()
+    receipt=json.loads((out/'EXPORTACION_DOCUMENTOS.json').read_text(encoding='utf-8'))
+    assert receipt['output_sha256']=={name:sha(out/name) for name in de.NAMES.values()}
+    assert before=={name:sha(folder/name) for name in before}
+    for text in read_both(out/de.NAMES['pdf'])[1:]:
+        assert '00:00:00.123456' in text
+        for row in rows:
+            assert ' '.join(row['text'].split()) in text
+
+
+def test_unsupported_pdf_does_not_publish_partial_documents(project):
     folder,_=project
-    for formats in (['pdf'],['docx','pdf']):
-        with pytest.raises(ValueError,match='Invalid document formats'):
-            export(folder,formats)
+    original=editor.load_editor_snapshot(folder)
+    rev=editor.save_manual_revision(folder,folder.parent,[{'index':0,'text':'Unsupported \U0001f600'}],
+        original['source_transcript_sha256'],lambda *_:None)
+    snapshot=editor.load_revision_snapshot(folder,rev.name)
+    with pytest.raises(ValueError,match='Unsupported PDF character'):
+        export(folder,['docx','pdf'],revision=rev.name,expected_revision_hash=snapshot['revision_receipt_sha256'])
     assert not list(folder.glob('DOCUMENTOS-*'))
+    assert not list(folder.glob('.document-*'))
+    result=export(folder,['docx'],revision=rev.name,expected_revision_hash=snapshot['revision_receipt_sha256'])
+    assert (result/de.NAMES['docx']).is_file()
+
 
 
 def test_word_multipage_source_retains_all_segments(tmp_path):
@@ -123,3 +146,45 @@ def test_word_multipage_source_retains_all_segments(tmp_path):
     path=tmp_path/'many.docx'
     de.write_docx(path,'Transcripción','Original',blocks,Cancellation())
     assert [p.text for p in docx.Document(path).paragraphs][2:]==blocks
+
+
+def test_pdf_revision_export_on_native_worker(project):
+    import os
+    os.environ.setdefault('QT_QPA_PLATFORM','offscreen')
+    pytest.importorskip('PySide6')
+    from PySide6.QtWidgets import QApplication
+    from PySide6.QtCore import QThread
+    from PySide6.QtTest import QTest
+    from desktop.main import JobWorker
+    from test_pdf_reportlab_candidate import read_both
+    app=QApplication.instance() or QApplication([])
+    folder,rows=project
+    original=editor.load_editor_snapshot(folder)
+    rev=editor.save_manual_revision(folder,folder.parent,[{'index':0,'text':'Corrección confirmada.'}],
+        original['source_transcript_sha256'],lambda *_:None)
+    snapshot=editor.load_revision_snapshot(folder,rev.name)
+    thread=QThread()
+    worker=JobWorker({'document_export':{'folder':str(folder),'base':str(folder.parent),
+        'formats':['pdf'],'language':'es','include_timestamps':True,
+        'revision':rev.name,'expected_transcript_hash':original['source_transcript_sha256'],
+        'expected_revision_hash':snapshot['revision_receipt_sha256']}},Cancellation())
+    worker.moveToThread(thread)
+    thread.started.connect(worker.run)
+    worker.finished.connect(thread.quit)
+    thread.start()
+    try:
+        for _ in range(600):
+            if not thread.isRunning():break
+            QTest.qWait(50)
+        assert not thread.isRunning()
+        outputs=list(folder.glob('DOCUMENTOS-*'))
+        assert len(outputs)==1
+        for text in read_both(outputs[0]/de.NAMES['pdf'])[1:]:
+            assert 'Corrección confirmada.' in text
+            assert '00:00:00.123456' in text
+            assert ' '.join(rows[0]['text'].split()) not in text
+    finally:
+        thread.quit()
+        assert thread.wait(5000)
+        worker.deleteLater()
+        app.processEvents()

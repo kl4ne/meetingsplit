@@ -14,7 +14,7 @@ from .transcript_editor import load_editor_snapshot, load_revision_snapshot
 W='http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 XML='http://www.w3.org/XML/1998/namespace'
 ET.register_namespace('w',W)
-NAMES={'docx':'TRANSCRIPCION.docx'}
+NAMES={'docx':'TRANSCRIPCION.docx','pdf':'TRANSCRIPCION.pdf'}
 
 
 def _xml_text(text):
@@ -138,7 +138,11 @@ def export_documents(folder,base,formats,language='es',include_timestamps=True,*
                 task.check()
                 progress('Exportando '+fmt.upper(),40)
                 path=staged/NAMES[fmt]
-                write_docx(path,title,meta,blocks,task)
+                if fmt=='docx':
+                    write_docx(path,title,meta,blocks,task)
+                else:
+                    from .pdf_reportlab import write_pdf
+                    write_pdf(path,title,meta,blocks,task)
                 hashes[path.name]=_sha256(path,task)
             current=load_editor_snapshot(folder,task)
             if current!=original:

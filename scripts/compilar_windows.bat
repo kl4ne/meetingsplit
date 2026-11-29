@@ -40,6 +40,9 @@ if errorlevel 1 exit /b 1
  --add-data "ui;ui" ^
  --add-data "docs;docs" --add-data "LICENSE;." ^
  --add-data "build\legal;legal" ^
+ --add-data ".venv\Lib\site-packages\reportlab\fonts\Vera.ttf;reportlab\fonts" ^
+ --add-data ".venv\Lib\site-packages\reportlab\fonts\VeraBd.ttf;reportlab\fonts" ^
+ --add-data ".venv\Lib\site-packages\reportlab\fonts\bitstream-vera-license.txt;reportlab\fonts" ^
  --hidden-import desktop.component_setup --hidden-import desktop.cuda_probe ^
  --add-binary "bin\ffmpeg.exe;bin" --add-binary "bin\ffprobe.exe;bin" ^
  --add-binary "bin\*.dll;bin" ^

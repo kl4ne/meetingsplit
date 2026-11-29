@@ -1,4 +1,4 @@
-"""Explicit Word export options. PDF remains unavailable pending validation."""
+"""Explicit Word and PDF export options with source-text preservation."""
 from PySide6.QtWidgets import (QDialog,QDialogButtonBox,QLabel,QVBoxLayout,
                                QCheckBox,QComboBox)
 
@@ -17,8 +17,7 @@ class DocumentExportDialog(QDialog):
         self.pdf=QCheckBox('PDF (.pdf)')
         self.word.setChecked(True)
         self.pdf.setChecked(False)
-        self.pdf.setEnabled(False)
-        self.pdf.setText(tr('PDF (not available yet)','PDF (aún no disponible)'))
+        self.pdf.setToolTip(tr('Searchable PDF for supported Latin characters; use Word for unsupported scripts.','PDF con texto seleccionable para caracteres latinos compatibles; usa Word para otros alfabetos.'))
         layout.addWidget(self.word)
         layout.addWidget(self.pdf)
         self.timestamps=QCheckBox(tr('Include original timestamps','Incluir marcas de tiempo originales'))
@@ -41,10 +40,10 @@ class DocumentExportDialog(QDialog):
         self.update_enabled()
 
     def update_enabled(self,*_):
-        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(self.word.isChecked())
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setEnabled(self.word.isChecked() or self.pdf.isChecked())
 
     def options(self):
-        formats=['docx'] if self.word.isChecked() else []
+        formats=[fmt for fmt,widget in [('docx',self.word),('pdf',self.pdf)] if widget.isChecked()]
         if not formats:
             raise ValueError('Select at least one document format')
         return {'formats':formats,'language':self.language.currentData(),

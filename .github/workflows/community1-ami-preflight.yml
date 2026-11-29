@@ -1,0 +1,35 @@
+name: Community-1 fixed public reference preflight
+on:
+  push:
+    branches: [feature/speaker-community1-evaluation]
+    paths: ['.github/workflows/community1-ami-preflight.yml', 'qa/prepare_community1_ami.py']
+permissions:
+  contents: read
+jobs:
+  fixture:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Fetch fixed public inputs and prepare independent reference
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $base = 'https://huggingface.co/datasets/FluidInference/ami-corpus-mirror/resolve/722d8891643e1e4dc62cfd0d198fa05a1646c3cc'
+          New-Item -ItemType Directory -Path inputs | Out-Null
+          Invoke-WebRequest -Uri "$base/sdm/ES2004a.Mix-Headset.wav" -OutFile inputs/ami.wav -MaximumRedirection 5 -TimeoutSec 120
+          Invoke-WebRequest -Uri "$base/annotations/ami_public_manual_1.6.2.zip" -OutFile inputs/annotations.zip -MaximumRedirection 5 -TimeoutSec 120
+          python -m qa.prepare_community1_ami inputs/ami.wav inputs/annotations.zip fixture
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Community1-AMI-fixed-reference
+          path: fixture/
+          if-no-files-found: error
+          retention-days: 7

@@ -121,7 +121,28 @@ def _verify_pending(state,keys,now):
         now=_timestamp(manifest.get('issued_at')))
 
 
-def accept_update(root,raw,signature,*,trusted_keys,installed_version,installed_sequence,now):
+def _check_trusted_floor(state,previous,trusted_floor):
+    """Reject a restored snapshot below an independently trusted checkpoint.
+
+    The floor must come from outside the replaceable DPAPI state. This
+    prototype does not provision or persist the external monotonic anchor.
+    Missing floor is permitted only for the existing disabled legacy QA path.
+    """
+    if trusted_floor is None:
+        return
+    if not isinstance(trusted_floor,dict) or set(trusted_floor)!={'version','sequence'}:
+        raise ValueError('Invalid independent rollback floor')
+    floor=_identity(trusted_floor['version'],trusted_floor['sequence'])
+    high=state['installed'] if previous is None else _identity(previous.version,previous.sequence)
+    # The two ordered dimensions must agree; equal sequence or version
+    # identifies exactly one release, never a different version/sequence.
+    sv=high['sequence']-floor['sequence']
+    hv,fv=_version(high['version']),_version(floor['version'])
+    if sv<0 or hv<fv or (sv==0)!=(hv==fv):
+        raise ValueError('Protected update state rollback against independent floor')
+
+
+def accept_update(root,raw,signature,*,trusted_keys,installed_version,installed_sequence,now,trusted_floor=None):
     """Reserve a signed release; exact same pending envelope may be retried.
 
     A newer sequence cannot name an older/equal version than pending. A
@@ -135,6 +156,7 @@ def accept_update(root,raw,signature,*,trusted_keys,installed_version,installed_
         if state['installed']!=identity:
             raise ValueError('Installed release identity differs; recovery required')
         previous=_verify_pending(state,trusted_keys,now)
+        _check_trusted_floor(state,previous,trusted_floor)
         update=verify_manifest(raw,signature,trusted_keys=trusted_keys,current_version=installed_version,
             highest_sequence=installed_sequence,now=now)
         if previous is not None:
@@ -152,7 +174,7 @@ def accept_update(root,raw,signature,*,trusted_keys,installed_version,installed_
         return update
 
 
-def pending_update(root,*,trusted_keys,installed_version,installed_sequence,now):
+def pending_update(root,*,trusted_keys,installed_version,installed_sequence,now,trusted_floor=None):
     """Return current reservation only if still signed, newer and unexpired."""
     from .job import _job_lock
     root=_root(root)
@@ -160,13 +182,15 @@ def pending_update(root,*,trusted_keys,installed_version,installed_sequence,now)
         state=_read(root)
         if state['installed']!=_identity(installed_version,installed_sequence):
             raise ValueError('Installed release identity differs; recovery required')
+        if trusted_floor is not None:
+            _check_trusted_floor(state,_verify_pending(state,trusted_keys,now),trusted_floor)
         if state['pending'] is None:return None
         pending=state['pending']
         return verify_manifest(base64.b64decode(pending['manifest'],validate=True),pending['signature'],
             trusted_keys=trusted_keys,current_version=installed_version,highest_sequence=installed_sequence,now=now)
 
 
-def confirm_installed(root,*,trusted_keys,actual_version,actual_sequence,installation_verified):
+def confirm_installed(root,*,trusted_keys,actual_version,actual_sequence,installation_verified,trusted_floor=None):
     """Commit after separate trusted installation verification, never launch."""
     from .job import _job_lock
     if installation_verified is not True:
@@ -175,9 +199,10 @@ def confirm_installed(root,*,trusted_keys,actual_version,actual_sequence,install
     identity=_identity(actual_version,actual_sequence)
     with _job_lock(root):
         state=_read(root)
+        previous=_verify_pending(state,trusted_keys,None)
+        _check_trusted_floor(state,previous,trusted_floor)
         if state['installed']==identity and state['pending'] is None:
             return
-        previous=_verify_pending(state,trusted_keys,None)
         if previous is None or identity!=_identity(previous.version,previous.sequence):
             raise ValueError('Installed release does not match pending reservation')
         _write(root,{'schema':1,'installed':identity,'pending':None})

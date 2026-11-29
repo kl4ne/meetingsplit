@@ -6,7 +6,7 @@
     "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
     "metadata": "https://huggingface.co/api/models/pyannote/speaker-diarization-community-1",
     "license": "CC BY 4.0",
-    "access": "gated; personal owner acceptance required; official hashes and authorized bytes not yet obtained",
+    "access": "Owner account access confirmed via authenticated model page (You have been granted access to this model); local authenticated download and verification still pending",
     "required_files": [
       "config.yaml",
       "embedding/pytorch_model.bin",

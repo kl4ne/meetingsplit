@@ -153,3 +153,24 @@ def test_ipc_failed_replacement_preserves_previous_message(tmp_path, monkeypatch
         worker._atomic(target, {'ok': False})
     assert target.read_bytes() == previous
     assert not list(tmp_path.glob('.ipc-*.tmp'))
+
+
+@pytest.mark.parametrize('fmt', ['mp3', 'm4a', 'wav'])
+def test_real_encoder_accepts_new_staging_path(tmp_path, fmt):
+    import shutil
+    import wave
+    if not shutil.which('ffmpeg') or not shutil.which('ffprobe'):
+        pytest.skip('FFmpeg and FFprobe required')
+    source = tmp_path/'source.wav'
+    with wave.open(str(source), 'wb') as stream:
+        stream.setnchannels(1)
+        stream.setsampwidth(2)
+        stream.setframerate(16000)
+        stream.writeframes(b'\x00\x00' * 16000)
+    original = source.read_bytes()
+    target = tmp_path/f'parte_01.{fmt}'
+    metadata = audio.export_clip(source, target, Clip(1, 0, 1, 0, 1), fmt)
+    assert metadata['file'] == target.name and metadata['bytes'] > 0
+    assert abs(audio.probe(target) - 1.0) < 0.2
+    assert source.read_bytes() == original
+    assert not list(tmp_path.glob('.audio-*'))

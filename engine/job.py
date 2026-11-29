@@ -16,6 +16,8 @@ from .audio import audio_start_offset, detect_silences, export_clip, probe
 from .control import Cancellation, JobCancelled
 from .output import format_srt, pack_result
 from .planning import Clip, plan_clips
+from .audio_timeline import flexible_clips
+from .audio_options import optional_settings, expected_names, recorded_copies, prepare_optional_outputs
 from .inference_worker import InferenceWorker, NativeInferenceError
 from .summarize import instructions, summarize_local
 from .ollama import MODEL
@@ -116,7 +118,7 @@ def _validate(config: dict) -> dict:
         raise ValueError('Idioma o formato de informe inválido')
     return {'source':src,'base':base,'action':action,'fmt':fmt,'minutes':minutes,
             'overlap':overlap,'model':model,'audio_language':audio_language,
-            'report':report,'language':language}
+            'report':report,'language':language,**optional_settings(config)}
 
 
 def _sha256(path: Path, task: Cancellation) -> str:
@@ -302,6 +304,10 @@ def _job_archive_names(folder, manifest):
     settings = manifest['resume_signature']['settings']
     action = settings['action']
     names = {'manifest.json'}
+    copies = recorded_copies(manifest)
+    if set(copies)!=expected_names(settings):
+        raise ValueError('Missing completed optional audio output')
+    names.update(copies)
     if action in ('split', 'both'):
         names.update(_recorded_exports(manifest))
     if action in ('transcribe', 'both'):
@@ -330,6 +336,7 @@ def _job_archive_names(folder, manifest):
 def _archive_hashes(folder, manifest, names, task):
     """Reuse already recorded audio/JSON hashes; fingerprint other selected files."""
     known = _recorded_exports(manifest)
+    known.update(recorded_copies(manifest))
     for number, digest in manifest.get('checkpoints', {}).items():
         if not isinstance(number, str) or not re.fullmatch(r'[1-9][0-9]*', number):
             raise ValueError('Invalid transcript checkpoint number')
@@ -400,6 +407,8 @@ def _retry_minutes_locked(folder, base, manifest, progress, task):
         raise ValueError('This project has no local minutes to retry.')
     # Validate the existing recorded audio before invoking the optional model.
     for name, digest in _recorded_exports(manifest).items():
+        _verify_checkpoint(folder/name,digest,task)
+    for name,digest in recorded_copies(manifest).items():
         _verify_checkpoint(folder/name,digest,task)
     rows=[]
     clips=manifest.get('clips',[])
@@ -506,15 +515,21 @@ def _run_locked(config,x,src,base,folder,signature,identity,resume,progress,task
         if duration>4*3600:
             raise ValueError('Esta versión acepta grabaciones de hasta 4 horas.')
         manifest['duration_seconds']=round(duration,3)
-        progress('Analizando silencios sin cargar todo el audio en RAM',10)
-        silences=detect_silences(src,cancel=task)
+        silences=[]
+        if x.get('split_mode')!='fixed' or x.get('silence_review'):
+            progress('Analizando silencios sin cargar todo el audio en RAM',10)
+            silences=detect_silences(src,cancel=task)
         _check_source(src,identity)
         task.check()
         target=x['minutes']*60
         max_core=target-2*x['overlap']
         ideal_core=max(30,max_core-30)
-        clips=plan_clips(duration,silences,target_seconds=ideal_core,
-                          max_seconds=max_core,overlap_seconds=x['overlap'])
+        if x.get('split_mode')=='fixed':
+            clips=flexible_clips(duration,target_seconds=max_core,maximum_seconds=target,
+                                 overlap_seconds=x['overlap'],mode='fixed')
+        else:
+            clips=plan_clips(duration,silences,target_seconds=ideal_core,
+                              max_seconds=max_core,overlap_seconds=x['overlap'])
         if any(c.export_end-c.export_start>target+.01 for c in clips):
             raise RuntimeError('Plan de cortes supera la duración máxima solicitada.')
         plan=[c.to_dict() for c in clips]
@@ -543,6 +558,10 @@ def _run_locked(config,x,src,base,folder,signature,identity,resume,progress,task
         saved_exports={entry['file']:entry for entry in manifest.get('exports',[])}
         remaining=[c for c in clips if f'parte_{c.number:02}.{x["fmt"]}' not in saved_exports]
         _check_space(folder, _estimated_output_bytes(remaining if do_export else clips,x['fmt'],do_export,bool(config.get('zip_output',True))))
+        prepare_optional_outputs(src,folder,manifest,duration,silences,task,progress,
+                                 persist=_write_json,verify=_verify_checkpoint,digest=_sha256,
+                                 quarantine=_quarantine,resume=bool(resume))
+        _check_source(src,identity)
         lines=[]
         model=None
         if do_transcribe and any(str(c.number) not in checkpoints for c in clips):

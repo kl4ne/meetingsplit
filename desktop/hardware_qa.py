@@ -111,6 +111,7 @@ def minutes_recovery(root_path):
             'summary_status': 'failed',
             'clips': [{'number': 1}],
             'checkpoints': {'1': hashes[checkpoint]},
+            'exports': [{'file': audio.name, 'sha256': hashes[audio], 'bytes': audio.stat().st_size}],
             'resume_signature': {'settings': {
                 'action': 'both', 'report': 'both', 'language': 'es',
                 'local_summary': True, 'zip_output': True,

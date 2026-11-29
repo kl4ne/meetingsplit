@@ -113,21 +113,26 @@ CODEC={
 def export_clip(source: Path, destination: Path, clip: Clip, fmt: str,
                 cancel: Cancellation|None=None, *, source_offset: float=0.) -> dict:
     if fmt not in CODEC: raise ValueError('Formato no compatible')
-    temp=destination.with_suffix(destination.suffix+'.partial')
-    if temp.exists(): temp.unlink()
-    cmd=[bundled_exe('ffmpeg'),'-hide_banner','-nostdin','-y',
-         '-ss',f'{source_offset+clip.export_start:.6f}','-i',str(source),
-         '-t',f'{clip.export_end-clip.export_start:.6f}',
-         '-map','0:a:0','-vn',*CODEC[fmt],str(temp)]
-    try:
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError(str(destination))
+    # Keep the encoder's output in a new, same-volume directory. Never
+    # remove or follow a predictable staging path left by another writer.
+    with tempfile.TemporaryDirectory(prefix='.audio-', dir=destination.parent) as directory:
+        temp=Path(directory)/'clip.partial'
+        cmd=[bundled_exe('ffmpeg'),'-hide_banner','-nostdin','-y',
+             '-ss',f'{source_offset+clip.export_start:.6f}','-i',str(source),
+             '-t',f'{clip.export_end-clip.export_start:.6f}',
+             '-map','0:a:0','-vn',*CODEC[fmt],str(temp)]
         _run(cmd,cancel=cancel)
         recorded=probe(temp)
         expected=clip.export_end-clip.export_start
         if abs(recorded-expected)>max(0.5,expected*0.001):
             raise RuntimeError(f'Duración generada distinta ({recorded:.2f} vs {expected:.2f}s)')
-        if destination.exists(): raise FileExistsError(str(destination))
-        temp.replace(destination)
+        if cancel: cancel.check()
+        if destination.exists() or destination.is_symlink():
+            raise FileExistsError(str(destination))
+        # Windows rename refuses to overwrite an existing destination.
+        # POSIX rename is atomic but its preceding existence check is not.
+        temp.rename(destination)
         return {'file':destination.name,'bytes':destination.stat().st_size,
                 'duration':round(recorded,3)}
-    finally:
-        temp.unlink(missing_ok=True)

@@ -1,3 +1,10 @@
+## Unreleased - Stability hardening candidate
+
+- Protect ZIP, audio and isolated-worker staging; preserve existing outputs on failure and cancellation.
+- Restrict meeting ZIP membership to recognized recorded outputs, validate saved audio before minutes recovery, and support resuming pending archive publication without repeating transcription.
+- Restrict public CI to tests and dependency reports; keep owner-only packaging separate and resolve installer QA version dynamically.
+- Preserve optional Ollama and existing 1.0.1 application version. No new package or public distribution; see [stability audit](docs/STABILITY_AUDIT_1_0_1.md).
+
 ## v1.0.1 - Windows source integration
 
 - Add a plain-text transcript alongside the existing timestamped TXT, SRT and JSON exports. Preserve spoken numbers.

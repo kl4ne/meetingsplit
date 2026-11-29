@@ -1,3 +1,9 @@
+# Candidato de estabilidad — integración pendiente
+
+Rama `integrate/101-stability` desde main 9cf5e17; consolida las correcciones verificadas en la rama histórica `fix/101-zip-staging-audit` sin trasladar sus siete workflows focalizados. Ver [auditoría](docs/STABILITY_AUDIT_1_0_1.md) y [seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md). No cambia la versión 1.0.1 ni los ejecutables entregados. El PR final debe aprobar pruebas Windows y auditoría Python; la revisión nativa/licencias y distribución pública permanecen pendientes. Ollama opcional, no reabrir la investigación editorial.
+
+---
+
 # ESTADO VIGENTE — 1.0.1
 
 Ver [código, entrega y pruebas de 1.0.1](docs/RELEASE_1_0_1.md) y [punto de continuidad](HANDOFF.md). La integración en `main` es de fuentes; los paquetes Windows de esta versión no se publican. Se conserva Ollama opcional sin aceptación de calidad editorial. Las entradas de versiones anteriores son históricas.

@@ -1,3 +1,9 @@
+# Integración de estabilidad pendiente — 1.0.1
+
+El propietario autorizó continuar la auditoría de estabilidad. El candidato consolidado está en `integrate/101-stability`; su origen exacto y pruebas se conservan en `fix/101-zip-staging-audit` (46724d6). Leer [auditoría de estabilidad](docs/STABILITY_AUDIT_1_0_1.md) y [matriz de seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md). Esta integración es de fuentes, no una entrega ni una nueva versión. El portable y Setup 1.0.1 instalados quedan intactos; Ollama opcional y sin nuevas pruebas editoriales. `release_allowed=false`. Próximo paso: PR y regresión final, sin fusionar hasta validar y revisar. Las secciones inferiores contienen el historial anterior.
+
+---
+
 # PUNTO DE CONTINUIDAD — 1.0.1
 
 Leer primero el [registro 1.0.1](docs/RELEASE_1_0_1.md) y el [estado general](MASTER_STATUS.md). Este bloque sustituye los estados de rama y versión históricos debajo. El código 1.0.1 es el destinado a `main`; el instalador y el portable fueron entregados en privado y el propietario confirmó que instaló y usó la aplicación. La minuta con Ollama queda opcional y sin aceptación editorial. No reiniciar esos experimentos, activar la publicación de binarios o borrar el respaldo anterior.

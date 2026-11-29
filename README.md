@@ -117,7 +117,7 @@ Building a Windows executable: read [`COMPILACION_WINDOWS.md`](COMPILACION_WINDO
 
 ### GitHub Actions
 
-The [Windows workflow](.github/workflows/windows-build.yml) runs repository tests and supports manual QA builds. See the [1.0.1 integration record](docs/RELEASE_1_0_1.md) for evidence from the exact private packages and the remaining checks for public distribution.
+The [Windows workflow](.github/workflows/windows-build.yml) runs repository tests and dependency-audit reports only. Public CI rejects legacy binary packaging requests; owner-only Windows packages require a separately authorized private delivery procedure. See the [1.0.1 integration record](docs/RELEASE_1_0_1.md) for evidence from the exact private packages and the remaining checks for public distribution.
 
 The extracted portable supports `MeetingSplit.exe --minutes-qa <synthetic QA folder>` for local recovery QA. Supply only `synthetic-transcript.json` (a `segments` array with `start`, `end` and `text`) and `synthetic-part.mp3` in that folder. The command uses an existing verified local Ollama model and writes the report and ZIP in a new test project. It exercises recovery and export. Review the generated minutes separately for factual coverage.
 
@@ -125,7 +125,7 @@ The extracted portable supports `MeetingSplit.exe --minutes-qa <synthetic QA fol
 
 ```text
 MeetingSplit/
-├── .github/workflows/   # Opt-in Windows build
+├── .github/workflows/   # Windows tests and dependency audit
 ├── assets/              # Application icon and authentic screenshots
 ├── desktop/             # Qt desktop window, local storage, diagnostics
 ├── engine/              # Audio, splitting, transcription, exports, reports
@@ -187,7 +187,7 @@ MeetingSplit es una aplicación de escritorio para **Windows 11** que divide gra
 
 ### Compilación y estado de la minuta
 
-El flujo [Windows build](https://github.com/kl4ne/meetingsplit/actions/workflows/windows-build.yml) ejecuta pruebas automatizadas. La opción manual de portable para QA compila el ZIP completo, verifica el ejecutable extraído y publica el artefacto con su SHA-256.
+El flujo [Windows build](https://github.com/kl4ne/meetingsplit/actions/workflows/windows-build.yml) ejecuta pruebas automatizadas. El flujo público rechaza las solicitudes antiguas de empaquetado y no sube binarios. Los paquetes privados requieren autorización y un procedimiento de entrega separado.
 
 En 1.0.1, Ollama sigue siendo opcional y la calidad editorial de las minutas no se ha aprobado. El [registro 1.0.1](docs/RELEASE_1_0_1.md) distingue lo verificado en Windows de lo pendiente. El [cierre técnico](docs/MINUTES_FUTURE_HANDOFF.md) conserva las pruebas y decisiones anteriores.
 

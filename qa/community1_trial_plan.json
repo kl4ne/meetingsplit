@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "scope": "QA only; fixed independent public reference; no production or distribution approval",
+  "model": {
+    "repository": "pyannote/speaker-diarization-community-1",
+    "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+    "metadata": "https://huggingface.co/api/models/pyannote/speaker-diarization-community-1",
+    "license": "CC BY 4.0",
+    "access": "gated; personal owner acceptance required; official hashes and authorized bytes not yet obtained",
+    "required_files": [
+      "config.yaml",
+      "embedding/pytorch_model.bin",
+      "segmentation/pytorch_model.bin",
+      "plda/plda.npz",
+      "plda/xvec_transform.npz"
+    ],
+    "verified_bytes": false
+  },
+  "runtime": {
+    "run": 46276759684,
+    "artifact": 15316042070,
+    "artifact_sha256": "73a607b60f779d8446c514582ec8716ff9a852e73a6adb487e65449bdb7d3577",
+    "lock_sha256": "144934a8ce154b146222928a6a289e3f2d6d8266d96a02ed9ef11ff62af19b87",
+    "wheels": 95,
+    "python": "3.13 x64",
+    "torch": "2.15.0+cpu",
+    "pyannote": "4.1.1"
+  },
+  "fixture": {
+    "run": 46277417837,
+    "artifact": 15316242476,
+    "artifact_sha256": "44640842d51ecfc40f4947e3ccd2c605aad2bf4b557fdec119bf1af6dbe34e88",
+    "audio_sha256": "066e031a6c7060808771c2f12d2a7851c1550e81a5e956aa3cdcec1a769e7656",
+    "reference_sha256": "52ec2c24d3ba67c0d82669156244c914f7c740c002060b6792971eca08590a11",
+    "duration_seconds": 120,
+    "reference_speakers": 3,
+    "reference_turns": 9,
+    "reference_speaker_seconds": 70.235,
+    "scope": "AMI ES2004a 120–240 s, manual NXT segments, English, known benchmark, not generalization proof"
+  },
+  "acceptance": {
+    "der_max": 0.2,
+    "exact_speaker_count": true,
+    "cpu_rtf_max": 1,
+    "peak_ram_max_bytes": 2147483648,
+    "collar_seconds": 0,
+    "include_overlap": true,
+    "max_attempts": 1,
+    "require_os_outbound_block": true,
+    "telemetry": false
+  },
+  "model_executed": false,
+  "release_allowed": false
+}

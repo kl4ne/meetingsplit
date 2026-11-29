@@ -21,6 +21,7 @@ from .audio_options import optional_settings, expected_names, recorded_copies, p
 from .inference_worker import InferenceWorker, NativeInferenceError
 from .summarize import instructions, summarize_local
 from .ollama import MODEL
+from .ai_providers import export_profile,execute_report,OllamaBackend
 from .transcription import (format_transcript, format_plain_transcript,
                             load_whisper, load_cpu_whisper,
                             is_cuda_runtime_error, transcribe_clip)
@@ -100,6 +101,9 @@ def _validate(config: dict) -> dict:
     if not src.stat().st_size:
         raise ValueError('El archivo de audio está vacío.')
     base=validate_local_folder(Path(config['output']).expanduser())
+    export_profile(config.get('provider','chatgpt'))
+    if type(config.get('local_summary',False)) is not bool:
+        raise ValueError('Invalid explicit local AI setting')
     action=config.get('action','both')
     fmt=config.get('format','mp3')
     minutes=int(config.get('minutes',10))
@@ -238,7 +242,6 @@ def _minutes_pending(manifest):
 
 
 def _generate_minutes(folder, base, manifest, settings, transcript, progress, task):
-    from .ollama import LocalService
     settings['ollama_model'] = MODEL
     manifest['summary_status']='started'
     for key in ('summary_evidence','summary_evidence_items','summary_empty_source_blocks',
@@ -256,14 +259,12 @@ def _generate_minutes(folder, base, manifest, settings, transcript, progress, ta
                 raise ValueError('Unsafe minutes checkpoint')
             return path.read_text(encoding='utf-8') if path.is_file() else None
 
-        with LocalService(base,task,lambda msg:progress(msg,92)) as service:
-            service.ensure_model()
-            report=summarize_local(transcript,settings['report'],settings['language'],
-                                   MODEL,
-                                   progress=lambda msg:progress(msg,92),endpoint=service.endpoint,
-                                   cancel=task,evidence_sink=evidence.update,read_block=read_block,
-                                   write_block=lambda key,raw:_write_text(folder/f'.minutes-{key}.json',raw),
-                                   narrative_strategy='localized_editorial')
+        report=execute_report('ollama',explicit_opt_in=settings.get('local_summary') is True,
+                              backend_factory=lambda:OllamaBackend(base,summarizer=summarize_local),
+                              transcript=transcript,mode=settings['report'],language=settings['language'],
+                              progress=lambda msg:progress(msg,92),cancel=task,evidence_sink=evidence.update,
+                              read_block=read_block,
+                              write_block=lambda key,raw:_write_text(folder/f'.minutes-{key}.json',raw))
         task.check()
         _write_json(folder/'MINUTA_EVIDENCIAS.json',evidence)
         _write_text(folder/'RESUMEN_Y_MINUTA_LOCAL.md',report)

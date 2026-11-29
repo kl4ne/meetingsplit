@@ -68,3 +68,24 @@ def read_machine_floor():
         raise ValueError('Windows machine rollback floor required')
     import winreg
     return _read_registry(winreg)
+
+
+def prepare_floor_advance(current_raw, manifest_raw, signature, *, trusted_keys, now):
+    """Prepare a strictly increasing registry value from a signed manifest.
+
+    No registry write occurs. A future privileged, serialized writer must
+    reread the actual machine value under its lock, call this function with
+    its own trusted keyring and clock, then commit before acknowledging the
+    reservation. Never derive current_raw from replaceable per-user state.
+    A valid older snapshot cannot authorize a decrease from the real floor.
+    """
+    from .update_verifier import verify_manifest
+    current = _decode(current_raw)
+    verified = verify_manifest(manifest_raw, signature, trusted_keys=trusted_keys,
+                               current_version=current['version'],
+                               highest_sequence=current['sequence'], now=now)
+    result = dict(schema=1, product='MeetingSplit', platform='windows-x64',
+                  version=verified.version, sequence=verified.sequence)
+    raw = json.dumps(result, sort_keys=True, separators=(',', ':'))
+    _decode(raw)
+    return raw

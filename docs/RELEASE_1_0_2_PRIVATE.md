@@ -1,0 +1,9 @@
+# MeetingSplit 1.0.2 — candidato privado autorizado (29 nov. 2026)
+
+El propietario autorizó explícitamente compilar la versión privada 1.0.2 en esta conversación. La instalación y respaldo 1.0.1 permanecen intactos. No se autoriza publicación pública, activación del actualizador ni reactivación de Ollama/diarización.
+
+- Base main: 49db47f9ad5969ace3835bc1f15f985869322307; postmerge PR #29 Windows 46244226934 success.
+- Fuente congelada: [ab3f916](https://github.com/kl4ne/meetingsplit/commit/ab3f9169a245af1d70050d79583104a9d1807aee) en qa/owner-1.0.2-source. 14 archivos de versión/documentación/pruebas sincronizados; ninguna fixture de versiones del actualizador fue cambiada. Main sigue en 1.0.1.
+- Workflow privado: [bcf7fcc](https://github.com/kl4ne/meetingsplit/commit/bcf7fcc7152220d597ba81b9b5f19ad0c6472738) en qa/owner-1.0.2, [run 46264198481](https://github.com/kl4ne/meetingsplit/actions/runs/46264198481), job 141350375915. Verificación de fuente exacta, puerta cerrada y versiones aprobada; ejecución en curso. No usar CI pública para construir.
+- Entrega prevista: únicamente artefacto cifrado MeetingSplit-102-sealed-owner-qa. Nuevo destinatario de un solo candidato, SHA256 de PEM público 04c89dec7cbebbfcfec25329d76ca89eadc2615b48ce9a3b11bde8c7c89eaad8. La clave privada se mantiene fuera de GitHub y se entrega en el chat privado al propietario con un descifrador; prueba local sintética de descifrado y rechazo de alteración aprobada. No es un certificado Authenticode.
+- Pendientes: resultado terminal, hashes de Setup/portable en recibos privados, inventario conciliado, pruebas Windows aisladas de aceptación adicionales y ASUS, licencias nativas y firma de producción. No declarar paquete disponible antes de éxito y artefacto verificado. Si falla, examinar logs y corregir fallo concreto antes de repetir. No fusionar workflow ni claves de entrega en main. release_allowed=false.

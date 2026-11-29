@@ -4,7 +4,7 @@
 
 # MeetingSplit
 
-### Your meetings, precisely captured.
+### Windows v1.0.1
 
 **A premium, privacy-first Windows application for intelligent audio splitting, local transcription, and structured meeting notes.**
 
@@ -15,11 +15,11 @@
 </div>
 
 > [!IMPORTANT]
-> **Windows source version · v1.0.1.** Audio splitting and local transcription are available, including both timestamped and plain-text exports. The Setup and portable packages were validated and delivered privately; public binary distribution and Ollama editorial acceptance remain gated. See the [1.0.1 integration record](docs/RELEASE_1_0_1.md).
+> **Current version on `main`: v1.0.1.** Audio splitting and local transcription are available, including both timestamped and plain-text exports. The Setup and portable packages were validated and delivered privately; public binary distribution and Ollama editorial acceptance remain gated. See the [1.0.1 integration record](docs/RELEASE_1_0_1.md).
 
 ---
 
-## Windows storage and NVIDIA runtime (development v0.8.6)
+## Windows storage and NVIDIA runtime
 
 The app accepts folders on **verified internal C: or D:** drives, and deliberately refuses USB/removable/network targets and folders inside OneDrive, Google Drive, Dropbox or iCloud Drive. In Windows, choose a non-synced folder such as `C:\MeetingSplit` (if writable), or a directory under `%LOCALAPPDATA%`. D: is verified using Windows Storage with a CIM fallback for systems where `Get-Disk` reports an unavailable bus type. Unknown physical connections remain blocked for safety.
 
@@ -27,7 +27,7 @@ NVIDIA GPU transcription requires **CUDA 12 cuBLAS and cuDNN 9**, beyond the dri
 
 **Optional local minutes.** Meeting Split uses `qwen3.5:9b` through the local Ollama service. The readable minutes omit timecodes and tables. Source timecodes remain in the transcript and evidence JSON. The meeting export opens with one `RESULTADOS_COMPLETOS` folder containing categorized files.
 
-**Verified baseline:** the user confirmed internal D: and six CPU transcripts in about 11 minutes. Current read-only ASUS checks accept internal C:/D: and reject USB J:. Without working CUDA, CPU uses `small` when Medium or Large was selected; accuracy may be lower. Enlarged typography, five EN/ES pages and elapsed-time feedback remain in place.
+If CUDA is unavailable, the app can fall back to CPU and use the `small` model instead of Medium or Large. Accuracy may be lower. See the [1.0.1 test record](docs/RELEASE_1_0_1.md) for what was and was not verified.
 
 ## Overview
 
@@ -43,11 +43,7 @@ MeetingSplit **does not require a cloud account for the audio processing engine*
 
 ## Preview
 
-Real screenshots of the development interface, not mockups:
-
-| English — default interface | Español — selectable interface |
-| :---: | :---: |
-| <img src="assets/screenshots/settings-en.png" alt="MeetingSplit settings in English" width="620"> | <img src="assets/screenshots/settings-es.png" alt="MeetingSplit settings in Spanish" width="620"> |
+[English screenshot](assets/screenshots/settings-en.png) · [Captura en español](assets/screenshots/settings-es.png). These are historical screenshots for layout reference, not images of the current Windows build.
 
 **Design direction:** cinematic navy and warm gold, high-density visual assets, crisp typography, five individual screens rather than a long scrolling page. The display language preference persists independently of transcript and report language preferences.
 
@@ -57,7 +53,7 @@ Real screenshots of the development interface, not mockups:
 
 ## Readability
 
-Version 0.8.6 enlarges typography two steps across the five screens in English and Spanish. Layout adapts within each screen without stacking separate pages.
+The five screens use enlarged type in both English and Spanish. Each screen adapts without stacking separate pages.
 
 ## Features
 
@@ -72,8 +68,8 @@ Version 0.8.6 enlarges typography two steps across the five screens in English a
 | TXT, JSON, SRT, audio chunks and ZIP export | Implemented; integration tests completed |
 | Optional local summary / meeting minutes via Ollama | Integrated; quality validation pending |
 | ChatGPT/Gemini preparation and prompts | Implemented; **no direct paid-plan API assumption** |
-| Choose a local data folder per computer | Implemented; Windows drive detection QA pending |
-| Windows portable build / installer recipe | Development EXE builds exist; current optional setup installer QA pending |
+| Choose a local data folder per computer | Only verified internal drives are accepted as automatic output destinations |
+| Windows portable build / installer recipe | 1.0.1 Setup and portable validated for private delivery; public distribution remains closed |
 
 ### Bilingual by design
 
@@ -92,13 +88,13 @@ The language switch changes **the application interface**, not the recording lan
 
 ## Getting started
 
-### For future end users
+### Windows packages
 
-A verified Windows installer **has not been published**. When testing and release checks are complete, installation instructions and a signed/reviewed release artifact will be added here. Do not confuse the source ZIP or HTML preview with an installable program.
+The 1.0.1 Setup and portable are two ways to use the same version, not separate releases. They were delivered privately and are not published on GitHub Releases. The GitHub source ZIP is not the installer.
 
 ### For developers and testers
 
-**Requirements:** Windows 11 x64, Python 3.11 (recommended), FFmpeg + FFprobe, and the dependencies in [`requirements.txt`](requirements.txt). NVIDIA GPU is optional. Inno Setup is optional for installer packaging.
+**Requirements:** Windows 11 x64, Python 3.14.10 x64 (required by the Windows scripts), FFmpeg + FFprobe, and the dependencies in [`requirements.txt`](requirements.txt). NVIDIA GPU is optional. Inno Setup is optional for installer packaging.
 
 ```powershell
 # In the repository root — prepare a local development environment
@@ -121,7 +117,7 @@ Building a Windows executable: read [`COMPILACION_WINDOWS.md`](COMPILACION_WINDO
 
 ### GitHub Actions
 
-The project includes [a manually triggered Windows build workflow](.github/workflows/windows-build.yml) (`workflow_dispatch`). The workflow is a **build/test aid, not evidence that the installer works on the target PC**. Release packaging, third-party license notices, executable verification, privacy review, and hardware QA remain gates before distribution.
+The [Windows workflow](.github/workflows/windows-build.yml) runs repository tests and supports manual QA builds. See the [1.0.1 integration record](docs/RELEASE_1_0_1.md) for evidence from the exact private packages and the remaining checks for public distribution.
 
 The extracted portable supports `MeetingSplit.exe --minutes-qa <synthetic QA folder>` for local recovery QA. Supply only `synthetic-transcript.json` (a `segments` array with `start`, `end` and `text`) and `synthetic-part.mp3` in that folder. The command uses an existing verified local Ollama model and writes the report and ZIP in a new test project. It exercises recovery and export. Review the generated minutes separately for factual coverage.
 
@@ -142,11 +138,7 @@ MeetingSplit/
 └── COMPILACION_WINDOWS.md
 ```
 
-The v0.7 baseline checkpoint reported **29 tests passing in separate groups on Linux**. It does not establish validation of a Windows executable, real NVIDIA transcription, diarization accuracy, or the quality of a three-hour meeting summary.
-
-**Next milestones:** build Windows artifacts → validate on Windows 11 → verify FFmpeg/Qt components → test bilingual transcription and CPU fallback → run long-meeting reliability and privacy checks → prepare a reviewed release.
-
-For the current engineering status, see [`MASTER_STATUS.md`](MASTER_STATUS.md).
+For current test evidence and remaining public-distribution checks, see the [1.0.1 integration record](docs/RELEASE_1_0_1.md) and [project status](MASTER_STATUS.md). Older versions and milestones are recorded in the [changelog](CHANGELOG.md).
 
 
 ## Free to use · Voluntary support
@@ -197,7 +189,7 @@ MeetingSplit es una aplicación de escritorio para **Windows 11** que divide gra
 
 El flujo [Windows build](https://github.com/kl4ne/meetingsplit/actions/workflows/windows-build.yml) ejecuta pruebas automatizadas. La opción manual de portable para QA compila el ZIP completo, verifica el ejecutable extraído y publica el artefacto con su SHA-256.
 
-La 0.8.18 usa Qwen3.5 9B para las minutas locales. La prueba larga con 27B se detuvo al cambiar de modelo. La 0.8.19 incorpora mejoras de clasificación, conservación de citas, plazos y presentación; sigue pendiente la aceptación editorial completa y la prueba del portable exacto en ASUS.
+En 1.0.1, Ollama sigue siendo opcional y la calidad editorial de las minutas no se ha aprobado. El [registro 1.0.1](docs/RELEASE_1_0_1.md) distingue lo verificado en Windows de lo pendiente. El [cierre técnico](docs/MINUTES_FUTURE_HANDOFF.md) conserva las pruebas y decisiones anteriores.
 
 ### Privacidad
 

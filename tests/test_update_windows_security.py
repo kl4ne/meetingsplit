@@ -69,8 +69,8 @@ def test_windows_unsigned_file_rejected(setup):
     update=state.accept_update(root,*envelope(),**opts)
     path=root/update.filename
     path.write_bytes(PAYLOAD)
-    info=auth._inspect(path)
-    assert info['status']!='Valid'
+    # A malformed .exe may cause the OS inspection itself to fail. Either
+    # an inspection failure or non-Valid signature must block acceptance.
     with pytest.raises(ValueError,match='not trusted'):
         auth.verify_authenticode(path,update,trusted_certificate_hashes=['a'*64])
 
@@ -86,3 +86,17 @@ def test_authenticode_rechecks_bytes_after_inspection(setup,monkeypatch):
     monkeypatch.setattr(auth,'_inspect',inspect)
     with pytest.raises(ValueError,match='digest mismatch'):
         auth.verify_authenticode(path,update,trusted_certificate_hashes=['a'*64])
+
+
+@pytest.mark.skipif(os.name!='nt',reason='Actual Windows Authenticode inspection required')
+def test_real_unsigned_pe_inspection(tmp_path):
+    # pip's own launcher is a real PE file; it is never executed.
+    import pip._vendor.distlib as distlib
+    source=Path(distlib.__file__).parent/'w64.exe'
+    assert source.is_file()
+    path=tmp_path/'unsigned.exe'
+    path.write_bytes(source.read_bytes())
+    assert path.read_bytes()[:2]==b'MZ'
+    info=auth._inspect(path)
+    assert info['status']=='NotSigned'
+    assert info['certificate_sha256'] is None

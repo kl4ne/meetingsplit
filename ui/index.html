@@ -77,6 +77,12 @@
             <label><span class="field-label">FORMATO DE SALIDA</span><select id="format"><option value="mp3">MP3 · Compacto</option><option value="m4a">M4A · AAC</option><option value="wav">WAV · Sin comprimir</option></select></label>
             <label><span class="field-label">MODELO DE VOZ</span><select id="model"><option value="small">Small · Económico</option><option value="medium" selected>Medium · Equilibrado</option><option value="large-v3">Large-v3 · Alta precisión</option></select></label>
           </div>
+            <details class="audio-options"><summary>Opciones avanzadas de audio</summary><div class="fields">
+              <label><span class="field-label">MÉTODO DE CORTE</span><select id="split-mode"><option value="silence">Inteligente por pausas</option><option value="fixed">Duración fija</option></select></label>
+              <label><span class="field-label">REDUCCIÓN DE RUIDO EN COPIA</span><select id="noise-reduction-db"><option value="0">Desactivada</option><option value="6">Suave · 6 dB</option><option value="12">Moderada · 12 dB</option></select></label>
+            </div><label class="checkbox-row"><input type="checkbox" id="normalize-audio"><span><b>Normalizar volumen en copia WAV</b><small>Conserva el original. No cambia la transcripción.</small></span></label>
+            <label class="checkbox-row"><input type="checkbox" id="silence-review"><span><b>Generar plan de revisión de silencios</b><small>Solo propuesta de intervalos; no elimina audio.</small></span></label>
+            <p class="run-note">Las copias WAV pueden ocupar mucho espacio. La reducción de ruido puede afectar la voz.</p></details>
             <button type="button" class="text-button" id="setup-components" aria-describedby="gpu-setup-note">Configurar NVIDIA CUDA / Ollama</button>
             <p class="run-note" id="gpu-setup-note">La transcripción usa NVIDIA automáticamente cuando CUDA está listo en tu carpeta de datos. Si falta CUDA, usa CPU.</p>
           </div>

@@ -221,6 +221,10 @@ function beginJob(resume=false,retryMinutes=false){
   data.preserve_cpu_quality=el('preserve-cpu-quality').checked;
   data.local_summary=data.action!=='split' && el('local-summary').checked;
   data.zip_output=el('zip-output').checked;
+  data.split_mode=el('split-mode').value;
+  data.noise_reduction_db=el('noise-reduction-db').value;
+  data.normalize_audio=el('normalize-audio').checked;
+  data.silence_review=el('silence-review').checked;
   data.ollama_model='qwen3.5:9b';
   working=true;jobStarted=Date.now();
   renderLiveTranscriptionDevice('');
@@ -246,7 +250,8 @@ function renderResults(index){
   const container=el('result-files');
   container.textContent='';
   const allowed=new Set(['TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SUBTITULOS.srt',
-    'RESUMEN_Y_MINUTA_LOCAL.md','MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json','RESULTADOS_COMPLETOS.zip','INSTRUCCIONES_CHATGPT_GEMINI.txt']);
+    'RESUMEN_Y_MINUTA_LOCAL.md','MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json','RESULTADOS_COMPLETOS.zip','INSTRUCCIONES_CHATGPT_GEMINI.txt',
+    'AUDIO_MEJORADO.wav','PLAN_REVISION_SILENCIOS.json','TRANSCRIPCION_SIN_MARCAS.txt']);
   let items=[];
   try { items=JSON.parse(index); }catch(_){ return; }
   if(!Array.isArray(items))return;

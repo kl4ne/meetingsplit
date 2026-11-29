@@ -33,6 +33,8 @@ def _archive_path(path: Path) -> str:
         folder = 'Datos_JSON'
     elif name in ('RESUMEN_Y_MINUTA_LOCAL.md', 'MINUTA_NO_GENERADA.txt'):
         folder = 'Minutas'
+    elif name == 'AUDIO_MEJORADO.wav':
+        folder = 'Audio'
     elif name.startswith('parte_') and extension in ('.mp3', '.m4a', '.wav'):
         folder = 'Audio'
     elif name.casefold().startswith('transcripci') and extension in ('.txt', '.srt'):

@@ -256,6 +256,8 @@
   .fields select{min-height:32px;height:32px;padding:1px 9px;}
   .screen.active-screen{gap:12px;}
 }
+
+.audio-options{margin:6px 17px 10px;padding:8px 0;border-top:1px solid #d7dbdf;border-bottom:1px solid #d7dbdf}.audio-options summary{cursor:pointer;color:var(--light-ink);font-weight:650;font-size:15px;padding:6px 0}.audio-options .fields{padding-inline:0}.audio-options .checkbox-row{padding-inline:0}.audio-options .run-note{margin:8px 0;font-size:14px}
 </style>
 </head>
 <body>
@@ -280,7 +282,7 @@
       </a>
       <div class="security-mark"><span class="green-dot"></span><span>ARCHIVOS EN TU EQUIPO</span></div>
       <p>Privacidad por diseño. Tus grabaciones no se envían a servidores.</p>
-      <div class="sidebar-identity"><span>MS / DESKTOP</span><span>v1.0.0</span></div>
+      <div class="sidebar-identity"><span>MS / DESKTOP</span><span>v1.0.1</span></div>
     </div>
   </aside>
   <div class="main-shell">
@@ -330,6 +332,12 @@
             <label><span class="field-label">FORMATO DE SALIDA</span><select id="format"><option value="mp3">MP3 · Compacto</option><option value="m4a">M4A · AAC</option><option value="wav">WAV · Sin comprimir</option></select></label>
             <label><span class="field-label">MODELO DE VOZ</span><select id="model"><option value="small">Small · Económico</option><option value="medium" selected>Medium · Equilibrado</option><option value="large-v3">Large-v3 · Alta precisión</option></select></label>
           </div>
+            <details class="audio-options"><summary>Opciones avanzadas de audio</summary><div class="fields">
+              <label><span class="field-label">MÉTODO DE CORTE</span><select id="split-mode"><option value="silence">Inteligente por pausas</option><option value="fixed">Duración fija</option></select></label>
+              <label><span class="field-label">REDUCCIÓN DE RUIDO EN COPIA</span><select id="noise-reduction-db"><option value="0">Desactivada</option><option value="6">Suave · 6 dB</option><option value="12">Moderada · 12 dB</option></select></label>
+            </div><label class="checkbox-row"><input type="checkbox" id="normalize-audio"><span><b>Normalizar volumen en copia WAV</b><small>Conserva el original. No cambia la transcripción.</small></span></label>
+            <label class="checkbox-row"><input type="checkbox" id="silence-review"><span><b>Generar plan de revisión de silencios</b><small>Solo propuesta de intervalos; no elimina audio.</small></span></label>
+            <p class="run-note">Las copias WAV pueden ocupar mucho espacio. La reducción de ruido puede afectar la voz.</p></details>
             <button type="button" class="text-button" id="setup-components" aria-describedby="gpu-setup-note">Configurar NVIDIA CUDA / Ollama</button>
             <p class="run-note" id="gpu-setup-note">La transcripción usa NVIDIA automáticamente cuando CUDA está listo en tu carpeta de datos. Si falta CUDA, usa CPU.</p>
           </div>
@@ -361,9 +369,27 @@
   </div>
 </div>
 
-<script>// MeetingSplit v1.0.0 — UI translations. Spanish originals are the keys; English is the initial UI locale.
+<script>// MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  "Opciones avanzadas de audio": "Advanced audio options",
+  "MÉTODO DE CORTE": "SPLIT METHOD",
+  "Inteligente por pausas": "Silence-aware",
+  "Duración fija": "Fixed duration",
+  "REDUCCIÓN DE RUIDO EN COPIA": "NOISE REDUCTION IN COPY",
+  "Desactivada": "Off",
+  "Suave · 6 dB": "Gentle · 6 dB",
+  "Moderada · 12 dB": "Moderate · 12 dB",
+  "Normalizar volumen en copia WAV": "Normalize volume in WAV copy",
+  "Conserva el original. No cambia la transcripción.": "Keeps the original. Does not change transcription.",
+  "Generar plan de revisión de silencios": "Create silence review plan",
+  "Solo propuesta de intervalos; no elimina audio.": "Proposed intervals only; does not remove audio.",
+  "Las copias WAV pueden ocupar mucho espacio. La reducción de ruido puede afectar la voz.": "WAV copies may use substantial disk space. Noise reduction may affect speech.",
+  "Creando copia de audio mejorado": "Creating enhanced audio copy",
+  "Preparando revisión de silencios": "Preparing silence review",
+  "Copia de audio mejorado (WAV)": "Enhanced audio copy (WAV)",
+  "Plan de revisión de silencios (JSON)": "Silence review plan (JSON)",
+  "Transcripción sin marcas de tiempo": "Plain-text transcript",
   'Opcional. Necesita transcripción, Ollama y qwen3.5:9b.':'Optional. Requires transcription, Ollama and qwen3.5:9b.',
   'Archivos disponibles.':'Files available.',
   'REINTENTAR MINUTA LOCAL':'RETRY LOCAL MINUTES',
@@ -778,6 +804,10 @@ function beginJob(resume=false,retryMinutes=false){
   data.preserve_cpu_quality=el('preserve-cpu-quality').checked;
   data.local_summary=data.action!=='split' && el('local-summary').checked;
   data.zip_output=el('zip-output').checked;
+  data.split_mode=el('split-mode').value;
+  data.noise_reduction_db=el('noise-reduction-db').value;
+  data.normalize_audio=el('normalize-audio').checked;
+  data.silence_review=el('silence-review').checked;
   data.ollama_model='qwen3.5:9b';
   working=true;jobStarted=Date.now();
   renderLiveTranscriptionDevice('');
@@ -803,7 +833,8 @@ function renderResults(index){
   const container=el('result-files');
   container.textContent='';
   const allowed=new Set(['TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SUBTITULOS.srt',
-    'RESUMEN_Y_MINUTA_LOCAL.md','MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json','RESULTADOS_COMPLETOS.zip','INSTRUCCIONES_CHATGPT_GEMINI.txt']);
+    'RESUMEN_Y_MINUTA_LOCAL.md','MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json','RESULTADOS_COMPLETOS.zip','INSTRUCCIONES_CHATGPT_GEMINI.txt',
+    'AUDIO_MEJORADO.wav','PLAN_REVISION_SILENCIOS.json','TRANSCRIPCION_SIN_MARCAS.txt']);
   let items=[];
   try { items=JSON.parse(index); }catch(_){ return; }
   if(!Array.isArray(items))return;

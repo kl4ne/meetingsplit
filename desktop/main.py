@@ -278,6 +278,16 @@ class DesktopBridge(QObject):
                'MINUTA_EVIDENCIAS.json':self._tr('Minutes evidence (JSON)','Evidencias de minuta (JSON)'),
                'RESULTADOS_COMPLETOS.zip':'Paquete ZIP',
                'INSTRUCCIONES_CHATGPT_GEMINI.txt':'Instrucciones para IA'}
+        try:
+            manifest_path=root/'manifest.json'
+            if not manifest_path.is_symlink():
+                from engine.audio_options import recorded_copies
+                copies=recorded_copies(json.loads(manifest_path.read_text(encoding='utf-8')))
+                for name,label in {'AUDIO_MEJORADO.wav':'Copia de audio mejorado (WAV)',
+                                   'PLAN_REVISION_SILENCIOS.json':'Plan de revisión de silencios (JSON)'}.items():
+                    if name in copies: exact[name]=label
+        except (OSError,ValueError,KeyError,TypeError):
+            pass
         files=[]
         for name,title in exact.items():
             path=root/name
@@ -294,9 +304,19 @@ class DesktopBridge(QObject):
                'MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json',
                'RESUMEN_Y_MINUTA_LOCAL.md','RESULTADOS_COMPLETOS.zip',
                'INSTRUCCIONES_CHATGPT_GEMINI.txt'}
-        if name not in names:
-            return
         root=Path(self._last_folder).resolve()
+        if name in ('AUDIO_MEJORADO.wav','PLAN_REVISION_SILENCIOS.json'):
+            try:
+                from engine.audio_options import recorded_copies
+                manifest_path=root/'manifest.json'
+                if manifest_path.is_symlink() or name not in recorded_copies(json.loads(manifest_path.read_text(encoding='utf-8'))):
+                    return
+            except (OSError,ValueError,KeyError,TypeError):
+                return
+            if (root/name).is_symlink():
+                return
+        elif name not in names:
+            return
         file=(root/name).resolve()
         if file.parent==root and file.is_file():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(file)))

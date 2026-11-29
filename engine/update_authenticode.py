@@ -1,7 +1,7 @@
 """Windows Authenticode inspection only; no execution, signing or trust enrollment."""
 from pathlib import Path
 import ctypes
-import hashlib
+import base64
 import json
 import os
 import re
@@ -13,6 +13,7 @@ from .update_state import _unsafe
 # LiteralPath passed through a process-local environment variable, never code.
 SCRIPT=r'''
 $ErrorActionPreference = 'Stop'
+[Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
 $s = Get-AuthenticodeSignature -LiteralPath $env:MS_UPDATE_QA_PATH
 $hash = $null
 if ($null -ne $s.SignerCertificate) {
@@ -36,12 +37,17 @@ def _inspect(path):
     if not powershell.is_file():
         raise RuntimeError('Windows PowerShell unavailable')
     env=dict(os.environ,MS_UPDATE_QA_PATH=str(path))
-    result=subprocess.run([str(powershell),'-NoLogo','-NoProfile','-NonInteractive','-Command',SCRIPT],
-        env=env,capture_output=True,text=True,encoding='utf-8',errors='strict',timeout=30,
-        creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),check=True)
-    if len(result.stdout)>4096:
-        raise ValueError('Invalid signature inspection output')
-    return json.loads(result.stdout)
+    # EncodedCommand preserves the fixed script across Windows CLI quoting.
+    command=base64.b64encode(SCRIPT.encode('utf-16-le')).decode('ascii')
+    try:
+        result=subprocess.run([str(powershell),'-NoLogo','-NoProfile','-NonInteractive','-EncodedCommand',command],
+            env=env,capture_output=True,text=True,encoding='utf-8',errors='strict',timeout=30,
+            creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0),check=True)
+        if len(result.stdout)>4096:
+            raise ValueError('Invalid signature inspection output')
+        return json.loads(result.stdout)
+    except (OSError,subprocess.SubprocessError,UnicodeError,ValueError) as exc:
+        raise ValueError('Windows Authenticode inspection failed; installer not trusted') from exc
 
 
 def verify_authenticode(path,update,*,trusted_certificate_hashes,cancel=None):

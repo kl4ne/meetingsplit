@@ -1,3 +1,17 @@
+# Próximas acciones — cierre de 1.0.2 privada, 29 nov. 2026
+
+La versión 1.0.2 está entregada, probada satisfactoriamente por el propietario y consolidada en main. CI privada, PR #30 y postmerge aprobadas. Guía y comparación nativa documentadas. No repetir CI ni reconstruir el paquete para generar más evidencia equivalente.
+
+## Pendientes con dependencia concreta
+1. Recibos existentes: el propietario puede aportar únicamente native-inventory.json, native-provenance.json, native-reconciliation.json, portable-receipt.json, installer-qa.json y recibos SHA256/legales ya extraídos, por canal privado. No grabaciones, transcripciones, claves ni archivos de reunión. Artefacto cifrado supera el límite de descarga del conector; revisar cuatro binarios sin coincidencia, cuDNN, Qt/Chromium/FFmpeg y avisos. Revisión cualificada sigue necesaria.
+2. Validación física específica: si el propietario la autoriza, usar la 1.0.2 ya instalada, registrar hardware/modelo, duración, tiempo, CPU/GPU y casos de cancelación/reanudación, edición, reproducción, Word/PDF y lotes. No repetir casos ya documentados ni arriesgar datos originales.
+3. Actualización desde 1.0.1 y cancelación de Setup: solo entorno Windows desechable con paquetes exactos, preservando datos. Reinstalación de misma versión ya aprobada; no ejecutar en la máquina del propietario sin consentimiento.
+4. Alcance futuro: API directa, diarización y calidad editorial de Ollama requieren decisión expresa. Mantenerlas pausadas. Actualizador operativo, firma/confianza de producción y distribución pública requieren autorización y controles independientes.
+
+El cierre de ingeniería autónomo de este candidato consiste en preservar fuente, evidencias, guía, límites y respaldo. Un mensaje repetido de «continúa» no autoriza acciones bloqueadas. Si no hay tarea concreta no bloqueada, informar al propietario en lugar de crear cambios artificiales. release_allowed=false.
+
+---
+
 # Fase 5 — 1.0.2 probada por el propietario (29 nov. 2026)
 
 El propietario confirmó que acaba de probar MeetingSplit 1.0.2 y que le funciona todo muy bien. Se registra como valoración positiva de uso privado, no como aceptación formal de cada función: no detalló equipo, archivos, duración, GPU, pruebas individuales ni hashes. Preservar este candidato y respaldo 1.0.1; no repetir compilación ni modificar funcionalidades sin necesidad. Próximo trabajo, si se solicita: revisar recibos privados y documentar pruebas pendientes específicas. Mantener Ollama editorial/diarización pausados, actualizador deshabilitado, firma y revisión cualificada pendientes y release_allowed=false.

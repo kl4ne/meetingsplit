@@ -1,3 +1,9 @@
+# Fase 5 — QA positiva de Authenticode en curso (29 nov. 2026)
+
+Continuación independiente del actualizador: rama `feature/signed-update-verifier`, test f71da9d71df633f08ce44fda7848d5ad5758cd14 y workflow 923ce369d2bd13d81005583ae89f765bb0fd074e. [Run 46240375434](https://github.com/kl4ne/meetingsplit/actions/runs/46240375434), job 141275608413, observado en ejecución; dependencias focalizadas instaladas. QA de PE real firmado con certificado efímero de prueba en runner Windows desechable, pin correcto/incorrecto, alteración de bytes y firma, limpieza de confianza temporal; no ejecutar fixture ni firmar MeetingSplit. [Registro de rama](https://github.com/kl4ne/meetingsplit/blob/7a3565857532f654fa2eecb032b9d6f7d86a60de/docs/SIGNED_UPDATE_CHECKPOINT.md). Siguiente: verificar resultado terminal y corregir solo fallos específicos antes de integrar Authenticode en fuentes. No confundir certificado QA con certificado de producción. La auditoría nativa y el candidato privado siguen pendientes como se detalla abajo. Main funcional sin cambios, actualización deshabilitada, 1.0.1 instalada intacta, release_allowed=false.
+
+---
+
 # MeetingSplit — fase 5: reconciliación de evidencia y alcance de candidato (29 nov. 2026)
 
 Retomado desde main 817ad1e4d59a317add5ea626f1f44998c32b9876, un commit exclusivamente documental posterior a la integración PR #19 e8c1fd89b1febce34266eb114af3abf49cb5f82a. Se verificaron los dos PR históricos abiertos y la CI de PR #19 (Windows y auditoría correctos) y posterior [46239103323](https://github.com/kl4ne/meetingsplit/actions/runs/46239103323) (Windows 632 aprobadas/2 omitidas; auditoría omitida en esa ejecución). No se repitió CI.

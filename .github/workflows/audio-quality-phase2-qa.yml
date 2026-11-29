@@ -1,0 +1,35 @@
+name: Audio quality phase 2 focused QA
+on:
+  push:
+    branches: [feature/audio-quality-phase2]
+    paths: ['.github/workflows/audio-quality-phase2-qa.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install test tools only
+        shell: pwsh
+        run: |
+          python -m pip install "pytest>=8,<10"
+          if ($LASTEXITCODE -ne 0) { throw 'pytest installation failed' }
+          choco install ffmpeg --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+          $root = Join-Path $env:ChocolateyInstall 'lib/ffmpeg'
+          $ffmpeg = Get-ChildItem -Path $root -Recurse -File -Filter ffmpeg.exe | Select-Object -First 1 -ExpandProperty FullName
+          $ffprobe = Get-ChildItem -Path $root -Recurse -File -Filter ffprobe.exe | Select-Object -First 1 -ExpandProperty FullName
+          if (-not $ffmpeg -or -not $ffprobe) { throw 'FFmpeg tools unavailable' }
+          New-Item -ItemType Directory -Force bin | Out-Null
+          Copy-Item -LiteralPath $ffmpeg -Destination bin/ffmpeg.exe -Force
+          Copy-Item -LiteralPath $ffprobe -Destination bin/ffprobe.exe -Force
+      - name: Test optional copies and existing audio/timeline contracts
+        run: python -m pytest -q -rs tests/test_audio_quality_phase2.py tests/test_audio.py tests/test_planning.py tests/test_staging_integrity.py -k "not ipc"

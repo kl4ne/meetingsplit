@@ -1,3 +1,9 @@
+# Fase 5 — control antirollback independiente (29 nov. 2026)
+
+Rama feature/update-rollback-floor desde main d7092441: comparación bajo lock de estado protegido contra piso de versión/secuencia independiente (786f266), pruebas de restauración de ciphertext antiguo (b14c768), [QA 46241053987](https://github.com/kl4ne/meetingsplit/actions/runs/46241053987) en curso, registro 439ca1611c9d6af1c1e078db46c0eedc6c6790be. El piso suministrado no es todavía un ancla persistente; falta imponerlo y proteger su almacenamiento en producción. PR #20 auditoría aprobada, regresión Windows en curso (navegador); Authenticode positivo aún activo. Siguiente: comprobar resultados terminales, integrar únicamente fuentes aprobadas y resolver ancla persistente y vinculación de identidad. Sin compilación, activación, publicación ni cambio de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — identidad instalada aprobada en QA focalizada (29 nov. 2026)
 
 Windows [46240719689](https://github.com/kl4ne/meetingsplit/actions/runs/46240719689) terminó success, job 141276667403: 13 pruebas aprobadas en 0.26 s. Código y pruebas copiados sin cambios a integrate/installed-identity, HEAD 59e453154d52ff98dcd23cc1b3d335988804622f, desde main 460ee311. [PR #20](https://github.com/kl4ne/meetingsplit/pull/20), [CI 46240861540](https://github.com/kl4ne/meetingsplit/actions/runs/46240861540) en curso. Registro técnico c0e2d96bf7f78abdfe8d5b9a1e872006ac9e1b95 en feature/update-installed-identity. Authenticode [46240375434](https://github.com/kl4ne/meetingsplit/actions/runs/46240375434) aún activo. Siguiente: validar CI y diff, integrar solo fuentes aprobadas; luego ancla independiente antirollback y conexión de identidad verificada. Sin compilación, activación, firma de producción ni modificación de la instalación; release_allowed=false.

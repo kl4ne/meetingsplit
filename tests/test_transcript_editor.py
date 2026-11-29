@@ -21,7 +21,7 @@ def completed(tmp_path,monkeypatch):
     monkeypatch.setattr(storage,'validate_local_folder',validate)
     folder=tmp_path/'MeetingSplit-editor'
     folder.mkdir()
-    rows=[{'start':.1,'end':1.5,'text':'Hola Roberto 2026.','part':1},
+    rows=[{'start':.1,'end':1.5,'text':'Hola, buenos días 2026.','part':1},
           {'start':2.,'end':3.8,'text':'The amount is $150.','part':2}]
     checkpoints={}
     for row in rows:
@@ -54,15 +54,15 @@ def test_snapshot_reconciles_checkpoints(completed):
 def test_edit_revision_preserves_exact_original_timeline_and_files(completed):
     folder,rows=completed
     before={p.name:sha(p) for p in folder.iterdir() if p.is_file()}
-    new=save(folder,[{'index':0,'text':'Hola, Roberto. Año 2026.'}])
-    result=json.loads((new/'TRANSCRIPCION_EDITADA.json').read_text())['segments']
-    assert result[0]['text']=='Hola, Roberto. Año 2026.'
+    new=save(folder,[{'index':0,'text':'Hola, buenos días. Año 2026.'}])
+    result=json.loads((new/'TRANSCRIPCION_EDITADA.json').read_text(encoding='utf-8'))['segments']
+    assert result[0]['text']=='Hola, buenos días. Año 2026.'
     assert result[1]==rows[1]
     for i,r in enumerate(result):
         assert (r['start'],r['end'],r['part'])==(rows[i]['start'],rows[i]['end'],rows[i]['part'])
-    assert '00:00:00,100 --> 00:00:01,500' in (new/'TRANSCRIPCION_EDITADA.srt').read_text()
-    assert '$150' in (new/'TRANSCRIPCION_EDITADA_SIN_MARCAS.txt').read_text()
-    receipt=json.loads((new/'REVISION_MANUAL.json').read_text())
+    assert '00:00:00,100 --> 00:00:01,500' in (new/'TRANSCRIPCION_EDITADA.srt').read_text(encoding='utf-8')
+    assert '$150' in (new/'TRANSCRIPCION_EDITADA_SIN_MARCAS.txt').read_text(encoding='utf-8')
+    receipt=json.loads((new/'REVISION_MANUAL.json').read_text(encoding='utf-8'))
     assert receipt['changed_indices']==[0]
     assert receipt['source_transcript_sha256']==before[editor.AGGREGATE]
     assert all(sha(new/name)==digest for name,digest in receipt['output_sha256'].items())
@@ -77,7 +77,7 @@ def test_edit_revision_preserves_exact_original_timeline_and_files(completed):
     [{'index':0,'text':'x','start':0}],
     [{'index':0,'text':'x'},{'index':0,'text':'y'}],
     [{'index':0,'text':' '}],[{'index':0,'text':'x\nx'}],
-    [{'index':0,'text':'Hola Roberto 2026.'}]])
+    [{'index':0,'text':'Hola, buenos días 2026.'}]])
 def test_invalid_or_no_change_rejected(completed,edits):
     folder,_=completed
     with pytest.raises(ValueError):
@@ -101,7 +101,7 @@ def test_tampered_aggregate_rejected(completed):
 
 def test_incomplete_job_rejected(completed):
     folder,_=completed
-    manifest=json.loads((folder/'manifest.json').read_text())
+    manifest=json.loads((folder/'manifest.json').read_text(encoding='utf-8'))
     manifest['status']='cancelled'
     job._write_json(folder/'manifest.json',manifest)
     with pytest.raises(ValueError,match='completed transcription'):

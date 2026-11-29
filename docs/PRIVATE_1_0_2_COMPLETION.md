@@ -24,3 +24,7 @@ Estado al 29 de noviembre de 2026. El propietario solicita terminar cuanto sea p
 4. Conservar el respaldo 1.0.1 y candidato 1.0.2; si todo lo realizable queda cerrado, entregar lista breve de decisiones/pruebas que requieren propietario. No declarar proyecto completo en alcance público ni levantar release_allowed=false.
 
 Este cierre define el alcance privado usable, no una certificación de todas las cinco fases ni una aprobación de distribución pública.
+
+## Consolidación de la fuente privada — 29 nov. 2026
+
+PR #30 fusionado en main 8ec20a2a2b7aec38e7cda4bf9517b2da36045501 después de CI 46267898291: 729 aprobadas, 2 omitidas, 17 pruebas de interfaz y 10 comprobaciones de versión; auditoría de dependencias aprobada. La comparación con fuente congelada ab3f916 confirma únicamente cinco archivos Markdown adicionales en main; código, configuración y tests iguales. Postmerge 46268210779 en curso. No se repite compilación. Las dos omisiones no incluyen motivo individual en los logs de pytest -q; no atribuirlas con certeza a una condición sin prueba. Log de compilación exacta confirma las cinco etapas de instalador: clean-install, self-check, webengine-paint-and-teardown, same-version-reinstall, uninstall; no certifica upgrade desde 1.0.1 ni cancelación interactiva. Guía de usuario y recuperación ES docs/USER_GUIDE_1_0_2_ES.md terminada. Pendiente auditoría de recibos privados y revisión concreta de evidencia de aceptación. release_allowed=false.

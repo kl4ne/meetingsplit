@@ -76,14 +76,15 @@ def execute_report(provider_id,*,explicit_opt_in,backend_factory:Callable[[],Rep
 
 class OllamaBackend:
     """Adapter to existing local service, preserving model and editorial strategy."""
-    def __init__(self,base):
+    def __init__(self,base,*,summarizer=None):
         self.base=base
+        self.summarizer=summarizer
 
     def generate(self,transcript,mode,language,*,progress,cancel,evidence_sink,read_block,write_block):
         from .ollama import LocalService,MODEL
         from .summarize import summarize_local
         with LocalService(self.base,cancel,progress) as service:
             service.ensure_model()
-            return summarize_local(transcript,mode,language,MODEL,progress=progress,
+            return (self.summarizer or summarize_local)(transcript,mode,language,MODEL,progress=progress,
                 endpoint=service.endpoint,cancel=cancel,evidence_sink=evidence_sink,
                 read_block=read_block,write_block=write_block,narrative_strategy='localized_editorial')

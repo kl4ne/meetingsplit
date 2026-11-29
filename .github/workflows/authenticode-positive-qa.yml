@@ -8,7 +8,7 @@ permissions:
 jobs:
   verify-signed-pe:
     runs-on: windows-2022
-    timeout-minutes: 10
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
         with:
@@ -22,49 +22,53 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: cryptography==50.0.2 "pytest>=8,<10"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Verify signed PE using disposable current-user test trust
+      - name: Verify existing trusted embedded signature without trust-store changes
+        timeout-minutes: 3
         shell: powershell
         run: |
           $ErrorActionPreference = 'Stop'
           if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
             throw 'Disposable GitHub-hosted QA only'
           }
+          $env:PSModulePath = Join-Path $PSHOME 'Modules'
+          Import-Module (Join-Path $PSHOME 'Modules\Microsoft.PowerShell.Security\Microsoft.PowerShell.Security.psd1') -ErrorAction Stop
+          $python = python -c "import sys; print(sys.executable)"
+          if ($LASTEXITCODE -ne 0) { throw 'Python path lookup failed' }
+          $candidates = @(
+            $python,
+            (Join-Path (Split-Path $python) 'pythonw.exe'),
+            (Join-Path $PSHOME 'powershell.exe'),
+            (Join-Path $env:SystemRoot 'System32\msiexec.exe'),
+            (Join-Path $env:SystemRoot 'System32\notepad.exe'),
+            (Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell_ise.exe'),
+            (Join-Path $env:ProgramFiles 'Git\cmd\git.exe'),
+            (Join-Path $env:ProgramFiles 'PowerShell\7\pwsh.exe')
+          )
           $dir = Join-Path $env:RUNNER_TEMP ('ms-auth-qa-' + [guid]::NewGuid().ToString('N'))
           New-Item -ItemType Directory -Path $dir | Out-Null
-          $cert = $null
-          $thumb = $null
           try {
-            $src = python -c "from pathlib import Path; import pip._vendor.distlib as d; print(Path(d.__file__).parent/'w64.exe')"
-            if ($LASTEXITCODE -ne 0) { throw 'Launcher lookup failed' }
             $fixture = Join-Path $dir 'qa-only.exe'
-            Copy-Item -LiteralPath $src -Destination $fixture
-            if ((Get-AuthenticodeSignature -LiteralPath $fixture).Status -ne 'NotSigned') {
-              throw 'Expected unsigned PE fixture'
+            $found = $false
+            foreach ($source in $candidates) {
+              if (!(Test-Path -LiteralPath $source -PathType Leaf)) { continue }
+              Write-Host ('Inspecting QA candidate: ' + (Split-Path $source -Leaf))
+              Copy-Item -LiteralPath $source -Destination $fixture -Force
+              $s = Microsoft.PowerShell.Security\Get-AuthenticodeSignature -LiteralPath $fixture
+              Write-Host ('Platform result: ' + $s.Status + '/' + $s.SignatureType)
+              if ($s.Status -eq 'Valid' -and $s.SignatureType -eq 'Authenticode' -and $null -ne $s.SignerCertificate) {
+                $sha = [System.Security.Cryptography.SHA256]::Create()
+                try {
+                  $env:MS_QA_CERT_SHA256 = ([BitConverter]::ToString($sha.ComputeHash($s.SignerCertificate.RawData))).Replace('-','').ToLowerInvariant()
+                } finally { $sha.Dispose() }
+                $found = $true
+                break
+              }
             }
-            $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject ('CN=MeetingSplit Disposable QA ' + [guid]::NewGuid()) -CertStoreLocation 'Cert:\CurrentUser\My' -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 -KeyExportPolicy NonExportable -NotAfter (Get-Date).AddHours(2)
-            $thumb = $cert.Thumbprint
-            $public = Join-Path $dir 'qa-public.cer'
-            Export-Certificate -Cert $cert -FilePath $public | Out-Null
-            Import-Certificate -FilePath $public -CertStoreLocation 'Cert:\CurrentUser\Root' | Out-Null
-            Import-Certificate -FilePath $public -CertStoreLocation 'Cert:\CurrentUser\TrustedPublisher' | Out-Null
-            $result = Set-AuthenticodeSignature -FilePath $fixture -Certificate $cert -HashAlgorithm SHA256
-            if ($result.Status -ne 'Valid') { throw "QA signature status: $($result.Status)" }
-            $sha = [System.Security.Cryptography.SHA256]::Create()
-            try {
-              $env:MS_QA_CERT_SHA256 = ([BitConverter]::ToString($sha.ComputeHash($cert.RawData))).Replace('-','').ToLowerInvariant()
-            } finally { $sha.Dispose() }
+            if (!$found) { throw 'No existing valid embedded Authenticode QA fixture found' }
             $env:MS_QA_SIGNED_PE = $fixture
             python -m pytest -q -rs tests/test_update_authenticode_positive_qa.py
             if ($LASTEXITCODE -ne 0) { throw 'Focused Authenticode QA failed' }
           } finally {
             Remove-Item Env:\MS_QA_CERT_SHA256,Env:\MS_QA_SIGNED_PE -ErrorAction SilentlyContinue
-            if ($thumb) {
-              foreach ($store in @('Root','TrustedPublisher')) {
-                $item = "Cert:\CurrentUser\$store\$thumb"
-                if (Test-Path $item) { Remove-Item -LiteralPath $item -Force }
-              }
-              $item = "Cert:\CurrentUser\My\$thumb"
-              if (Test-Path $item) { Remove-Item -LiteralPath $item -DeleteKey -Force }
-            }
             if (Test-Path $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
           }

@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 import tempfile
 import uuid
@@ -13,6 +14,8 @@ from .output import format_srt
 from .transcription import format_transcript, format_plain_transcript
 
 AGGREGATE = 'TRANSCRIPCION_MARCAS_TIEMPO.json'
+REVISION_PATTERN = re.compile(r'REVISION_TRANSCRIPCION-[0-9a-f]{32}')
+REVISION_FILES = frozenset(('TRANSCRIPCION_EDITADA_CON_MARCAS.txt','TRANSCRIPCION_EDITADA_SIN_MARCAS.txt','TRANSCRIPCION_EDITADA.srt','TRANSCRIPCION_EDITADA.json'))
 
 
 def _read_checked(path, expected=None):
@@ -81,6 +84,62 @@ def load_editor_snapshot(folder, cancel=None):
     return {'schema':1,'source_transcript_sha256':digest,'segments':rows}
 
 
+def list_revisions(folder):
+    """Return local revision identifiers only, never arbitrary paths."""
+    folder=Path(folder)
+    return sorted((p.name for p in folder.iterdir()
+                   if REVISION_PATTERN.fullmatch(p.name) and p.is_dir() and not p.is_symlink()),
+                  key=lambda name:((folder/name).stat().st_mtime_ns,name),reverse=True)
+
+
+def load_revision_snapshot(folder, revision, *, original=None, cancel=None):
+    """Verify the saved receipt and all exported files against original rows."""
+    task=cancel or Cancellation()
+    folder=Path(folder)
+    if not isinstance(revision,str) or not REVISION_PATTERN.fullmatch(revision):
+        raise ValueError('Invalid revision identifier')
+    directory=folder/revision
+    if not directory.is_dir() or directory.is_symlink() or directory.resolve().parent!=folder.resolve():
+        raise ValueError('Unsafe or missing revision')
+    original=original if original is not None else load_editor_snapshot(folder,task)
+    receipt,receipt_hash=_read_checked(directory/'REVISION_MANUAL.json')
+    if (not isinstance(receipt,dict) or receipt.get('schema')!=1
+            or receipt.get('source_transcript_sha256')!=original['source_transcript_sha256']
+            or receipt.get('segment_count')!=len(original['segments'])
+            or receipt.get('timestamps_unchanged') is not True
+            or receipt.get('original_job_unchanged') is not True):
+        raise ValueError('Invalid revision receipt')
+    hashes=receipt.get('output_sha256')
+    if not isinstance(hashes,dict) or set(hashes)!=REVISION_FILES:
+        raise ValueError('Incomplete revision exports')
+    for name,digest in hashes.items():
+        task.check()
+        path=directory/name
+        if not isinstance(digest,str) or not re.fullmatch(r'[0-9a-f]{64}',digest) or path.is_symlink() or not path.is_file():
+            raise ValueError('Invalid revision export: '+name)
+        from .job import _sha256
+        if _sha256(path,task)!=digest:
+            raise ValueError('Revision export integrity failed: '+name)
+    data,_=_read_checked(directory/'TRANSCRIPCION_EDITADA.json',hashes['TRANSCRIPCION_EDITADA.json'])
+    rows=data.get('segments')
+    if not isinstance(rows,list) or len(rows)!=len(original['segments']):
+        raise ValueError('Invalid revision segment count')
+    changed=[]
+    for i,(row,source) in enumerate(zip(rows,original['segments'])):
+        _validate_row(row,source['part'])
+        if {k:v for k,v in row.items() if k!='text'}!={k:v for k,v in source.items() if k!='text'}:
+            raise ValueError('Revision changed immutable timeline')
+        if row['text']!=source['text']:
+            if len(row['text'])>20000 or any(c in row['text'] for c in ('\r','\n','\0')):
+                raise ValueError('Invalid revised text')
+            changed.append(i)
+    if receipt.get('changed_indices')!=changed:
+        raise ValueError('Revision correction list differs')
+    task.check()
+    return {'schema':1,'source_transcript_sha256':original['source_transcript_sha256'],
+            'revision':revision,'revision_receipt_sha256':receipt_hash,'segments':rows}
+
+
 def apply_manual_edits(rows, edits):
     """Only text may change; exact timestamps, part numbers and order remain."""
     if not isinstance(edits,list) or not edits:
@@ -106,7 +165,7 @@ def apply_manual_edits(rows, edits):
     return updated,sorted(changed)
 
 
-def save_manual_revision(folder, base, edits, expected_transcript_hash, progress, cancel=None):
+def save_manual_revision(folder, base, edits, expected_transcript_hash, progress, cancel=None, *, parent_revision=None, expected_revision_hash=None):
     """Publish a separate revision directory, never overwrite original files."""
     from .job import _job_lock, _project_folder, _write_text, _write_json, _sha256
     from desktop.storage import validate_local_folder
@@ -118,7 +177,15 @@ def save_manual_revision(folder, base, edits, expected_transcript_hash, progress
         snapshot=load_editor_snapshot(folder,task)
         if snapshot['source_transcript_sha256']!=expected_transcript_hash:
             raise ValueError('Transcript changed; reopen the editor')
-        rows,changed=apply_manual_edits(snapshot['segments'],edits)
+        parent=None
+        if parent_revision is not None:
+            parent=load_revision_snapshot(folder,parent_revision,original=snapshot,cancel=task)
+            if parent['revision_receipt_sha256']!=expected_revision_hash:
+                raise ValueError('Parent revision changed; reopen the editor')
+        elif expected_revision_hash is not None:
+            raise ValueError('Unexpected parent revision digest')
+        rows,_=apply_manual_edits((parent or snapshot)['segments'],edits)
+        changed=[i for i,(row,original) in enumerate(zip(rows,snapshot['segments'])) if row['text']!=original['text']]
         with tempfile.TemporaryDirectory(prefix='.revision-',dir=folder) as temp:
             staged=Path(temp)/'ready'
             staged.mkdir()
@@ -136,6 +203,7 @@ def save_manual_revision(folder, base, edits, expected_transcript_hash, progress
             _write_json(staged/'REVISION_MANUAL.json',{
                 'schema':1,'source_transcript_sha256':expected_transcript_hash,
                 'changed_indices':changed,'segment_count':len(rows),
+                'parent_revision':parent_revision,'parent_revision_receipt_sha256':expected_revision_hash,
                 'output_sha256':hashes,'timestamps_unchanged':True,
                 'original_job_unchanged':True,'manual_review_required':True})
             task.check()
@@ -143,6 +211,8 @@ def save_manual_revision(folder, base, edits, expected_transcript_hash, progress
             current=load_editor_snapshot(folder,task)
             if current!=snapshot:
                 raise ValueError('Original transcript changed during revision')
+            if parent is not None and load_revision_snapshot(folder,parent_revision,original=current,cancel=task)!=parent:
+                raise ValueError('Parent revision changed during editing')
             task.check()
             result=folder/('REVISION_TRANSCRIPCION-'+uuid.uuid4().hex)
             if result.exists() or result.is_symlink():

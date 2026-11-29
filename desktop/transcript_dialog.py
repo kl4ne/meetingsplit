@@ -67,7 +67,7 @@ class TranscriptDialog(QDialog):
         layout.addLayout(dictionary_row)
         self.dictionary_button.clicked.connect(self.manage_dictionary)
         self.suggest_button.clicked.connect(self.suggest_dictionary)
-        self.export_button=QPushButton(tr('Export saved transcript to Word','Exportar transcripción guardada a Word'))
+        self.export_button=QPushButton(tr('Export saved transcript to Word/PDF','Exportar transcripción guardada a Word/PDF'))
         self.export_button.clicked.connect(self.export_documents)
         layout.addWidget(self.export_button)
         self.count=QLabel()

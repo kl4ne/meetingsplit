@@ -20,13 +20,13 @@ def test_native_export_options(app):
     dialog=DocumentExportDialog(lambda en,es:es)
     assert dialog.options()=={'formats':['docx'],'language':'es','include_timestamps':True}
     dialog.word.setChecked(False)
-    assert not dialog.pdf.isEnabled()
+    assert dialog.pdf.isEnabled()
     assert not dialog.pdf.isChecked()
     assert not dialog.buttons.button(QDialogButtonBox.StandardButton.Ok).isEnabled()
-    dialog.word.setChecked(True)
+    dialog.pdf.setChecked(True)
     dialog.timestamps.setChecked(False)
     dialog.language.setCurrentIndex(1)
-    assert dialog.options()=={'formats':['docx'],'language':'en','include_timestamps':False}
+    assert dialog.options()=={'formats':['pdf'],'language':'en','include_timestamps':False}
     dialog.deleteLater()
 
 

@@ -1,3 +1,9 @@
+# ESTADO VIGENTE — Fase 2 integrada; herramientas de reunión
+
+El [PR #11](https://github.com/kl4ne/meetingsplit/pull/11) fue fusionado en main a9fba7bd8585ad79be245baf868781f1138be27d después de [CI 46224826533](https://github.com/kl4ne/meetingsplit/actions/runs/46224826533): 451 pruebas aprobadas, 2 omitidas, 12 navegador, 10 comprobaciones de versión y auditoría Python sin vulnerabilidades conocidas detectadas. CI posterior [46225013154](https://github.com/kl4ne/meetingsplit/actions/runs/46225013154) en curso al registrar. Funciones de audio opcionales y copia de escucha revisada integradas en fuentes; la instalación 1.0.1 anterior no contiene esos cambios. Calidad de voz humana, exacto paquete LGPL y aceptación física permanecen pendientes. Ver [registro de fases](docs/PHASES_TASKS_21_80.md). No generar binarios, no publicar, `release_allowed=false`. Mantener pausados Ollama y diarización (NO-GO). Siguiente fase: editor manual de transcripciones con revisiones separadas, después reproductor y diccionario, sin alterar originales ni ZIP. Los bloques inferiores son históricos.
+
+---
+
 # Fase 2 — procesamiento de audio, candidato de fuentes
 
 `integrate/audio-phase2`: nuevas opciones explícitas, copias separadas, selección de silencios revisados y mapa temporal. Pruebas de audio, navegador, widgets Qt y cuatro horas sintéticas aprobadas en rama de investigación. [Evidencias y límites](docs/PHASES_TASKS_21_80.md). PR final requerido. No hay nueva entrega; 1.0.1 instalada intacta. Fases 3–5 y revisión nativa/licencias pendientes. No reactivar experimentos de Ollama ni diarización sin decisión específica.

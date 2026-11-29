@@ -1,3 +1,9 @@
+# Fase 5 — revisión documental Qt/FFmpeg completada (29 nov. 2026)
+
+Revisadas referencias oficiales Qt 6.12, Qt Multimedia FFmpeg 9.0.1, WebEngine/Chromium, LGPL y lista FFmpeg; matriz exacta en docs/NATIVE_SECURITY_REVIEW_1_0_2.md, be287d1. LICENSE sección 7 ya preserva derechos LGPL; falta evidencia de fuentes correspondientes, avisos exactos y reemplazo físico. Sin modificación de licencia, código, paquete ni gates. No quedan cambios justificados por la evidencia documental disponible; siguientes tareas dependen de recibos privados, acceso a hardware y revisión cualificada. Preservar 1.0.2, actualizador deshabilitado, release_allowed=false.
+
+---
+
 # Fase 5 — cierre de ingeniería autónomo de 1.0.2 (29 nov. 2026)
 
 Postmerge #30 46268210779 Windows success, 729 aprobadas/2 omitidas y 10 comprobaciones de versión; auditoría omitida por diseño. Estado maestro 2d9ae27 y próximas acciones d9bfadd sincronizados. Código congelado 1.0.2 coincide con main salvo documentación; propietario confirma NVIDIA rápido y funcionamiento satisfactorio. Pendientes con dependencia real: recibos privados, aceptación física individual, actualización/cancelación Setup aislada y revisión cualificada/firma; no nuevos builds, cambios artificiales ni activaciones. La instrucción «continúa» no amplía permisos. Cierre privado funcional entregado, no certificación de todo el alcance público. release_allowed=false.

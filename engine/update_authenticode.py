@@ -14,7 +14,9 @@ from .update_state import _unsafe
 SCRIPT=r'''
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
-$s = Get-AuthenticodeSignature -LiteralPath $env:MS_UPDATE_QA_PATH
+$modulePath = [System.IO.Path]::Combine($PSHOME,'Modules','Microsoft.PowerShell.Security','Microsoft.PowerShell.Security.psd1')
+Import-Module -Name $modulePath -ErrorAction Stop
+$s = Microsoft.PowerShell.Security\Get-AuthenticodeSignature -LiteralPath $env:MS_UPDATE_QA_PATH
 $hash = $null
 if ($null -ne $s.SignerCertificate) {
   $sha = [System.Security.Cryptography.SHA256]::Create()
@@ -36,7 +38,8 @@ def _inspect(path):
     powershell=Path(buffer.value)/'WindowsPowerShell'/'v1.0'/'powershell.exe'
     if not powershell.is_file():
         raise RuntimeError('Windows PowerShell unavailable')
-    env=dict(os.environ,MS_UPDATE_QA_PATH=str(path))
+    # Do not inherit PowerShell 7 or user module paths into Windows PowerShell 5.1.
+    env=dict(os.environ,MS_UPDATE_QA_PATH=str(path),PSModulePath=str(powershell.parent/'Modules'))
     # EncodedCommand preserves the fixed script across Windows CLI quoting.
     command=base64.b64encode(SCRIPT.encode('utf-16-le')).decode('ascii')
     try:

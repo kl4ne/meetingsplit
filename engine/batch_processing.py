@@ -69,16 +69,17 @@ def create_batch(base,recordings,settings,task=None):
 
 
 def _load(queue,base):
-    queue=Path(queue)
+    queue=Path(queue).expanduser()
     if _linked(queue) or not BATCH.fullmatch(queue.name) or queue.resolve().parent!=base:
         raise ValueError('Invalid batch directory')
     queue=queue.resolve(strict=True)
     path=queue/'queue.json'
-    if path.is_symlink() or not path.is_file() or path.stat().st_size>2*1024**2:
+    if _linked(path) or not path.is_file() or path.stat().st_size>2*1024**2:
         raise ValueError('Invalid batch ledger')
     state=json.loads(path.read_text(encoding='utf-8'))
     ident=BATCH.fullmatch(queue.name).group(1)
-    if not isinstance(state,dict) or state.get('schema')!=1 or state.get('id')!=ident:
+    if (not isinstance(state,dict) or state.get('schema')!=1 or state.get('id')!=ident
+            or state.get('status') not in ('queued','running','complete','needs_review','cancelled')):
         raise ValueError('Invalid batch schema')
     settings=state.get('settings')
     if not isinstance(settings,dict) or set(settings)-OPTIONS:
@@ -103,6 +104,55 @@ def _load(queue,base):
             raise ValueError('Invalid queued job signature')
         seen.add(digest)
     return queue,state
+
+
+def list_batches(base):
+    """Return only validated local queue records; never trust a path from the UI."""
+    base=_base(base)
+    records=[]
+    skipped=0
+    for folder in base.iterdir():
+        if not BATCH.fullmatch(folder.name):
+            continue
+        try:
+            _,state=_load(folder,base)
+            records.append({'name':folder.name,'status':state['status'],'total':len(state['entries']),
+                'complete':sum(e['status']=='complete' and not e.get('error') for e in state['entries']),
+                'mtime_ns':(folder/'queue.json').stat().st_mtime_ns})
+        except (OSError,ValueError,TypeError,KeyError):
+            skipped+=1
+    records.sort(key=lambda item:(item['mtime_ns'],item['name']),reverse=True)
+    return {'queues':records,'skipped':skipped}
+
+
+def inspect_batch(base,name):
+    if not isinstance(name,str) or not BATCH.fullmatch(name):
+        raise ValueError('Invalid queue identifier')
+    base=_base(base)
+    queue,state=_load(base/name,base)
+    return queue,state
+
+
+def open_batch_result(base,name,index,task=None):
+    """Recheck a completed result before returning its local folder."""
+    task=task or Cancellation()
+    base=_base(base)
+    queue,state=inspect_batch(base,name)
+    if type(index) is not int or not 1<=index<=len(state['entries']):
+        raise ValueError('Invalid batch result index')
+    entry=state['entries'][index-1]
+    if entry['status']!='complete' or entry.get('error'):
+        raise ValueError('Only verified completed entries may be opened')
+    folder=base/entry['folder']
+    with job._job_lock(queue):
+        _,current=_load(queue,base)
+        if current['entries'][index-1]!=entry:
+            raise ValueError('Queue changed; reopen its results')
+        manifest=_existing(folder,entry)
+        if manifest.get('status')!='complete':
+            raise ValueError('Result is not completed')
+        _verify_complete(folder,manifest,task)
+    return folder
 
 
 def _existing(folder,entry):

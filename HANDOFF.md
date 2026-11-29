@@ -1,3 +1,9 @@
+# Fase 5 — QA real de registro Windows aislado (29 nov. 2026)
+
+Rama feature/update-anchor-real-registry desde PR #24 head 4b1e624: test f7efe542, workflow fe29e733, ejecución 46242263499 en curso, registro 0914e36. Prueba real de escritura HKLM/flush/readback, rechazo de replay y rechazo de lector con permiso de escritura, en clave aleatoria temporal exclusiva de runner hospedado; no clave de producción ni cambio de ACL. PR #24 CI 46242118986 en curso, auditoría aprobada. Falta verificar resultados, permisos de usuario estándar, host privilegiado exclusivo y recuperación coordinada. Sin compilación, activación, publicación ni modificación de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — política del ancla integrada y escritor aprobado en QA (29 nov. 2026)
 
 PR #23 fusionado 4803438fa1236e6d984b6434a27e623f509be438 tras CI 46241822281: 681 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada. Postmerge 46242089142 en curso. Escritor: 31 pruebas focalizadas aprobadas en 46241995291 (registro simulado); PR #24 head 4b1e624a57465e77414be18aecb0f8fee2363e25, CI 46242118986 pendiente. Registro técnico 980d6fd. Siguiente: verificar CI, integrar si pasa, resolver host privilegiado exclusivo, ACL/provisión real y recuperación coordinada. Sin activación, compilación, publicación ni modificación de 1.0.1; release_allowed=false.

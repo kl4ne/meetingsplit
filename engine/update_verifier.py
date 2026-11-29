@@ -22,6 +22,8 @@ KEY_RE=re.compile(r'[A-Za-z0-9_-]{1,64}')
 FIELDS=frozenset(('schema','product','platform','channel','version','sequence','issued_at','expires_at',
                   'filename','bytes','sha256','key_id'))
 DOMAIN=b'MeetingSplit signed update manifest v1\0'
+DOMAIN_V2=b'MeetingSplit signed update manifest v2\0'
+FIELDS_V2=FIELDS|{'installed_receipt_sha256'}
 
 @dataclass(frozen=True)
 class VerifiedUpdate:
@@ -32,6 +34,7 @@ class VerifiedUpdate:
     sha256:str
     key_id:str
     expires_at:datetime
+    installed_receipt_sha256:str|None=None
 
 
 def _unique(pairs):
@@ -56,7 +59,8 @@ def _timestamp(value):
 
 
 def signing_bytes(manifest):
-    return DOMAIN+json.dumps(manifest,sort_keys=True,separators=(',',':'),ensure_ascii=True,
+    domain=DOMAIN_V2 if manifest.get('schema')==2 else DOMAIN
+    return domain+json.dumps(manifest,sort_keys=True,separators=(',',':'),ensure_ascii=True,
                               allow_nan=False).encode('ascii')
 
 
@@ -84,9 +88,12 @@ def verify_manifest(raw,signature,*,trusted_keys,current_version,highest_sequenc
         manifest=json.loads(raw.decode('utf-8'),object_pairs_hook=_unique)
     except (UnicodeError,ValueError,RecursionError) as exc:
         raise ValueError('Invalid manifest JSON') from exc
-    if not isinstance(manifest,dict) or set(manifest)!=FIELDS:
+    if not isinstance(manifest,dict):
         raise ValueError('Invalid update manifest fields')
-    if (type(manifest['schema']) is not int or manifest['schema']!=1 or
+    schema=manifest.get('schema')
+    if type(schema) is not int or schema not in (1,2) or set(manifest)!=(FIELDS_V2 if schema==2 else FIELDS):
+        raise ValueError('Invalid update manifest fields')
+    if (
         manifest['product']!='MeetingSplit' or manifest['platform']!='windows-x64' or
         channel!='stable' or manifest['channel']!=channel):
         raise ValueError('Wrong update product, platform or channel')
@@ -121,7 +128,10 @@ def verify_manifest(raw,signature,*,trusted_keys,current_version,highest_sequenc
         raise ValueError('Invalid installer size')
     if not isinstance(digest,str) or not SHA256_RE.fullmatch(digest):
         raise ValueError('Invalid installer digest')
-    return VerifiedUpdate(version,seq,filename,size,digest,key_id,expires)
+    receipt_digest=manifest.get('installed_receipt_sha256')
+    if schema==2 and (not isinstance(receipt_digest,str) or not SHA256_RE.fullmatch(receipt_digest)):
+        raise ValueError('Invalid installed receipt digest')
+    return VerifiedUpdate(version,seq,filename,size,digest,key_id,expires,receipt_digest)
 
 
 def verify_installer(path,update,*,cancel=None):

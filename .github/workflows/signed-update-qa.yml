@@ -24,6 +24,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Record actual library version
         run: python -c "import cryptography; print('cryptography',cryptography.__version__)"
+      - name: Diagnose actual Windows PE inspection with synthetic fixture only
+        run: python -m pytest -q tests/test_update_windows_security.py -k real_unsigned_pe_inspection
       - name: Verify Windows state, real PE inspection and malformed installer rejection
         run: python -m pytest -q -rs tests/test_update_verifier.py tests/test_update_state.py tests/test_update_transport.py tests/test_update_tls_loopback.py tests/test_update_native.py tests/test_update_windows_security.py
       - name: Verify bilingual update dialog access in browser

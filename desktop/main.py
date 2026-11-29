@@ -271,6 +271,7 @@ class DesktopBridge(QObject):
         if not root.is_dir():
             return '[]'
         exact={'TRANSCRIPCION_COMPLETA.txt':'Transcripción completa',
+               'TRANSCRIPCION_SIN_MARCAS.txt':self._tr('Plain-text transcript','Transcripción sin marcas de tiempo'),
                'MINUTA_NO_GENERADA.txt':self._tr('Local minutes failed — diagnostic','Minuta no generada — diagnóstico'),
                'TRANSCRIPCION_SUBTITULOS.srt':'Subtítulos SRT',
                'RESUMEN_Y_MINUTA_LOCAL.md':'Resumen y minuta local',
@@ -289,7 +290,7 @@ class DesktopBridge(QObject):
         """Open a generated, explicitly allowlisted result; prevent traversal."""
         if not self._last_folder or not isinstance(name,str):
             return
-        names={'TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SUBTITULOS.srt',
+        names={'TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SIN_MARCAS.txt','TRANSCRIPCION_SUBTITULOS.srt',
                'MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json',
                'RESUMEN_Y_MINUTA_LOCAL.md','RESULTADOS_COMPLETOS.zip',
                'INSTRUCCIONES_CHATGPT_GEMINI.txt'}

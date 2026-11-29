@@ -1,10 +1,11 @@
 ; Inno Setup 6.5+; development QA only while release_gate.json remains blocked.
 #define MyAppName "MeetingSplit"
-#define MyAppVersion "0.8.18"
+#define MyAppVersion "1.0.1"
 [Setup]
 AppId={{DB612738-836F-4524-B199-FACE68AF3D52}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
+VersionInfoVersion={#MyAppVersion}
 AppPublisher=MeetingSplit
 DefaultDirName={localappdata}\Programs\MeetingSplit
 DefaultGroupName=MeetingSplit
@@ -42,5 +43,5 @@ Name: "{autodesktop}\MeetingSplit"; Filename: "{app}\MeetingSplit.exe"; Tasks: d
 Name: "desktopicon"; Description: "{cm:DesktopShortcut}"; GroupDescription: "{cm:Shortcuts}"; Flags: unchecked
 Name: "optionalcomponents"; Description: "{cm:OptionalComponents}"; GroupDescription: "{cm:Components}"; Flags: unchecked
 [Run]
-Filename: "{app}\MeetingSplit.exe"; Parameters: "--configure-components"; Tasks: optionalcomponents; Description: "{cm:ConfigureComponents}"; Flags: postinstall skipifsilent
-Filename: "{app}\MeetingSplit.exe"; Tasks: not optionalcomponents; Description: "{cm:OpenApp}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\MeetingSplit.exe"; WorkingDir: "{app}"; Parameters: "--configure-components"; Tasks: optionalcomponents; Description: "{cm:ConfigureComponents}"; Flags: postinstall skipifsilent
+Filename: "{app}\MeetingSplit.exe"; WorkingDir: "{app}"; Tasks: not optionalcomponents; Description: "{cm:OpenApp}"; Flags: nowait postinstall skipifsilent

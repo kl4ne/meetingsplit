@@ -151,3 +151,9 @@ def hhmmss(seconds: float) -> str:
 
 def format_transcript(rows: list[dict]) -> str:
     return '\n'.join(f'[{hhmmss(x["start"])}] {x["text"]}' for x in rows)+'\n'
+
+
+def format_plain_transcript(rows: list[dict]) -> str:
+    """Export speech only, without adding timestamp or part labels."""
+    lines = [row['text'] for row in rows if row['text'].strip()]
+    return '\n'.join(lines) + ('\n' if lines else '')

@@ -1,3 +1,24 @@
+## v1.0.1 - Windows source integration
+
+- Add a plain-text transcript alongside the existing timestamped TXT, SRT and JSON exports. Preserve spoken numbers.
+- Fix teardown of the Windows smoke-test window and validate clean Setup installation, same-version reinstall, uninstall and portable payload equivalence.
+- Keep audio splitting and local Faster-Whisper independent of the optional Ollama minutes. Editorial acceptance and public binary distribution remain closed.
+- See [the 1.0.1 integration and QA record](docs/RELEASE_1_0_1.md).
+
+## v1.0.0 - Owner-use Windows portable candidate
+
+- Version-only promotion of the tested 0.8.19 audio and transcription implementation for owner use; no engine, model or behavior changes.
+- Local Ollama minutes remain optional, off by default and not editorially accepted. Preserve the research and stop further experiments until authorized.
+- Public release and installer remain blocked. See `docs/MINUTES_FUTURE_HANDOFF.md` for historical evidence and limitations.
+
+## v0.8.19 - Review-only Windows portable QA candidate
+
+- Retain Qwen3.5 9B and the local-only transcription/minutes architecture.
+- Improve source-backed classification, reject unsupported proposals, preserve explicit weekday/deadline relationships, and retain original source passages for review.
+- Distinguish executive summary, minutes and combined output; include disagreements and explicitly indicate sampled/unsampled topics.
+- Account for uncited sentences and compound quotations with conservative review cues. These checks do not establish semantic fidelity.
+- Owner authorized preparation of a private portable for evaluation despite documented editorial limitations. Full editorial acceptance, long/bilingual generation, exact portable and ASUS validation remain outstanding. No public release, tag or installer authorized.
+
 ## v0.8.18 - Qwen3.5 9B local minutes
 
 - Use `qwen3.5:9b` for local minutes and update the optional setup and interface.

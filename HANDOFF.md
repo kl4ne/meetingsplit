@@ -1,3 +1,9 @@
+# Fase 5 — conciliación nativa integrada y avisos en PR (29 nov. 2026)
+
+PR #28 fusionado 7be3b0e27ae60b0fb071959986937b2ab1c32053 tras CI 46243691608: 728 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46243977031 activo. Avisos HTML: 1 prueba aprobada en 46243880281; PR #29 head aaa946fe3d50e9d3818c6b170f0cbc89852c0a4b, CI 46244006568 en curso. Registro nativo 001610d. Búsqueda de recibos disponibles en conversación/biblioteca sin resultados. Siguiente: comprobar y fusionar PR #29 si procede; obtener recibos existentes privados o confirmar con propietario versión y autorización de compilación del siguiente candidato. No ampliar cambios especulativos sin defecto concreto. Revisión cualificada, firma de producción, aceptación real Windows/ASUS pendientes. Sin compilación, activación ni publicación; 1.0.1 intacta, release_allowed=false.
+
+---
+
 # Fase 5 — avisos nativos HTML y evidencia (29 nov. 2026)
 
 PR #27 postmerge 46243634381: 715 aprobadas, 2 omitidas. PR #28 CI 46243691608 auditoría aprobada, navegador activo al consultar. Rama feature/native-notice-collection: corrección 6cd80ac del recopilador para HTML/credits/attribution, hashes y omisiones explícitas; prueba d314221, CI 46243880281 en curso, registro e4e84a5. No se han recuperado los recibos privados originales ni acreditado licencias. Siguiente: validar e integrar PR #28 y recopilador, revisar evidencia real privada y solicitar autorización de versión/compilación antes del candidato. Sin compilación, activación, publicación ni modificación de instalación; release_allowed=false.

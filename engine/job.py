@@ -286,6 +286,47 @@ def _generate_minutes(folder, base, manifest, settings, transcript, progress, ta
         _write_text(diagnostic,warning)
 
 
+def _recorded_exports(manifest):
+    """Return only recorded audio filenames and their hashes, never arbitrary paths."""
+    result = {}
+    for entry in manifest.get('exports', []):
+        name = entry['file']
+        if not isinstance(name, str) or not re.fullmatch(r'parte_[0-9]{2,}\.(?:mp3|m4a|wav)', name) or name in result:
+            raise ValueError('Invalid or duplicate recorded audio filename')
+        result[name] = entry.get('sha256')
+    return result
+
+
+def _job_archive_names(folder, manifest):
+    """Select generated job outputs only; never package unrelated directory contents."""
+    settings = manifest['resume_signature']['settings']
+    action = settings['action']
+    names = {'manifest.json'}
+    if action in ('split', 'both'):
+        names.update(_recorded_exports(manifest))
+    if action in ('transcribe', 'both'):
+        for number in manifest.get('checkpoints', {}):
+            if not isinstance(number, str) or not re.fullmatch(r'[1-9][0-9]*', number):
+                raise ValueError('Invalid transcript checkpoint number')
+            stem = f'transcripcion_parte_{int(number):02}'
+            names.add(stem+'.json')
+            if (folder/(stem+'.txt')).exists():
+                names.add(stem+'.txt')
+        for name in ('TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SIN_MARCAS.txt',
+                     'TRANSCRIPCION_SUBTITULOS.srt','TRANSCRIPCION_MARCAS_TIEMPO.json'):
+            if (folder/name).exists():
+                names.add(name)
+    if (folder/'INSTRUCCIONES_CHATGPT_GEMINI.txt').exists():
+        names.add('INSTRUCCIONES_CHATGPT_GEMINI.txt')
+    if action != 'split' and settings.get('local_summary'):
+        status = manifest.get('summary_status')
+        if status in ('complete','needs_review'):
+            names.update(('RESUMEN_Y_MINUTA_LOCAL.md','MINUTA_EVIDENCIAS.json'))
+        elif status == 'failed':
+            names.add('MINUTA_NO_GENERADA.txt')
+    return names
+
+
 def _finish_job(folder, manifest, zip_output, progress, task):
     task.check()
     manifest['status']='complete'
@@ -293,10 +334,10 @@ def _finish_job(folder, manifest, zip_output, progress, task):
     _write_json(folder/'manifest.json',manifest)
     if zip_output:
         target=folder/'RESULTADOS_COMPLETOS.zip'
-        _check_space(folder, sum(f.stat().st_size for f in folder.iterdir()
-                                 if f.is_file() and f!=target and not f.name.startswith('.'))+16*1024**2)
+        names = _job_archive_names(folder, manifest)
+        _check_space(folder, sum((folder/name).stat().st_size for name in names)+16*1024**2)
         progress('Creando paquete ZIP de resultados',96)
-        pack_result(folder,target,cancel=task)
+        pack_result(folder,target,cancel=task,included_names=names)
     progress('Resultados terminados. Ya puedes abrirlos.',100)
     return folder
 
@@ -307,6 +348,9 @@ def _retry_minutes_locked(folder, base, manifest, progress, task):
         raise ValueError('This project does not include local minutes.')
     if not _minutes_pending(manifest):
         raise ValueError('This project has no local minutes to retry.')
+    # Validate the existing recorded audio before invoking the optional model.
+    for name, digest in _recorded_exports(manifest).items():
+        _verify_checkpoint(folder/name,digest,task)
     rows=[]
     clips=manifest.get('clips',[])
     if not clips:

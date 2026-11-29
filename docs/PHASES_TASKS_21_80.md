@@ -1,0 +1,74 @@
+# Phase plan — continuation batch, tasks 21–80
+
+Owner requested the next 60 tasks, continuing the original five-phase sequence. Base main 0c6c675a4b405876d7296393a58406401e85a816; prior batch ended 25c114d. Speaker trial NO-GO preserved at 7262284; no more model experiments. The 60 tasks below are an engineering breakdown, not a claim that 60 are completed. No public release, package, version bump or main merge.
+
+Status key: DONE = concrete work completed; CODE = implemented in the branch, integration acceptance pending; RUN = actual test executing; OPEN = remaining or blocked. Do not promote CODE to user-installed availability. Tasks with synthetic or mock evidence are not real speech/physical-machine validation.
+
+| # | Task | Status / evidence |
+|---:|---|---|
+| 21 | Recheck exact previous checkpoint and terminal focused result | DONE 25c114d / 41 pass |
+| 22 | Inspect production job validation and original timestamps | DONE |
+| 23 | Inspect resume signature and checkpoint rules | DONE |
+| 24 | Inspect archive selection and publication | DONE |
+| 25 | Inspect native bridge and results allowlist | DONE |
+| 26 | Inspect bilingual controls and browser QA contract | DONE |
+| 27 | Define explicit audio option validation | CODE b70e2d7 |
+| 28 | Preserve legacy signature when options off | CODE b70e2d7 / 85ebb8f |
+| 29 | Reject unsupported option types and noise values | CODE b70e2d7 |
+| 30 | Integrate fixed cuts into original timeline | CODE 85ebb8f |
+| 31 | Skip redundant silence scan for fixed cuts | CODE 85ebb8f |
+| 32 | Retain default silence-aware planning | CODE 85ebb8f |
+| 33 | Opt-in normalized WAV as separate output | CODE b70e2d7 |
+| 34 | Opt-in gentle/moderate noise-reduced WAV | CODE b70e2d7 |
+| 35 | Combine both without altering original transcription | CODE b70e2d7 / 85ebb8f |
+| 36 | Create non-destructive silence review JSON | CODE b70e2d7 |
+| 37 | Record detection threshold and candidate intervals | CODE dac6f8b |
+| 38 | Record proposed shortened duration and removed seconds | CODE dac6f8b |
+| 39 | Flag review required and quiet-speech risk | CODE dac6f8b |
+| 40 | Bind each optional output to original source SHA256 | CODE b70e2d7 |
+| 41 | Record exact optional output digest | CODE b70e2d7 |
+| 42 | Persist receipt after output creation | CODE b70e2d7 |
+| 43 | Verify and reuse recorded copy on resume | CODE b70e2d7 |
+| 44 | Preserve unrecorded interrupted files without adopting | CODE b70e2d7 |
+| 45 | Refuse unexpected manifest output names | CODE b70e2d7 |
+| 46 | Verify optional output before retrying minutes | CODE 85ebb8f / dac6f8b |
+| 47 | Include only recorded optional files in ZIP | CODE 85ebb8f |
+| 48 | Classify enhanced WAV in ZIP Audio | CODE c2dc292 |
+| 49 | Include known receipt hashes in pending archive | CODE 85ebb8f |
+| 50 | Guard standard WAV size limit for quality copy | CODE dac6f8b |
+| 51 | Guard standard WAV size limit for listening copy | CODE dac6f8b |
+| 52 | Add expandable advanced audio settings | CODE c2dc292 |
+| 53 | Add bilingual fixed/silence split selector | CODE c2dc292 |
+| 54 | Add bilingual noise reduction selector | CODE c2dc292 |
+| 55 | Add normalization opt-in checkbox | CODE c2dc292 |
+| 56 | Add silence review opt-in checkbox | CODE c2dc292 |
+| 57 | Wire new values into native job payload | CODE c2dc292 |
+| 58 | Warn about disk size and speech effects | CODE c2dc292 |
+| 59 | Translate labels, progress and result labels | CODE c2dc292 |
+| 60 | Expose only manifest-recorded optional files in native result index | CODE c2dc292 |
+| 61 | Restrict optional file opening to known recorded names | CODE c2dc292 |
+| 62 | Fix missing plain-text result button in browser allowlist | CODE c2dc292 |
+| 63 | Regenerate standalone preview from exact UI sources | CODE c2dc292 |
+| 64 | Add integration regression for default signature, invalid config | DONE test source 0913a34; run pending |
+| 65 | Add real FFmpeg optional output and ZIP test | DONE test source 0913a34; run pending |
+| 66 | Add mocked transcription original-input test | DONE test source 0913a34; run pending |
+| 67 | Add interrupted job recovery and tamper tests | DONE test source 0913a34; run pending |
+| 68 | Add low-disk and encoding interruption fault tests | DONE test source 0913a34; run pending |
+| 69 | Add bilingual bridge payload and results browser test | DONE test source 4d66fc2; run pending |
+| 70 | Add real synthetic timing and anti-phase stereo tests | DONE test source 118d6d8; run pending |
+| 71 | Wire browser-specific regression into standard CI | CODE dac6f8b |
+| 72 | Execute complete Windows engine and browser regression | RUN #46223889016 at cd3b364 |
+| 73 | Inspect terminal logs and repair demonstrated regressions | OPEN |
+| 74 | Measure actual human-voice intelligibility/noise reduction against independent reference | OPEN; no private audio |
+| 75 | Add reviewed interval selection and actual listening-copy integration | OPEN; JSON proposal only in app |
+| 76 | Validate long recording processing, disk/RIFF behavior, measured native filter performance | OPEN |
+| 77 | Prepare source-only PR and close phase 2 after final acceptance | OPEN |
+| 78 | Continue phase 3 participant/editor/player roadmap without reopening failed diarization automatically | OPEN |
+| 79 | Design interchangeable AI providers after earlier phase gates | OPEN; keep Ollama paused |
+| 80 | Complete native legal/security, physical installer/signing and public release acceptance | OPEN; separate explicit release authorization |
+
+## Safety and scope
+
+The enhanced WAV and silence-review JSON are optional outputs, generated separately from the existing original-based split/transcript. No automatic silence removal in GUI; the independent PCM listening-copy function remains a prototype. Normalization is sample-peak, not perceived-loudness or speech-quality certification. Original exporter still uses its original mono settings; the new quality copy preserves stereo. Denoising may harm quiet speech, and measured synthetic onset does not prove human speech accuracy. Default settings, original signature, Whisper, Ollama and version unchanged. Test environment uses Chocolatey FFmpeg, not exact shipped LGPL native build. Full regression in progress; do not merge yet. No changes to main or installed 1.0.1. Native release gate remains false.
+
+Evidence: branch feature/audio-quality-phase2, integration source cd3b36435baf9550119c92da431bb2b7b11c5c8a, [run #46223889016](https://github.com/kl4ne/meetingsplit/actions/runs/46223889016). Next verify logs, repair only concrete failure, then finish actual review/listening and human/long-audio acceptance before claiming phase 2 complete.

@@ -61,6 +61,7 @@ def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None, *, i
             root = 'RESULTADOS_COMPLETOS/'
             zipped.mkdir(root)
             directories = set()
+            written = set()
             for path in sorted(folder.iterdir()):
                 if cancel: cancel.check()
                 if included_names is not None and path.name not in included_names:
@@ -75,6 +76,9 @@ def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None, *, i
                         while chunk := source.read(1024*1024):
                             if cancel: cancel.check()
                             sink.write(chunk)
+                    written.add(path.name)
+            if included_names is not None and written != included_names:
+                raise ValueError('Selected ZIP members changed during packaging')
         if cancel: cancel.check()
         tmp.replace(target)
     finally:

@@ -1,3 +1,9 @@
+# Fase 5 — avisos nativos HTML y evidencia (29 nov. 2026)
+
+PR #27 postmerge 46243634381: 715 aprobadas, 2 omitidas. PR #28 CI 46243691608 auditoría aprobada, navegador activo al consultar. Rama feature/native-notice-collection: corrección 6cd80ac del recopilador para HTML/credits/attribution, hashes y omisiones explícitas; prueba d314221, CI 46243880281 en curso, registro e4e84a5. No se han recuperado los recibos privados originales ni acreditado licencias. Siguiente: validar e integrar PR #28 y recopilador, revisar evidencia real privada y solicitar autorización de versión/compilación antes del candidato. Sin compilación, activación, publicación ni modificación de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — admisión offline integrada y conciliación nativa en PR (29 nov. 2026)
 
 PR #27 fusionado e34454848fc7e22e9e0da2ff8b2dd9c202429335 tras CI 46243339728: 715 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46243634381 en curso. Conciliación offline de recibos nativos: 13 pruebas sintéticas aprobadas en 46243522667. PR #28 head cf85e8c2bca8a5acde968f3c5910ec33a370c628, CI 46243691608 en cola. Registros docs/SIGNED_UPDATE_CHECKPOINT.md y docs/NATIVE_SECURITY_REVIEW_1_0_1.md. Siguiente: comprobar CI #28 y fusionar si procede; cotejar recibos reales privados cuando estén disponibles y decidir candidato privado autorizado. Verificadores offline integrados, no actualizador operativo. Sin compilación, activación, publicación o cambio de instalación; release_allowed=false.

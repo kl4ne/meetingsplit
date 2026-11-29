@@ -1,3 +1,9 @@
+# Fase 5 — evidencia de licencia cuDNN, autorización pendiente (29 nov. 2026)
+
+Revisado acuerdo oficial cuDNN 9.1.0: permite redistribución condicional de DLL de runtime; falta probar origen del binario exacto y cumplimiento de términos. Registro 466c72f. No se obtuvo manifiesto de hashes del proveedor. CI postmerge #29 46244226934 completed/success al consultar. Siguiente decisión explícita del propietario: versión 1.0.2 y compilación privada. Sin autorización no cambiar versión ni generar paquete; release_allowed=false, actualizador deshabilitado y 1.0.1 intacta.
+
+---
+
 # Fase 5 — avisos integrados, candidato privado pendiente de autorización (29 nov. 2026)
 
 PR #29 fusionado 6faeb3d09c6a76a8620d3f8493876d1ad459f975 tras CI 46244006568: 729 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46244226934 en curso. PR #28 postmerge 46243977031: 728 aprobadas. Revisado procedimiento histórico privado y límites del CI público; documentación 8b92788 y 3649511. Próximo paso: confirmar explícitamente versión propuesta 1.0.2 y autorización para compilar candidato privado. No se modificó versión ni se compiló; recibos históricos inaccesibles, revisión legal/nativa y aceptación física pendientes. Preservar 1.0.1, actualizador deshabilitado y release_allowed=false.

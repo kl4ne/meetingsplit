@@ -15,3 +15,7 @@ Run 46264198481 success. 729 pruebas aprobadas, 2 omitidas; inventario de portab
 ## Confirmación de uso del propietario — 29 nov. 2026
 
 El propietario confirmó que acaba de probar MeetingSplit 1.0.2 y que le funciona todo muy bien. Se registra como valoración positiva de uso privado, no como aceptación formal de cada función: no detalló equipo, archivos, duración, GPU, pruebas individuales ni hashes. Preservar este candidato y respaldo 1.0.1; no repetir compilación ni modificar funcionalidades sin necesidad. Próximo trabajo, si se solicita: revisar recibos privados y documentar pruebas pendientes específicas. Mantener Ollama editorial/diarización pausados, actualizador deshabilitado, firma y revisión cualificada pendientes y release_allowed=false.
+
+## Confirmación adicional de NVIDIA — 29 nov. 2026
+
+El propietario informa que NVIDIA trabajó muy rápido y que todo funcionó perfectamente en su prueba de 1.0.2. Resultado positivo de uso real reportado por el propietario; no se aportaron tiempos medidos, modelo de GPU, registros de ejecución, duración del audio ni comparación controlada CPU/GPU. No equivale a certificación formal de rendimiento ni a aceptación de todos los controles de publicación. Preservar candidato, configuración y respaldo; no repetir compilación. release_allowed=false.

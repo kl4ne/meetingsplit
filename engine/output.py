@@ -1,5 +1,7 @@
 """Readable timecoded exports and deterministic local bundle packaging."""
 from __future__ import annotations
+import os
+import tempfile
 from pathlib import Path
 from zipfile import ZipFile, ZIP_STORED
 from .control import Cancellation
@@ -44,9 +46,12 @@ def _archive_path(path: Path) -> str:
 
 def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None) -> dict:
     """ZIP is stored (audio is already compressed), assembled with atomic replacement."""
-    tmp = target.with_suffix('.zip.partial')
+    # Create a unique file exclusively and write through its open descriptor.
+    # Never truncate a pre-existing predictable temporary path or its links.
+    fd, name = tempfile.mkstemp(prefix='.zip-', suffix='.partial', dir=target.parent)
+    tmp = Path(name)
     try:
-        with ZipFile(tmp, 'w', ZIP_STORED, allowZip64=True) as zipped:
+        with os.fdopen(fd, 'w+b') as staging, ZipFile(staging, 'w', ZIP_STORED, allowZip64=True) as zipped:
             root = 'RESULTADOS_COMPLETOS/'
             zipped.mkdir(root)
             directories = set()

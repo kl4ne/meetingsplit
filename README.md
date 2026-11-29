@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Windows development candidate · v0.8.18.** The public release and installer remain gated. See [current status](MASTER_STATUS.md).
+> **Windows source version · v1.0.1.** Audio splitting and local transcription are available, including both timestamped and plain-text exports. The Setup and portable packages were validated and delivered privately; public binary distribution and Ollama editorial acceptance remain gated. See the [1.0.1 integration record](docs/RELEASE_1_0_1.md).
 
 ---
 
@@ -36,7 +36,7 @@ MeetingSplit helps turn long recordings into manageable, verifiable information.
 1. **Import** a recording from your computer or a locally available file synced from iCloud Drive or Google Drive.
 2. **Split** it into AI-friendly segments using speech/silence boundaries, safety overlap, and coverage checks.
 3. **Transcribe locally** using Faster-Whisper, with optional NVIDIA GPU acceleration and a CPU fallback.
-4. **Export** audio parts, a timestamped transcript, subtitles, and structured prompts for ChatGPT or Gemini.
+4. **Export** audio parts, timestamped and plain-text transcripts, subtitles, and structured prompts for ChatGPT or Gemini.
 5. **Prepare a summary and/or minutes** using an optional locally running language model, or by taking the exported results to your existing AI subscriptions.
 
 MeetingSplit **does not require a cloud account for the audio processing engine**. Models may need to be downloaded on first use. Sending content to ChatGPT or Gemini is a separate, user-initiated action.
@@ -63,12 +63,12 @@ Version 0.8.6 enlarges typography two steps across the five screens in English a
 
 | Capability | Current source status |
 | --- | --- |
-| Native Windows interface (PySide6 + Qt WebEngine) | Implemented in source; native QA pending |
+| Native Windows interface (PySide6 + Qt WebEngine) | Windows 1.0.1 packaged UI smoke test passed; see integration record |
 | English interface by default, switchable to Spanish | Implemented; browser/UI tests completed |
 | Independent screens and permanent developer credit | Implemented; browser/UI tests completed |
 | Import MP3, M4A, WAV and other FFmpeg-supported formats | Implemented; format-dependent validation pending |
 | Silence-aware splitting, bounded overlap and coverage manifest | Implemented; engine tests completed |
-| Local transcription with Faster-Whisper | Actual ASUS short synthetic GPU/CPU EN/ES tests passed; frozen/long QA pending |
+| Local transcription with Faster-Whisper | 1.0.1 frozen CPU transcription passed on synthetic speech; exact GPU/long-transcription acceptance pending |
 | TXT, JSON, SRT, audio chunks and ZIP export | Implemented; integration tests completed |
 | Optional local summary / meeting minutes via Ollama | Integrated; quality validation pending |
 | ChatGPT/Gemini preparation and prompts | Implemented; **no direct paid-plan API assumption** |
@@ -191,13 +191,13 @@ MeetingSplit es una aplicación de escritorio para **Windows 11** que divide gra
 
 ### ¿Ya puedo instalarlo?
 
-**La versión de desarrollo en Windows es 0.8.18.** La minuta local usa `qwen3.5:9b` y se presenta sin tablas ni marcas de tiempo. La transcripción y el JSON conservan las referencias. El ZIP de la reunión agrupa los resultados en una sola carpeta `RESULTADOS_COMPLETOS`.
+**La versión de código para Windows es 1.0.1; Setup y portable se entregaron en privado.** Para dividir y transcribir sin Ollama, deja desmarcada la minuta automática local. La minuta local usa `qwen3.5:9b` y se presenta sin tablas ni marcas de tiempo. La transcripción completa y el JSON conservan las referencias; el TXT adicional sin marcas conserva los números pronunciados. El ZIP de la reunión agrupa los resultados en una sola carpeta `RESULTADOS_COMPLETOS`.
 
 ### Compilación y estado de la minuta
 
 El flujo [Windows build](https://github.com/kl4ne/meetingsplit/actions/workflows/windows-build.yml) ejecuta pruebas automatizadas. La opción manual de portable para QA compila el ZIP completo, verifica el ejecutable extraído y publica el artefacto con su SHA-256.
 
-La 0.8.18 usa Qwen3.5 9B para las minutas locales. La prueba larga con 27B se detuvo al cambiar de modelo. La duración y la calidad de la 0.8.18 se verifican con las mismas regresiones de avisos, acuerdos y recuperación antes de entregar el portátil.
+La 0.8.18 usa Qwen3.5 9B para las minutas locales. La prueba larga con 27B se detuvo al cambiar de modelo. La 0.8.19 incorpora mejoras de clasificación, conservación de citas, plazos y presentación; sigue pendiente la aceptación editorial completa y la prueba del portable exacto en ASUS.
 
 ### Privacidad
 
@@ -219,7 +219,7 @@ This project depends on software with **separate licenses** (including Qt/PySide
 
 **Designed & Developed by Roberto S. Macfie**
 
-<sub>MeetingSplit · Independent Windows desktop software · Private Windows portable v0.8.18</sub>
+<sub>MeetingSplit · Independent Windows desktop software · Windows source v1.0.1</sub>
 
 </div>
 

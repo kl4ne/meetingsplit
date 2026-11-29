@@ -1,6 +1,6 @@
 {
   "release_allowed": false,
-  "version_policy": "0.8.18 identifies private Windows portable QA only; no public release, tag or installer delivery",
+  "version_policy": "1.0.1 is an owner-only Windows candidate; preserve verified 1.0.0. No public release, tag or package upload. Keep Ollama optional and unchanged.",
   "required": {
     "asus_gpu_real_speech": false,
     "frozen_app_gpu_and_ollama_on_asus": false,

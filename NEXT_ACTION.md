@@ -1,3 +1,9 @@
+# Estado vigente — 1.0.1
+
+Consultar el [registro 1.0.1](docs/RELEASE_1_0_1.md). No hay tarea editorial activa ni publicación de binarios aprobada. Los pasos de abajo son criterios pendientes de distribución general o registros históricos; no impiden integrar el código fuente 1.0.1.
+
+---
+
 ## Next action after successful pinned main tests-only CI
 
 1. Assemble exact Qt WebEngine/Chromium and bundled cuDNN third-party

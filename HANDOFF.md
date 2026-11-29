@@ -1,3 +1,9 @@
+# Fase 5 — comparación de inventarios nativos 1.0.1/1.0.2 (29 nov. 2026)
+
+Revisión de logs exactos completa en docs/NATIVE_SECURITY_REVIEW_1_0_2.md, commit 290c3b6: 700→830 archivos, 213→239 nativos, 130 rutas añadidas/0 retiradas, 4 sin coincidencia y 1 GPU vendor en ambos. Identificadas familias QtMultimedia/FFmpeg, lxml, Pillow y charset-normalizer; WebEngine/Chromium y versiones de runtime registradas. No confundir rutas con hashes ni identificación con revisión cualificada. Siguiente: cierre de evidencia disponible y lista de aceptación restante; recibos reales cifrados inaccesibles desde chat, no repetir build. Postmerge #30 46268210779 activo. Sin cambio de código ni instalación; release_allowed=false.
+
+---
+
 # Fase 5 — versión 1.0.2 consolidada (29 nov. 2026)
 
 PR #30 fusionado 8ec20a2a2b7aec38e7cda4bf9517b2da36045501, CI 46267898291: 729 aprobadas, 2 omitidas, 17 interfaz, 10 comprobaciones de versión, auditoría aprobada; postmerge 46268210779 en curso. Comparación fuente congelada ab3f916 vs main: solo cinco Markdown adicionales; versión y código coinciden. Guía ES completada; matriz docs/PRIVATE_1_0_2_COMPLETION.md actualizada. Siguiente: revisar evidencia concreta pendiente y preparar cierre privado, sin recompilar ni tocar instalación. Recibos exactos siguen inaccesibles desde chat; motivos individuales de dos skips no documentados por pytest -q. Actualizador deshabilitado, release_allowed=false.

@@ -1,4 +1,4 @@
-// MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
+// MeetingSplit v1.0.2 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
   'Actualizaciones de MeetingSplit':'MeetingSplit updates',
@@ -73,7 +73,7 @@ window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
   "ARCHIVOS EN TU EQUIPO": "FILES STAY ON YOUR PC",
   "Privacidad por diseño. Tus grabaciones no se envían a servidores.": "Private by design. Your recordings never leave your device.",
   "PROCESAMIENTO LOCAL": "LOCAL PROCESSING",
-  "EDICIÓN PRIVADA · v1.0.1": "PRIVATE EDITION · v1.0.1",
+  "EDICIÓN PRIVADA · v1.0.2": "PRIVATE EDITION · v1.0.2",
   "TU VOZ. TU INFORMACIÓN. TU CONTROL.": "YOUR VOICE. YOUR DATA. YOUR CONTROL.",
   "Cada palabra cuenta.": "Every word matters.",
   "Cada decisión permanece.": "Every decision stays.",

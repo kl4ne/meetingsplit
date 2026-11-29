@@ -2,7 +2,7 @@
 setlocal
 cd /d "%~dp0\.."
 echo.
-echo MEETINGSPLIT 1.0.1 - Preparar entorno local de desarrollo
+echo MEETINGSPLIT 1.0.2 - Preparar entorno local de desarrollo
 where py >NUL 2>NUL
 if errorlevel 1 (
   echo Se requiere el lanzador Python y Python 3.14.10 x64.

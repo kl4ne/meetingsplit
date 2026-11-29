@@ -4,7 +4,7 @@
 
 # MeetingSplit
 
-### Windows v1.0.1
+### Windows v1.0.2 — private candidate source
 
 **A premium, privacy-first Windows application for intelligent audio splitting, local transcription, and structured meeting notes.**
 
@@ -15,7 +15,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Current version on `main`: v1.0.1.** Audio splitting and local transcription are available, including both timestamped and plain-text exports. The Setup and portable packages were validated and delivered privately; public binary distribution and Ollama editorial acceptance remain gated. See the [1.0.1 integration record](docs/RELEASE_1_0_1.md).
+> **Private candidate source: v1.0.2; the previously delivered 1.0.1 remains the verified baseline.** Audio splitting and local transcription are available, including both timestamped and plain-text exports. The Setup and portable packages were validated and delivered privately; public binary distribution and Ollama editorial acceptance remain gated. See the [1.0.1 integration record](docs/RELEASE_1_0_1.md).
 
 ---
 
@@ -183,7 +183,7 @@ MeetingSplit es una aplicación de escritorio para **Windows 11** que divide gra
 
 ### ¿Ya puedo instalarlo?
 
-**La versión de código para Windows es 1.0.1; Setup y portable se entregaron en privado.** Para dividir y transcribir sin Ollama, deja desmarcada la minuta automática local. La minuta local usa `qwen3.5:9b` y se presenta sin tablas ni marcas de tiempo. La transcripción completa y el JSON conservan las referencias; el TXT adicional sin marcas conserva los números pronunciados. El ZIP de la reunión agrupa los resultados en una sola carpeta `RESULTADOS_COMPLETOS`.
+**Candidato de código Windows 1.0.2; Setup y portable 1.0.1 fueron entregados en privado.** Para dividir y transcribir sin Ollama, deja desmarcada la minuta automática local. La minuta local usa `qwen3.5:9b` y se presenta sin tablas ni marcas de tiempo. La transcripción completa y el JSON conservan las referencias; el TXT adicional sin marcas conserva los números pronunciados. El ZIP de la reunión agrupa los resultados en una sola carpeta `RESULTADOS_COMPLETOS`.
 
 ### Compilación y estado de la minuta
 
@@ -211,7 +211,7 @@ This project depends on software with **separate licenses** (including Qt/PySide
 
 **Designed & Developed by Roberto S. Macfie**
 
-<sub>MeetingSplit · Independent Windows desktop software · Windows source v1.0.1</sub>
+<sub>MeetingSplit · Independent Windows desktop software · Windows source v1.0.2 (candidate)</sub>
 
 </div>
 

@@ -64,3 +64,79 @@ def test_real_hklm_write_flush_readback(monkeypatch):
     with pytest.raises(FileNotFoundError):
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path, 0, winreg.KEY_READ | view):
             pass
+
+
+@pytest.mark.skipif(os.name != 'nt' or os.environ.get('MEETINGSPLIT_REAL_REGISTRY_QA') != '1',
+                    reason='Explicit isolated Windows QA only')
+def test_real_hklm_standard_user_permissions(monkeypatch):
+    """Use a restricted impersonation token, not an account or password."""
+    import ctypes
+    from ctypes import wintypes
+    import winreg
+    assert os.environ.get('GITHUB_ACTIONS') == 'true'
+    assert os.environ.get('RUNNER_ENVIRONMENT') == 'github-hosted'
+    adv = ctypes.WinDLL('advapi32', use_last_error=True)
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    handle = wintypes.HANDLE
+    dword = wintypes.DWORD
+    class SidAndAttributes(ctypes.Structure):
+        _fields_ = [('Sid', ctypes.c_void_p), ('Attributes', dword)]
+    adv.OpenProcessToken.argtypes = [handle, dword, ctypes.POINTER(handle)]
+    adv.OpenProcessToken.restype = wintypes.BOOL
+    adv.CreateWellKnownSid.argtypes = [ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(dword)]
+    adv.CreateWellKnownSid.restype = wintypes.BOOL
+    adv.CreateRestrictedToken.argtypes = [
+        handle, dword, dword, ctypes.POINTER(SidAndAttributes),
+        dword, ctypes.c_void_p, dword, ctypes.c_void_p, ctypes.POINTER(handle)]
+    adv.CreateRestrictedToken.restype = wintypes.BOOL
+    adv.ImpersonateLoggedOnUser.argtypes = [handle]
+    adv.ImpersonateLoggedOnUser.restype = wintypes.BOOL
+    adv.RevertToSelf.argtypes = []
+    adv.RevertToSelf.restype = wintypes.BOOL
+    kernel.GetCurrentProcess.argtypes = []
+    kernel.GetCurrentProcess.restype = handle
+    kernel.CloseHandle.argtypes = [handle]
+    kernel.CloseHandle.restype = wintypes.BOOL
+    def check(result):
+        if not result:
+            raise ctypes.WinError(ctypes.get_last_error())
+    path = r'SOFTWARE\MeetingSplit-QA-' + uuid.uuid4().hex
+    monkeypatch.setattr(anchor, 'KEY', path)
+    view = winreg.KEY_WOW64_64KEY
+    initial = dict(schema=1, product='MeetingSplit', platform='windows-x64',
+                   version='1.0.1', sequence=1)
+    original = handle()
+    restricted = handle()
+    sid = ctypes.create_string_buffer(68)
+    size = dword(len(sid))
+    # WinBuiltinAdministratorsSid (26); disable administrator group and
+    # remove privileges. This models a non-admin token, not a new user login.
+    check(adv.CreateWellKnownSid(26, None, sid, ctypes.byref(size)))
+    disable = SidAndAttributes(ctypes.cast(sid, ctypes.c_void_p), 0)
+    try:
+        check(adv.OpenProcessToken(kernel.GetCurrentProcess(), 0x0002 | 0x0008, ctypes.byref(original)))
+        check(adv.CreateRestrictedToken(original, 1, 1, ctypes.byref(disable),
+                                        0, None, 0, None, ctypes.byref(restricted)))
+        with winreg.CreateKeyEx(winreg.HKEY_LOCAL_MACHINE, path, 0,
+                                winreg.KEY_READ | winreg.KEY_WRITE | view) as key:
+            winreg.SetValueEx(key, anchor.VALUE, 0, winreg.REG_SZ, json.dumps(initial))
+            winreg.FlushKey(key)
+        check(adv.ImpersonateLoggedOnUser(restricted))
+        try:
+            assert anchor.read_machine_floor() == {'version': '1.0.1', 'sequence': 1}
+            for right in (winreg.KEY_SET_VALUE, winreg.KEY_CREATE_SUB_KEY,
+                          0x00010000, 0x00040000, 0x00080000):
+                with pytest.raises(PermissionError):
+                    with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path, 0, right | view):
+                        pass
+        finally:
+            check(adv.RevertToSelf())
+    finally:
+        if restricted:
+            kernel.CloseHandle(restricted)
+        if original:
+            kernel.CloseHandle(original)
+        try:
+            winreg.DeleteKeyEx(winreg.HKEY_LOCAL_MACHINE, path, view, 0)
+        except FileNotFoundError:
+            pass

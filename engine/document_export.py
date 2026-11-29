@@ -105,40 +105,69 @@ def write_docx(path,title,meta,blocks,task):
 
 
 def write_pdf(path,title,meta,blocks,task):
-    """Use existing QtGui PDF writer; text only, never interpret user HTML."""
-    from PySide6.QtCore import QMarginsF
+    """Render paginated Unicode text using a dedicated local Qt PDF paint device."""
+    from PySide6.QtCore import QMarginsF, QPointF
     from PySide6.QtGui import (QGuiApplication,QPdfWriter,QPageSize,QPageLayout,
-                               QTextDocument,QTextCursor,QTextCharFormat,QTextBlockFormat,
-                               QFont,QColor)
+                               QPainter,QTextLayout,QTextOption,QFont,QColor,QPagedPaintDevice)
     if QGuiApplication.instance() is None:
         raise RuntimeError('PDF export needs the desktop Qt application')
     writer=QPdfWriter(str(path))
     writer.setCreator('MeetingSplit')
     writer.setTitle(title)
-    writer.setResolution(96)
+    writer.setPdfVersion(QPagedPaintDevice.PdfVersion.PdfVersion_1_4)
+    writer.setResolution(72)
     if not writer.setPageSize(QPageSize(QPageSize.PageSizeId.Letter)):
         raise RuntimeError('Cannot configure PDF paper')
     if not writer.setPageMargins(QMarginsF(19.05,19.05,19.05,19.05),QPageLayout.Unit.Millimeter):
         raise RuntimeError('Cannot configure PDF margins')
-    doc=QTextDocument()
-    doc.setDefaultFont(QFont('Arial',11))
-    cursor=QTextCursor(doc)
-    for index,(text,kind) in enumerate([(title,'title'),(meta,'meta')]+[(line,'body') for line in blocks]):
+    painter=QPainter()
+    if not painter.begin(writer):
+        raise RuntimeError('Cannot start PDF painter')
+    try:
+        width,height=painter.viewport().width()-8,painter.viewport().height()-8
+        if width<=0 or height<=0:
+            raise RuntimeError('Invalid PDF drawing area')
+        y=4.
+        for text,kind in [(title,'title'),(meta,'meta')]+[(line,'body') for line in blocks]:
+            task.check()
+            font=QFont('Arial')
+            font.setPointSizeF({'title':18.,'meta':10.,'body':11.}[kind])
+            font.setBold(kind=='title')
+            painter.setFont(font)
+            painter.setPen(QColor({'title':'#203951','meta':'#4D6072','body':'#202020'}[kind]))
+            # Each QTextLayout line is positioned independently so a paragraph
+            # longer than a page can continue without clipping.
+            import re
+            for line_text in re.split(r'\r\n|\r|\n',text):
+                layout=QTextLayout(line_text,font,writer)
+                options=QTextOption()
+                options.setWrapMode(QTextOption.WrapMode.WrapAtWordBoundaryOrAnywhere)
+                layout.setTextOption(options)
+                layout.beginLayout()
+                lines=[]
+                while True:
+                    line=layout.createLine()
+                    if not line.isValid():break
+                    line.setLineWidth(width)
+                    line.setPosition(QPointF(0,0))
+                    lines.append(line)
+                layout.endLayout()
+                if not lines:
+                    y+=font.pointSizeF()*1.3
+                for line in lines:
+                    task.check()
+                    line_height=max(line.height(),font.pointSizeF()*1.25)
+                    if y+line_height>height:
+                        if not writer.newPage():
+                            raise RuntimeError('Cannot create next PDF page')
+                        y=4.
+                    line.draw(painter,QPointF(4,y))
+                    y+=line_height
+            y+={'title':8.,'meta':12.,'body':6.}[kind]
         task.check()
-        block=QTextBlockFormat()
-        block.setBottomMargin({'title':8,'meta':12,'body':6}[kind])
-        if index:
-            cursor.insertBlock(block)
-        else:
-            cursor.setBlockFormat(block)
-        char=QTextCharFormat()
-        char.setFontPointSize({'title':18,'meta':10,'body':11}[kind])
-        char.setForeground(QColor({'title':'#203951','meta':'#4D6072','body':'#202020'}[kind]))
-        if kind=='title':
-            char.setFontWeight(QFont.Weight.Bold)
-        cursor.insertText(text,char)
-    task.check()
-    doc.print_(writer)
+    finally:
+        painter.end()
+    del painter
     del writer
     task.check()
     with Path(path).open('rb') as stream:

@@ -1,0 +1,171 @@
+"""Native bilingual transcript editor. Manual edits only; never writes directly."""
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
+    QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QVBoxLayout,
+)
+
+from engine.transcript_editor import load_revision_snapshot, apply_manual_edits
+
+
+def stamp(seconds):
+    ms=round(seconds*1000)
+    h,ms=divmod(ms,3600000)
+    m,ms=divmod(ms,60000)
+    s,ms=divmod(ms,1000)
+    return f'{h:02}:{m:02}:{s:02}.{ms:03}'
+
+
+class TranscriptDialog(QDialog):
+    def __init__(self, folder, original, revisions, tr, parent=None):
+        super().__init__(parent)
+        self.folder=folder
+        self.original=original
+        self.snapshot=original
+        self.tr=tr
+        self.changes={}
+        self.revision_index=0
+        self.setWindowTitle(tr('Transcript editor','Editor de transcripciones'))
+        self.resize(900,660)
+        layout=QVBoxLayout(self)
+        note=QLabel(tr('Edit text manually. Timestamps and original files stay unchanged. Saving creates a separate revision; existing minutes and ZIP are not updated.',
+            'Corrige el texto manualmente. Las marcas de tiempo y los archivos originales no cambian. Guardar crea una revisión independiente; la minuta y el ZIP existentes no se actualizan.'))
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        row=QHBoxLayout()
+        row.addWidget(QLabel(tr('Version','Versión')))
+        self.versions=QComboBox()
+        self.versions.addItem(tr('Original transcript','Transcripción original'),None)
+        for name in revisions:
+            self.versions.addItem(name,name)
+        row.addWidget(self.versions,1)
+        layout.addLayout(row)
+        self.search=QLineEdit()
+        self.search.setPlaceholderText(tr('Find text or timestamp','Buscar texto o marca de tiempo'))
+        layout.addWidget(self.search)
+        self.rows=QListWidget()
+        layout.addWidget(self.rows,1)
+        self.position=QLabel()
+        layout.addWidget(self.position)
+        self.editor=QLineEdit()
+        self.editor.setPlaceholderText(tr('Select a segment to edit','Selecciona un segmento para editar'))
+        self.editor.setEnabled(False)
+        layout.addWidget(self.editor)
+        self.count=QLabel()
+        layout.addWidget(self.count)
+        self.buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Save|QDialogButtonBox.StandardButton.Cancel)
+        self.save_button=self.buttons.button(QDialogButtonBox.StandardButton.Save)
+        self.save_button.setText(tr('Save new revision','Guardar nueva revisión'))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr('Cancel','Cancelar'))
+        self.buttons.accepted.connect(self.accept_checked)
+        self.buttons.rejected.connect(self.reject)
+        layout.addWidget(self.buttons)
+        self.versions.currentIndexChanged.connect(self.switch_revision)
+        self.search.textChanged.connect(self.filter_rows)
+        self.rows.currentItemChanged.connect(self.select_row)
+        self.editor.textEdited.connect(self.edit_row)
+        self.populate()
+
+    def edits(self):
+        return [{'index':i,'text':v} for i,v in sorted(self.changes.items())]
+
+    def label(self,i):
+        row=self.snapshot['segments'][i]
+        text=self.changes.get(i,row['text'])
+        return f'[{stamp(row["start"])}] {text}'
+
+    def populate(self):
+        self.rows.clear()
+        for i,row in enumerate(self.snapshot['segments']):
+            item=QListWidgetItem(self.label(i))
+            item.setData(Qt.ItemDataRole.UserRole,i)
+            self.rows.addItem(item)
+        self.filter_rows(self.search.text())
+        self.update_count()
+
+    def filter_rows(self,query):
+        query=query.casefold().strip()
+        first=None
+        for i in range(self.rows.count()):
+            item=self.rows.item(i)
+            show=not query or query in item.text().casefold()
+            item.setHidden(not show)
+            if show and first is None:
+                first=item
+        current=self.rows.currentItem()
+        if current is None or current.isHidden():
+            self.rows.setCurrentItem(first)
+        if first is None:
+            self.rows.setCurrentRow(-1)
+            self.select_row(None,None)
+
+    def select_row(self,current,previous):
+        self.editor.setEnabled(current is not None)
+        if current is None:
+            self.editor.clear()
+            self.position.clear()
+            return
+        i=current.data(Qt.ItemDataRole.UserRole)
+        row=self.snapshot['segments'][i]
+        self.editor.setText(self.changes.get(i,row['text']))
+        self.position.setText(f'{stamp(row["start"])} – {stamp(row["end"])}')
+
+    def edit_row(self,text):
+        item=self.rows.currentItem()
+        if item is None:
+            return
+        i=item.data(Qt.ItemDataRole.UserRole)
+        if text==self.snapshot['segments'][i]['text']:
+            self.changes.pop(i,None)
+        else:
+            self.changes[i]=text
+        item.setText(self.label(i))
+        self.update_count()
+
+    def update_count(self):
+        self.count.setText(self.tr('Changed segments: ','Segmentos modificados: ')+str(len(self.changes)))
+        self.save_button.setEnabled(bool(self.changes))
+
+    def confirm_discard(self):
+        if not self.changes:
+            return True
+        return QMessageBox.question(self,self.tr('Unsaved corrections','Correcciones sin guardar'),
+            self.tr('Discard unsaved corrections?','¿Descartar las correcciones sin guardar?'),
+            QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes
+
+    def switch_revision(self,index):
+        if index==self.revision_index:
+            return
+        try:
+            if not self.confirm_discard():
+                raise InterruptedError()
+            name=self.versions.itemData(index)
+            snapshot=(self.original if name is None else
+                      load_revision_snapshot(self.folder,name,original=self.original))
+        except InterruptedError:
+            snapshot=None
+        except Exception as exc:
+            QMessageBox.warning(self,self.tr('Cannot reopen revision','No se pudo abrir la revisión'),str(exc))
+            snapshot=None
+        if snapshot is None:
+            previous=self.versions.blockSignals(True)
+            self.versions.setCurrentIndex(self.revision_index)
+            self.versions.blockSignals(previous)
+            return
+        self.revision_index=index
+        self.snapshot=snapshot
+        self.changes.clear()
+        self.populate()
+
+    def accept_checked(self):
+        try:
+            apply_manual_edits(self.snapshot['segments'],self.edits())
+        except ValueError as exc:
+            QMessageBox.warning(self,self.tr('Check corrections','Revisa las correcciones'),str(exc))
+            return
+        super().accept()
+
+    def reject(self):
+        if self.confirm_discard():
+            super().reject()

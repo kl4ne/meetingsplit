@@ -1,0 +1,38 @@
+name: Persistent batch processing QA
+on:
+  push:
+    branches: [feature/batch-processing]
+    paths: ['.github/workflows/batch-processing-qa.yml']
+permissions:
+  contents: read
+jobs:
+  batch:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install test dependencies and FFmpeg
+        shell: pwsh
+        run: |
+          python -m pip install "pytest>=8,<10"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          choco install ffmpeg --yes --no-progress
+          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg setup failed' }
+          $root = Join-Path $env:ChocolateyInstall 'lib/ffmpeg'
+          foreach ($name in @('ffmpeg.exe','ffprobe.exe')) {
+            $file = Get-ChildItem -Path $root -Recurse -File -Filter $name | Select-Object -First 1 -ExpandProperty FullName
+            if (-not $file) { throw "Missing $name" }
+            New-Item -ItemType Directory -Force bin | Out-Null
+            Copy-Item -LiteralPath $file -Destination (Join-Path bin $name) -Force
+          }
+      - name: Verify batch recovery and real three-recording split
+        shell: pwsh
+        run: |
+          $env:Path = "$(Get-Location)\bin;$env:Path"
+          python -m pytest -q -rs tests/test_batch_processing.py tests/test_job_archive_integrity.py

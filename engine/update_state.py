@@ -8,13 +8,15 @@ from __future__ import annotations
 import base64
 from datetime import datetime,timezone
 import json
+import os
+import tempfile
 from pathlib import Path
 import stat
 
 from .update_verifier import verify_manifest,_version,_unique,MAX_MANIFEST_BYTES
 
 STATE='update-state.json'
-MAX_STATE=65536
+MAX_STATE=131072
 
 
 def _unsafe(path):
@@ -27,7 +29,14 @@ def _root(root):
     path=Path(root)
     if _unsafe(path) or not path.is_dir():
         raise ValueError('Unsafe update state directory')
-    return validate_local_folder(path)
+    for parent in path.absolute().parents:
+        if _unsafe(parent):
+            raise ValueError('Reparse point in update state path')
+    root=validate_local_folder(path)
+    lock=root/'.job.lock'
+    if (lock.exists() or lock.is_symlink()) and (_unsafe(lock) or not lock.is_file() or lock.stat().st_nlink!=1):
+        raise ValueError('Unsafe update lock')
+    return root
 
 
 def _identity(version,sequence):
@@ -43,7 +52,10 @@ def _read(root):
         raise ValueError('Update state missing; trusted recovery required')
     if _unsafe(path) or not path.is_file() or path.stat().st_size>MAX_STATE:
         raise ValueError('Unsafe update state')
-    state=json.loads(path.read_text(encoding='utf-8'),object_pairs_hook=_unique)
+    if path.stat().st_nlink!=1:
+        raise ValueError('Unsafe linked update state')
+    from .update_dpapi import unseal
+    state=json.loads(unseal(path.read_bytes()).decode('utf-8'),object_pairs_hook=_unique)
     if not isinstance(state,dict) or set(state)!={'schema','installed','pending'} or type(state['schema']) is not int or state['schema']!=1:
         raise ValueError('Invalid update state')
     installed=state['installed']
@@ -60,8 +72,21 @@ def _read(root):
 
 
 def _write(root,state):
-    from .job import _write_json
-    _write_json(root/STATE,state)
+    from .update_dpapi import seal
+    path=root/STATE
+    if (path.exists() or path.is_symlink()) and (_unsafe(path) or not path.is_file() or path.stat().st_nlink!=1):
+        raise ValueError('Unsafe update state destination')
+    data=seal(json.dumps(state,ensure_ascii=True,separators=(',',':')).encode('utf-8'))
+    if len(data)>MAX_STATE:
+        raise ValueError('Protected update state exceeds size limit')
+    fd,name=tempfile.mkstemp(prefix='.state-',suffix='.partial',dir=root)
+    temp=Path(name)
+    try:
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(data);stream.flush();os.fsync(stream.fileno())
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def initialize_state(root,*,installed_version,installed_sequence,explicit_provisioning):

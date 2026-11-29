@@ -148,3 +148,28 @@ def test_real_split_batch_and_repeat(queue):
     assert all((queue.parent/e['folder']/'RESULTADOS_COMPLETOS.zip').is_file() for e in entries)
     assert batch.run_batch(queue,queue.parent,lambda *_:None)['status']=='complete'
     assert len(list(queue.parent.glob('MeetingSplit-batch-*')))==3
+
+
+def test_queue_browser_and_result_revalidation(queue,simulated_job):
+    assert batch.list_batches(queue.parent)['queues'][0]['complete']==0
+    with pytest.raises(ValueError,match='verified completed'):
+        batch.open_batch_result(queue.parent,queue.name,1)
+    batch.run_batch(queue,queue.parent,lambda *_:None)
+    assert batch.list_batches(queue.parent)['queues'][0]['complete']==3
+    folder=batch.open_batch_result(queue.parent,queue.name,1)
+    (folder/'parte_01.wav').write_bytes(b'changed')
+    with pytest.raises(ValueError,match='Checkpoint integrity'):
+        batch.open_batch_result(queue.parent,queue.name,1)
+    with pytest.raises(ValueError,match='Invalid queue identifier'):
+        batch.inspect_batch(queue.parent,'../other')
+
+
+def test_corrupt_queue_and_orphan_result_are_not_adopted(queue,simulated_job):
+    first=ledger(queue)['entries'][0]
+    orphan=queue.parent/first['folder']
+    orphan.mkdir()
+    result=batch.run_batch(queue,queue.parent,lambda *_:None)
+    assert result['entries'][0]['status']=='failed'
+    assert orphan.is_dir() and not list(orphan.iterdir())
+    (queue/'queue.json').write_text('{bad json',encoding='utf-8')
+    assert batch.list_batches(queue.parent)=={'queues':[],'skipped':1}

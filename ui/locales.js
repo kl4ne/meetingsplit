@@ -1,6 +1,7 @@
 // MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  'HISTORIAL DE REUNIONES':'MEETING HISTORY',
   "EDITAR TRANSCRIPCIÓN": "EDIT TRANSCRIPT",
   "Transcripción con marcas (JSON)": "Timestamped transcript (JSON)",
   "Verificando transcripción original": "Verifying original transcript",

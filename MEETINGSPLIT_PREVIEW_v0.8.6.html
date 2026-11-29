@@ -362,7 +362,7 @@
       </section>
       <section class="screen" id="view-results" data-view="results" aria-labelledby="results-title" hidden>
         <div class="screen-intro"><div><p class="eyebrow ink">04 / ENTREGA Y EXPORTACIÓN</p><h1 id="results-title">Tus <em>resultados.</em></h1><p>Transcripciones con tiempos, fragmentos numerados y documentos de seguimiento.</p></div><span class="step-count">ARCHIVO LOCAL</span></div>
-        <div class="results-layout surface-card"><div class="result-emblem">▤</div><div class="result-eyebrow" id="result-eyebrow">TODAVÍA NO HAY UNA REUNIÓN PROCESADA</div><h2 id="result-heading">Tu información,<br><em>organizada con claridad.</em></h2><p id="result-description">Cuando termine una reunión, podrás abrir la carpeta elegida y consultar los archivos generados sin salir de MeetingSplit.</p><div class="results-path" id="result-path" hidden></div><p id="result-device" class="run-note" hidden></p><p id="result-minutes-status" role="status" hidden></p><button type="button" id="retry-minutes" class="text-button" hidden>REINTENTAR MINUTA LOCAL</button><div class="result-files" id="result-files" hidden></div><button type="button" id="edit-transcript" class="outline-cta full" hidden>EDITAR TRANSCRIPCIÓN</button><button type="button" id="review-silences" class="outline-cta full" hidden>CREAR COPIA DE ESCUCHA REVISADA</button><p class="run-note" id="listening-note" hidden>Solo WAV PCM mono o estéreo original. Los intervalos revisados se guardan en una carpeta separada; el ZIP original no cambia.</p><button type="button" id="results-open-zip" class="gold-button" hidden>ABRIR ZIP ORGANIZADO</button><button type="button" id="results-open-folder" class="text-button" hidden>ABRIR CARPETA DE TRABAJO</button><button type="button" id="results-new" data-go="import" class="text-button">PREPARAR UNA REUNIÓN ↗</button></div>
+        <div class="results-layout surface-card"><div class="result-emblem">▤</div><div class="result-eyebrow" id="result-eyebrow">TODAVÍA NO HAY UNA REUNIÓN PROCESADA</div><h2 id="result-heading">Tu información,<br><em>organizada con claridad.</em></h2><p id="result-description">Cuando termine una reunión, podrás abrir la carpeta elegida y consultar los archivos generados sin salir de MeetingSplit.</p><div class="results-path" id="result-path" hidden></div><p id="result-device" class="run-note" hidden></p><p id="result-minutes-status" role="status" hidden></p><button type="button" id="retry-minutes" class="text-button" hidden>REINTENTAR MINUTA LOCAL</button><div class="result-files" id="result-files" hidden></div><button type="button" id="edit-transcript" class="outline-cta full" hidden>EDITAR TRANSCRIPCIÓN</button><button type="button" id="review-silences" class="outline-cta full" hidden>CREAR COPIA DE ESCUCHA REVISADA</button><p class="run-note" id="listening-note" hidden>Solo WAV PCM mono o estéreo original. Los intervalos revisados se guardan en una carpeta separada; el ZIP original no cambia.</p><button type="button" id="results-open-zip" class="gold-button" hidden>ABRIR ZIP ORGANIZADO</button><button type="button" id="results-open-folder" class="text-button" hidden>ABRIR CARPETA DE TRABAJO</button><button type="button" id="meeting-history" class="outline-cta full">HISTORIAL DE REUNIONES</button><button type="button" id="results-new" data-go="import" class="text-button">PREPARAR UNA REUNIÓN ↗</button></div>
       </section>
     </main>
     <div class="bottomline"><span>MEETINGSPLIT <b>·</b> PRIVATE AUDIO STUDIO</span><div class="credit-stack"><span class="developer-signature" id="developer-signature">Designed &amp; Developed by <span id="developer-name">Roberto S. Macfie</span></span><span class="copyright-line" id="copyright-line">© 2026 Roberto S. Macfie. All rights reserved.</span></div></div>
@@ -372,6 +372,7 @@
 <script>// MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  'HISTORIAL DE REUNIONES':'MEETING HISTORY',
   "EDITAR TRANSCRIPCIÓN": "EDIT TRANSCRIPT",
   "Transcripción con marcas (JSON)": "Timestamped transcript (JSON)",
   "Verificando transcripción original": "Verifying original transcript",
@@ -792,6 +793,7 @@ el('results-open-zip').addEventListener('click',()=>{
   if(bridge && resultPath) bridge.openOutputFile('RESULTADOS_COMPLETOS.zip');
 });
 el('results-open-folder').addEventListener('click',openFolder);
+el('meeting-history').addEventListener('click',()=>{if(!working && bridge && typeof bridge.openMeetingHistory==='function')bridge.openMeetingHistory();});
 
 function finished(){
   working=false;
@@ -929,6 +931,11 @@ if(typeof QWebChannel!=='undefined' && typeof qt!=='undefined' && qt.webChannelT
     bridge=channel.objects.desktop;
     bridge.fileSelected.connect(function(path){
       chosenFile=path;
+      if(!path){
+        el('file-title').textContent=translate('Seleccionar grabación');
+        el('file-sub').textContent='MP3 · M4A · WAV · AAC · FLAC · OGG';
+        return;
+      }
       el('file-title').textContent=path.split(/[\\/]/).pop();
       el('file-sub').textContent=path;
       setStateLabel('GRABACIÓN LISTA');

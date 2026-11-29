@@ -206,6 +206,27 @@ class DesktopBridge(QObject):
         self._start_worker(conf)
 
     @Slot()
+    def openMeetingHistory(self):
+        if self._thread and self._thread.isRunning():
+            self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'))
+            return
+        try:
+            from desktop.history_dialog import MeetingHistoryDialog
+            from engine.meeting_history import completed_meeting
+            if not self._output:
+                raise ValueError(self._tr('Select a local data folder first.','Selecciona primero una carpeta de datos local.'))
+            base=validate_local_folder(Path(self._output))
+            dialog=MeetingHistoryDialog(base,self._tr)
+            if dialog.exec()!=QDialog.DialogCode.Accepted:
+                return
+            folder=completed_meeting(base,dialog.selected_name())
+            self._source=''
+            self.fileSelected.emit('')
+            self._completed(str(folder))
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
+    @Slot()
     def editTranscript(self):
         if self._thread and self._thread.isRunning():
             self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'))

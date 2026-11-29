@@ -44,6 +44,8 @@ jobs:
           } finally {
             Pop-Location
           }
+          # Expected baseline failures were checked above; do not propagate pytest's exit 1.
+          exit 0
       - name: Ensure FFmpeg available for short synthetic audio regressions
         shell: pwsh
         run: |

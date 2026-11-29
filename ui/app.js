@@ -1,6 +1,9 @@
 (function(){
 'use strict';
 const el = (id) => document.getElementById(id);
+el('open-updates').addEventListener('click',()=>{
+  if(!working&&bridge&&typeof bridge.openUpdates==='function')bridge.openUpdates();
+});
 el('setup-components').addEventListener('click',()=>{
   if(bridge && typeof bridge.configureComponents==='function')bridge.configureComponents();
 });

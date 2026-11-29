@@ -1,3 +1,9 @@
+# Fase 5 — política del ancla integrada y escritor aprobado en QA (29 nov. 2026)
+
+PR #23 fusionado 4803438fa1236e6d984b6434a27e623f509be438 tras CI 46241822281: 681 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada. Postmerge 46242089142 en curso. Escritor: 31 pruebas focalizadas aprobadas en 46241995291 (registro simulado); PR #24 head 4b1e624a57465e77414be18aecb0f8fee2363e25, CI 46242118986 pendiente. Registro técnico 980d6fd. Siguiente: verificar CI, integrar si pasa, resolver host privilegiado exclusivo, ACL/provisión real y recuperación coordinada. Sin activación, compilación, publicación ni modificación de 1.0.1; release_allowed=false.
+
+---
+
 # Fase 5 — escritor de ancla en QA (29 nov. 2026)
 
 Rama feature/update-anchor-writer desde PR #23 head 537ad40: escritor de HKLM existente 3c27a36, pruebas 86a4bdc, CI 46241995291 en curso, registro b424fe2. Valida avance firmado, serializa hilos, escribe, fuerza persistencia y confirma lectura; pruebas simuladas de fallo sin tocar registro real. Falta host privilegiado exclusivo entre procesos, ACL/provisión reales y recuperación coordinada de reserva/ancla. PR #22 postmerge 46241724384: 657 aprobadas, 2 omitidas; PR #23 CI 46241822281 navegador en curso, auditoría aprobada. Siguiente: resultados, integración y recuperación segura antes de activar. Sin compilación ni publicación, 1.0.1 intacta, release_allowed=false.

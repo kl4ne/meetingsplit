@@ -1,3 +1,9 @@
+# Fase 5 — identidad instalada aprobada en QA focalizada (29 nov. 2026)
+
+Windows [46240719689](https://github.com/kl4ne/meetingsplit/actions/runs/46240719689) terminó success, job 141276667403: 13 pruebas aprobadas en 0.26 s. Código y pruebas copiados sin cambios a integrate/installed-identity, HEAD 59e453154d52ff98dcd23cc1b3d335988804622f, desde main 460ee311. [PR #20](https://github.com/kl4ne/meetingsplit/pull/20), [CI 46240861540](https://github.com/kl4ne/meetingsplit/actions/runs/46240861540) en curso. Registro técnico c0e2d96bf7f78abdfe8d5b9a1e872006ac9e1b95 en feature/update-installed-identity. Authenticode [46240375434](https://github.com/kl4ne/meetingsplit/actions/runs/46240375434) aún activo. Siguiente: validar CI y diff, integrar solo fuentes aprobadas; luego ancla independiente antirollback y conexión de identidad verificada. Sin compilación, activación, firma de producción ni modificación de la instalación; release_allowed=false.
+
+---
+
 # Fase 5 — identidad de instalación independiente (29 nov. 2026)
 
 Rama `feature/update-installed-identity` desde main 5f664e6: verificador de recibo firmado Ed25519 y archivos instalados eeb4a458, pruebas e421830, workflow corregido 2637408. [QA Windows 46240719689](https://github.com/kl4ne/meetingsplit/actions/runs/46240719689) en ejecución; [registro técnico](https://github.com/kl4ne/meetingsplit/blob/487b23ba316e916d03d7a9c113c9a4e4c8c87dbe/docs/SIGNED_UPDATE_CHECKPOINT.md). Verifica hashes y límites independientes de versión/secuencia; no constituye ancla durable antirollback ni inspección integral de instalación. [Authenticode 46240375434](https://github.com/kl4ne/meetingsplit/actions/runs/46240375434) aún activo. Siguiente: resultados terminales y correcciones focalizadas antes de consolidar. Sin cambios de código en main, compilación, activación, firma de producción, publicación ni modificación de la 1.0.1 instalada. release_allowed=false.

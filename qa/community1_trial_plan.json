@@ -6,7 +6,7 @@
     "revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
     "metadata": "https://huggingface.co/api/models/pyannote/speaker-diarization-community-1",
     "license": "CC BY 4.0",
-    "access": "Owner account access confirmed via authenticated model page (You have been granted access to this model); local authenticated download and verification still pending",
+    "access": "Owner access granted; owner submitted local download manifest for exact revision and five required files; actual weight bytes not available in chat and must be rehashed locally before inference",
     "required_files": [
       "config.yaml",
       "embedding/pytorch_model.bin",
@@ -14,7 +14,8 @@
       "plda/plda.npz",
       "plda/xvec_transform.npz"
     ],
-    "verified_bytes": false
+    "verified_bytes": false,
+    "owner_manifest_sha256": "970fa6a4a86bcb300ff5a10839ffdd69312898a3118bfc2ca07877f72aff58b4"
   },
   "runtime": {
     "run": 46276759684,
@@ -50,5 +51,10 @@
     "telemetry": false
   },
   "model_executed": false,
-  "release_allowed": false
+  "release_allowed": false,
+  "owner_trial_bundle": {
+    "filename": "MeetingSplit_Prueba_Community1.zip",
+    "sha256": "c7e8b88a0adcfd1c78dfccd73a6bd378651702b617d8fb50b0adac2136dcf322",
+    "scope": "local CPU QA only, pinned wheel lock and AMI fixture, no weights or credentials, Windows execution pending"
+  }
 }

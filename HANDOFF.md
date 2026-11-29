@@ -1,3 +1,9 @@
+# Punto de decisión del propietario — 29 nov. 2026
+
+Preflight MSIX 46279329011: 6 pruebas aprobadas, fixtures solamente. Protocolo de ensayo privado completo listo; no repetir QA sintética ni reconstruir 1.0.2. Para continuar con resultados reales: (1) autorización explícita de ensayo MSIX privado en entorno desechable, (2) recibos originales del candidato privado 1.0.2: native-inventory.json, native-provenance.json, native-reconciliation.json, portable-receipt.json, installer-qa.json y SHA256/evidencia legal; conservar copia portable local, no enviar claves/grabaciones; (3) aceptación personal de https://huggingface.co/pyannote/speaker-diarization-community-1 para fase 3. Publicación sigue bloqueada por licencias, seguridad, privacidad y certificación. No más ensayos genéricos para simular avance; no cambios de producción, compras ni publicación. release_allowed=false.
+
+---
+
 # Fase 5 — preflight del candidato privado MSIX preparado (29 nov. 2026)
 
 Rama feature/msix-feasibility: verificador read-only 9938b14, tests 5464646, CI 46279329011 activo; plan completo docs/MSIX_PRIVATE_ACCEPTANCE_PLAN.md 928e6cf. Compara copia portable y recibos existentes con hashes y conteos 830/239/4/1, sin ejecutar ni empaquetar. No prueba autenticidad de recibos ni licencia. Sondas MSIX sintéticas previas suficientes: no repetir. Próximo: verificar CI y obtener recibos privados existentes; ensayo MSIX real requiere autorización explícita y entorno desechable. No reconstruir, instalar ni publicar. Diarización espera aceptación personal de Community-1. 1.0.2 intacta, release_allowed=false.

@@ -1,3 +1,9 @@
+# Fase 5 — admisión offline integrada y conciliación nativa en PR (29 nov. 2026)
+
+PR #27 fusionado e34454848fc7e22e9e0da2ff8b2dd9c202429335 tras CI 46243339728: 715 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46243634381 en curso. Conciliación offline de recibos nativos: 13 pruebas sintéticas aprobadas en 46243522667. PR #28 head cf85e8c2bca8a5acde968f3c5910ec33a370c628, CI 46243691608 en cola. Registros docs/SIGNED_UPDATE_CHECKPOINT.md y docs/NATIVE_SECURITY_REVIEW_1_0_1.md. Siguiente: comprobar CI #28 y fusionar si procede; cotejar recibos reales privados cuando estén disponibles y decidir candidato privado autorizado. Verificadores offline integrados, no actualizador operativo. Sin compilación, activación, publicación o cambio de instalación; release_allowed=false.
+
+---
+
 # Fase 5 — vinculación de recibo integrada y admisión en PR (29 nov. 2026)
 
 PR #26 fusionado eaa32344989b893fa0cb15d4b8f05e1588c3cc6c tras CI 46243050179: 704 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46243309654 en curso. Admisión estricta: 63 aprobadas en 46243213766; PR #27 head 6255c1c0d0ee237fff5d3747521bf127500b266b, CI 46243339728 en curso. Registro técnico 4813570. Siguiente: validar y fusionar PR #27 si procede; concluir bloque de verificadores offline, no confundir con actualizador operativo. Retomar revisión nativa y decisión de candidato privado; quedan pendientes firma y confianza de producción, host privilegiado y validación real del instalador. Sin compilación, activación, publicación ni modificación de instalación; release_allowed=false.

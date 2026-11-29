@@ -1,3 +1,9 @@
+# Fase 5 — escritor de ancla en QA (29 nov. 2026)
+
+Rama feature/update-anchor-writer desde PR #23 head 537ad40: escritor de HKLM existente 3c27a36, pruebas 86a4bdc, CI 46241995291 en curso, registro b424fe2. Valida avance firmado, serializa hilos, escribe, fuerza persistencia y confirma lectura; pruebas simuladas de fallo sin tocar registro real. Falta host privilegiado exclusivo entre procesos, ACL/provisión reales y recuperación coordinada de reserva/ancla. PR #22 postmerge 46241724384: 657 aprobadas, 2 omitidas; PR #23 CI 46241822281 navegador en curso, auditoría aprobada. Siguiente: resultados, integración y recuperación segura antes de activar. Sin compilación ni publicación, 1.0.1 intacta, release_allowed=false.
+
+---
+
 # Fase 5 — Authenticode integrado, política del ancla máquina (29 nov. 2026)
 
 PR #22 fusionado d27fa60c42a2347841375696e3fbda1c53a26330 tras CI 46241395882: 649 aprobadas, 2 omitidas, 17 navegador, auditoría aprobada; postmerge 46241724384 en curso. Lector ancla máquina: 22 pruebas aprobadas en 46241591988. PR #23 head 537ad4039147136ec852ee71553c4f96d055df24, CI 46241822281, integra lector y preparación pura de avance monotónico con manifiesto firmado; no escribe registro real ni eleva privilegios. Registro técnico 203ac304. Siguiente: verificar CI, integrar si pasa; completar escritor privilegiado serializado, ACL y recuperación segura antes de cualquier activación. Sin compilación, firma de producción, publicación o cambio de instalación; release_allowed=false.

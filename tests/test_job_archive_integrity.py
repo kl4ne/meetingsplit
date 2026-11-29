@@ -128,3 +128,55 @@ def test_selected_member_symlink_rejected(tmp_path):
     with pytest.raises(ValueError,match='Unsafe'):
         pack_result(tmp_path,tmp_path/'RESULTADOS_COMPLETOS.zip',included_names={link.name})
     assert source.read_bytes()==b'not selected'
+
+
+def test_interrupted_archive_publication_can_resume_without_audio(split_config, tmp_path, monkeypatch):
+    config, calls = split_config
+    original_pack = job.pack_result
+    def power_loss(folder, target, **kwargs):
+        target.write_bytes(b'previous stale ZIP')
+        raise KeyboardInterrupt('simulated abrupt interruption')
+    monkeypatch.setattr(job, 'pack_result', power_loss)
+    with pytest.raises(KeyboardInterrupt):
+        job.run_job(config, lambda *a:None)
+    folder = next(tmp_path.glob('MeetingSplit-*'))
+    manifest_path = folder/'manifest.json'
+    pending = json.loads(manifest_path.read_text(encoding='utf-8'))
+    assert pending['status'] != 'complete'
+    assert pending['archive_pending']['files']
+    assert (folder/'RESULTADOS_COMPLETOS.zip').read_bytes() == b'previous stale ZIP'
+    before = list(calls)
+    monkeypatch.setattr(job, 'pack_result', original_pack)
+    monkeypatch.setattr(job, 'probe', lambda *a:pytest.fail('must not inspect audio again'))
+    config['resume_folder'] = str(folder)
+    assert job.run_job(config, lambda *a:None) == folder
+    assert calls == before
+    final = json.loads(manifest_path.read_text(encoding='utf-8'))
+    assert final['status'] == 'complete' and 'archive_pending' not in final
+    with ZipFile(folder/'RESULTADOS_COMPLETOS.zip') as archive:
+        assert archive.testzip() is None
+        assert archive.read('RESULTADOS_COMPLETOS/Datos_JSON/manifest.json') == manifest_path.read_bytes()
+
+
+def test_pending_archive_rejects_modified_output(split_config, tmp_path, monkeypatch):
+    config, calls = split_config
+    def stop(folder, target, **kwargs):
+        raise KeyboardInterrupt
+    monkeypatch.setattr(job, 'pack_result', stop)
+    with pytest.raises(KeyboardInterrupt):
+        job.run_job(config, lambda *a:None)
+    folder = next(tmp_path.glob('MeetingSplit-*'))
+    (folder/'parte_01.wav').write_bytes(b'changed after crash')
+    config['resume_folder'] = str(folder)
+    monkeypatch.setattr(job, 'pack_result', lambda *a,**k:pytest.fail('must not publish corrupt output'))
+    before = list(calls)
+    with pytest.raises(ValueError, match='Checkpoint integrity failed'):
+        job.run_job(config, lambda *a:None)
+    assert calls == before
+    assert (folder/'parte_01.wav').read_bytes() == b'changed after crash'
+    assert not (folder/'RESULTADOS_COMPLETOS.zip').exists()
+
+
+def test_pending_archive_does_not_trigger_minutes_retry():
+    assert not job._minutes_pending({'status':'started','transcript_ready':True,
+                                     'summary_status':'needs_review','archive_pending':{'files':{}}})

@@ -179,7 +179,7 @@ def _estimated_output_bytes(clips, fmt: str, export: bool, zip_output: bool) -> 
                           max((math.ceil((c.export_end-c.export_start)*8000)+65536 for c in clips), default=0))
 
 
-def run_job(config: dict, progress, cancel:Cancellation|None=None, *, on_transcription_device=lambda _:None) -> Path:
+def run_job(config: dict, progress, cancel:Cancellation|None=None, *, on_transcription_device=lambda _:None, new_job_folder=None, expected_source_sha256=None) -> Path:
     """Return project directory; errors/cancellation preserve auditable partial outputs."""
     task=cancel or Cancellation()
     notify=progress
@@ -202,7 +202,14 @@ def run_job(config: dict, progress, cancel:Cancellation|None=None, *, on_transcr
     identity=_source_identity(src)
     signature=_resume_signature(src,x,config,task)
     _check_source(src,identity)
+    if expected_source_sha256 is not None and signature['source_sha256']!=expected_source_sha256:
+        raise ValueError('Queued recording changed; choose the original again')
     resume=config.get('resume_folder')
+    if new_job_folder is not None:
+        # Only a trusted Python caller (batch engine) supplies a reserved name.
+        if resume or not isinstance(new_job_folder,str) or not re.fullmatch(r'MeetingSplit-batch-[0-9a-f]{32}-[0-9]{3}',new_job_folder):
+            raise ValueError('Invalid reserved batch job folder')
+        folder=base/new_job_folder
     if resume:
         folder=_project_folder(resume,base)
     else:

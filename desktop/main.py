@@ -31,6 +31,7 @@ class JobWorker(QObject):
     progress=Signal(str,int)
     transcriptionDeviceChanged=Signal(str)
     documentsExported=Signal(str)
+    batchComplete=Signal(str)
     complete=Signal(str)
     error=Signal(str)
     finished=Signal()
@@ -41,7 +42,20 @@ class JobWorker(QObject):
     def run(self):
         try:
             progress=lambda message,pct:self.progress.emit(message,pct)
-            if export:=self.configuration.get('document_export'):
+            if batch:=self.configuration.get('batch_processing'):
+                from engine.batch_processing import create_batch,run_batch
+                base=batch['base']
+                queue=batch.get('queue')
+                if queue is None:
+                    progress('Preparando cola de grabaciones',0)
+                    queue=create_batch(base,batch['recordings'],batch['settings'],self.control)
+                result=run_batch(queue,base,progress,self.control,
+                                 on_transcription_device=self.transcriptionDeviceChanged.emit)
+                self.batchComplete.emit(json.dumps({'total':len(result['entries']),
+                    'complete':sum(e['status']=='complete' and not e.get('error') for e in result['entries']),
+                    'status':result['status']},ensure_ascii=False))
+                return
+            elif export:=self.configuration.get('document_export'):
                 from engine.document_export import export_documents
                 saved=export_documents(**export,progress=progress,cancel=self.control)
                 self.documentsExported.emit(str(saved))
@@ -76,6 +90,8 @@ class DesktopBridge(QObject):
     progress=Signal(str,int)
     transcriptionDeviceChanged=Signal(str)
     completed=Signal(str)
+    batchStarted=Signal()
+    batchFinished=Signal(str)
     failed=Signal(str)
     cancelled=Signal(str)
     def __init__(self, parent=None):
@@ -210,6 +226,62 @@ class DesktopBridge(QObject):
         except Exception as exc:
             self.failed.emit(str(exc));return
         self._start_worker(conf)
+
+    def _begin_batch(self,configuration):
+        self._source=''
+        self.fileSelected.emit('')
+        self.batchStarted.emit()
+        self._start_worker({'batch_processing':configuration})
+
+    @Slot(str)
+    def startBatch(self,payload):
+        if self._thread and self._thread.isRunning():
+            return
+        try:
+            from engine.batch_processing import OPTIONS,MAX_RECORDINGS
+            if not self._output:
+                raise ValueError(self._tr('Choose a local data folder first.','Escoge primero una carpeta de datos local.'))
+            base=validate_local_folder(Path(self._output))
+            settings=json.loads(payload)
+            if not isinstance(settings,dict) or set(settings)-OPTIONS:
+                raise ValueError('Invalid batch settings')
+            settings['isolated_inference']=True
+            files,_=QFileDialog.getOpenFileNames(None,self._tr('Select recordings for batch','Selecciona grabaciones para la cola'),'',
+                self._tr('Audio recordings','Grabaciones')+' (*.mp3 *.m4a *.wav *.aac *.flac *.ogg *.mp4 *.opus *.wma)')
+            if not files:return
+            if len(files)>MAX_RECORDINGS:
+                raise ValueError(self._tr('Select at most 100 recordings.','Selecciona un máximo de 100 grabaciones.'))
+            if QMessageBox.question(None,self._tr('Start batch','Iniciar cola'),
+                self._tr('Process selected recordings sequentially using current settings? Local AI minutes are disabled for batch jobs.',
+                         '¿Procesar las grabaciones seleccionadas en secuencia con los ajustes actuales? Las minutas con IA local están desactivadas para las colas.'),
+                QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:
+                return
+            self._begin_batch({'base':str(base),'recordings':files,'settings':settings})
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
+    @Slot()
+    def openBatchQueues(self):
+        if self._thread and self._thread.isRunning():
+            return
+        try:
+            from desktop.batch_dialog import BatchDialog
+            from engine.batch_processing import inspect_batch,open_batch_result
+            if not self._output:
+                raise ValueError(self._tr('Choose a local data folder first.','Escoge primero una carpeta de datos local.'))
+            base=validate_local_folder(Path(self._output))
+            dialog=BatchDialog(base,self._tr)
+            result=dialog.exec()
+            if result==dialog.RESUME:
+                queue,_=inspect_batch(base,dialog.selected_name)
+                self._begin_batch({'base':str(base),'queue':str(queue)})
+            elif result==dialog.OPEN_RESULT:
+                folder=open_batch_result(base,dialog.selected_name,dialog.selected_index)
+                self._source=''
+                self.fileSelected.emit('')
+                self._completed(str(folder))
+        except Exception as exc:
+            self.failed.emit(str(exc))
 
     @Slot()
     def openMeetingHistory(self):
@@ -360,6 +432,7 @@ class DesktopBridge(QObject):
         self._worker.progress.connect(self.progress.emit)
         self._worker.transcriptionDeviceChanged.connect(self.transcriptionDeviceChanged.emit)
         self._worker.documentsExported.connect(self._documents_exported)
+        self._worker.batchComplete.connect(self.batchFinished.emit)
         self._worker.complete.connect(self._completed)
         self._worker.cancelled.connect(self.cancelled.emit)
         self._worker.error.connect(self.failed.emit)

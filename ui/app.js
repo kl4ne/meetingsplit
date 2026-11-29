@@ -17,6 +17,7 @@ function translate(text){
   const direct=enDictionary[text];if(direct)return direct;
   // Native processing emits useful progress from Python. Translate without discarding counts.
   let m;
+  if((m=/^Grabaciones completadas: (\d+)\/(\d+)\. Revisa las colas guardadas\.$/.exec(text)))return 'Recordings completed: '+m[1]+'/'+m[2]+'. Review saved queues.';
   if((m=/^Exportando audio (\d+) de (\d+)$/.exec(text)))return `Exporting audio ${m[1]} of ${m[2]}`;
   if((m=/^Transcribiendo audio (\d+) de (\d+)$/.exec(text)))return `Transcribing audio ${m[1]} of ${m[2]}`;
   if((m=/^Analizando evidencias \/ Checking evidence: (\d+)\/(\d+)$/.exec(text)))return `Checking evidence: ${m[1]}/${m[2]}`;
@@ -108,7 +109,8 @@ let jobStarted = 0, jobTimer = null;
 function formatElapsed(seconds){const m=Math.floor(seconds/60);return String(m).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');}
 function showWorking(){
   const button=el('start-job');
-  button.disabled=working;el('resume-job').disabled=working;button.classList.toggle('processing',working);
+  button.disabled=working;el('resume-job').disabled=working;
+  for(const id of ['start-batch','batch-queues','results-batch-queues'])el(id).disabled=working;button.classList.toggle('processing',working);
   button.setAttribute('aria-busy',working?'true':'false');
   button.innerHTML = working ? ('<span class="processing-spinner" aria-hidden="true"></span> '+(uiLocale==='en'?'PROCESSING…':'PROCESANDO…'))
                              : (translate('INICIAR PROCESAMIENTO')+' <span>↗</span>');
@@ -209,14 +211,9 @@ function finished(){
   el('cancel-job').hidden=true;
   el('cancel-job').disabled=false;
 }
-function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTranscript=false){
-  navigate('process');
-  if(working) return;
-  if(!bridge){setStatus('Vista previa: instala o ejecuta MeetingSplit para procesar audio.',0);return;}
-  if(!chosenFile && !resume && !retryMinutes && !reviewListening && !editTranscript){navigate('import');el('file-title').textContent=translate('Primero selecciona una grabación');return;}
+function collectJobConfig(){
   const data={};
   for(const id of ['action','provider','plan','minutes','overlap','format','model','report'])data[id]=el(id).value;
-  data.resume_requested=resume;
   data.input_language=el('input-language').value;
   data.report_language=el('report-language').value;
   data.preserve_cpu_quality=el('preserve-cpu-quality').checked;
@@ -226,7 +223,9 @@ function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTran
   data.noise_reduction_db=el('noise-reduction-db').value;
   data.normalize_audio=el('normalize-audio').checked;
   data.silence_review=el('silence-review').checked;
-  data.ollama_model='qwen3.5:9b';
+  return data;
+}
+function startWorking(){
   working=true;jobStarted=Date.now();
   renderLiveTranscriptionDevice('');
   showWorking();updateJobElapsed();
@@ -236,6 +235,16 @@ function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTran
   el('open-result').hidden=true;
   setStateLabel('PROCESANDO EN TU PC');
   setStatus('Preparando los archivos en el disco...',2);
+}
+function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTranscript=false){
+  navigate('process');
+  if(working) return;
+  if(!bridge){setStatus('Vista previa: instala o ejecuta MeetingSplit para procesar audio.',0);return;}
+  if(!chosenFile && !resume && !retryMinutes && !reviewListening && !editTranscript){navigate('import');el('file-title').textContent=translate('Primero selecciona una grabación');return;}
+  const data=collectJobConfig();
+  data.resume_requested=resume;
+  data.ollama_model='qwen3.5:9b';
+  startWorking();
   if(editTranscript) bridge.editTranscript();
   else if(reviewListening) bridge.createReviewedListening();
   else if(retryMinutes) bridge.retryLocalMinutes();
@@ -243,6 +252,15 @@ function beginJob(resume=false,retryMinutes=false,reviewListening=false,editTran
 }
 el('start-job').addEventListener('click',()=>beginJob(false));
 el('resume-job').addEventListener('click',()=>beginJob(true));
+el('start-batch').addEventListener('click',()=>{
+  if(working||!bridge||typeof bridge.startBatch!=='function')return;
+  const settings=collectJobConfig();
+  delete settings.local_summary;
+  bridge.startBatch(JSON.stringify(settings));
+});
+for(const id of ['batch-queues','results-batch-queues']){
+  el(id).addEventListener('click',()=>{if(!working&&bridge&&typeof bridge.openBatchQueues==='function')bridge.openBatchQueues();});
+}
 el('action').addEventListener('change',()=>{el('local-summary').disabled=el('action').value==='split';});
 el('retry-minutes').addEventListener('click',()=>beginJob(false,true));
 el('edit-transcript').addEventListener('click',()=>{if(bridge && typeof bridge.editTranscript==='function')beginJob(false,false,false,true);});
@@ -351,6 +369,16 @@ if(typeof QWebChannel!=='undefined' && typeof qt!=='undefined' && qt.webChannelT
     bridge.progress.connect((msg,pct)=>{setStatus(msg,pct);});
     if(bridge.transcriptionDeviceChanged) bridge.transcriptionDeviceChanged.connect(renderLiveTranscriptionDevice);
     bridge.completed.connect((path)=>showResult(path));
+    if(bridge.batchStarted)bridge.batchStarted.connect(()=>{
+      navigate('process');startWorking();setStatus('Preparando cola de grabaciones',0);
+    });
+    if(bridge.batchFinished)bridge.batchFinished.connect((raw)=>{
+      finished();navigate('process');
+      let state;
+      try{state=JSON.parse(raw);}catch(_){setStatus('Revisa las colas guardadas.',0);return;}
+      setStateLabel(state.status==='complete'?'COLA COMPLETADA':'COLA REQUIERE REVISIÓN');
+      setStatus('Grabaciones completadas: '+state.complete+'/'+state.total+'. Revisa las colas guardadas.',100);
+    });
     bridge.failed.connect((msg)=>{
       finished();
       setStateLabel('REVISAR PROCESAMIENTO');

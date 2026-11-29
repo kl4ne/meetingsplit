@@ -44,8 +44,10 @@ def _archive_path(path: Path) -> str:
     return f'{folder}/{name}'
 
 
-def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None, *, included_names: set[str]|None=None) -> dict:
+def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None, *, included_names: set[str]|None=None, manifest_text: str|None=None) -> dict:
     """ZIP is stored (audio is already compressed), assembled with atomic replacement."""
+    if manifest_text is not None and (included_names is None or 'manifest.json' not in included_names):
+        raise ValueError('Manifest snapshot requires explicit manifest selection')
     if included_names is not None:
         for name in included_names:
             path = folder / name
@@ -72,10 +74,15 @@ def pack_result(folder: Path, target: Path, cancel: Cancellation|None=None, *, i
                     if directory not in directories:
                         zipped.mkdir(root + directory)
                         directories.add(directory)
-                    with path.open('rb') as source, zipped.open(root + member,'w',force_zip64=True) as sink:
-                        while chunk := source.read(1024*1024):
-                            if cancel: cancel.check()
-                            sink.write(chunk)
+                    if manifest_text is not None and path.name == 'manifest.json':
+                        # The on-disk manifest remains pending until ZIP publication.
+                        # Preserve the same UTF-8 and newline representation as _write_json.
+                        zipped.writestr(root + member, manifest_text.replace('\n', os.linesep).encode('utf-8'))
+                    else:
+                        with path.open('rb') as source, zipped.open(root + member,'w',force_zip64=True) as sink:
+                            while chunk := source.read(1024*1024):
+                                if cancel: cancel.check()
+                                sink.write(chunk)
                     written.add(path.name)
             if included_names is not None and written != included_names:
                 raise ValueError('Selected ZIP members changed during packaging')

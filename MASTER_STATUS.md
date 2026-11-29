@@ -1,3 +1,9 @@
+# ESTADO VIGENTE — estabilidad integrada en main
+
+El [PR #10](https://github.com/kl4ne/meetingsplit/pull/10) fue fusionado tras la regresión final [46220521736](https://github.com/kl4ne/meetingsplit/actions/runs/46220521736) aprobada: 389 motor, 2 omitidas, 11 interfaz, 10 comprobaciones de versión y auditoría Python sin vulnerabilidades conocidas detectadas. Merge `8134ddbfb294c56ddfbffb59c1cf366539950e99`. La CI automática posterior [46220732588](https://github.com/kl4ne/meetingsplit/actions/runs/46220732588) está en curso al registrar este checkpoint. Código fuente 1.0.1 mejorado; los paquetes 1.0.1 ya instalados NO contienen estas correcciones y permanecen intactos. No se generó ejecutable, no hay release, `release_allowed=false`. La seguridad nativa, licencias y aceptación física siguen abiertas. No reiniciar Ollama. Leer [auditoría de estabilidad](docs/STABILITY_AUDIT_1_0_1.md), [seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md) y [propuesta de hablantes](docs/SPEAKER_DIARIZATION_PROPOSAL.md). Siguiente: verificar CI de main y abrir rama independiente de diarización, comenzar por alineación sintética y evaluación de viabilidad sin descargar modelos ni alterar el motor actual. Las entradas inferiores son históricas.
+
+---
+
 # Candidato de estabilidad — integración pendiente
 
 Rama `integrate/101-stability` desde main 9cf5e17; consolida las correcciones verificadas en la rama histórica `fix/101-zip-staging-audit` sin trasladar sus siete workflows focalizados. Ver [auditoría](docs/STABILITY_AUDIT_1_0_1.md) y [seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md). No cambia la versión 1.0.1 ni los ejecutables entregados. El PR final debe aprobar pruebas Windows y auditoría Python; la revisión nativa/licencias y distribución pública permanecen pendientes. Ollama opcional, no reabrir la investigación editorial.

@@ -1,3 +1,9 @@
+# ESTADO VIGENTE — estabilidad integrada en main
+
+El [PR #10](https://github.com/kl4ne/meetingsplit/pull/10) fue fusionado tras la regresión final [46220521736](https://github.com/kl4ne/meetingsplit/actions/runs/46220521736) aprobada: 389 motor, 2 omitidas, 11 interfaz, 10 comprobaciones de versión y auditoría Python sin vulnerabilidades conocidas detectadas. Merge `8134ddbfb294c56ddfbffb59c1cf366539950e99`. La CI automática posterior [46220732588](https://github.com/kl4ne/meetingsplit/actions/runs/46220732588) está en curso al registrar este checkpoint. Código fuente 1.0.1 mejorado; los paquetes 1.0.1 ya instalados NO contienen estas correcciones y permanecen intactos. No se generó ejecutable, no hay release, `release_allowed=false`. La seguridad nativa, licencias y aceptación física siguen abiertas. No reiniciar Ollama. Leer [auditoría de estabilidad](docs/STABILITY_AUDIT_1_0_1.md), [seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md) y [propuesta de hablantes](docs/SPEAKER_DIARIZATION_PROPOSAL.md). Siguiente: verificar CI de main y abrir rama independiente de diarización, comenzar por alineación sintética y evaluación de viabilidad sin descargar modelos ni alterar el motor actual. Las entradas inferiores son históricas.
+
+---
+
 # Integración de estabilidad pendiente — 1.0.1
 
 El propietario autorizó continuar la auditoría de estabilidad. El candidato consolidado está en `integrate/101-stability`; su origen exacto y pruebas se conservan en `fix/101-zip-staging-audit` (46724d6). Leer [auditoría de estabilidad](docs/STABILITY_AUDIT_1_0_1.md) y [matriz de seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md). Esta integración es de fuentes, no una entrega ni una nueva versión. El portable y Setup 1.0.1 instalados quedan intactos; Ollama opcional y sin nuevas pruebas editoriales. `release_allowed=false`. Próximo paso: PR y regresión final, sin fusionar hasta validar y revisar. Las secciones inferiores contienen el historial anterior.

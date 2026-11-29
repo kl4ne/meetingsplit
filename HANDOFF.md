@@ -1,3 +1,9 @@
+# Fase 5 — Appx compatible; corrección de compilador QA (29 nov. 2026)
+
+Run 46278269353: Appx cargó correctamente con PowerShell 5.1; csc falló CS1504 por ruta relativa C#, antes de firma/instalación. Corregida ruta absoluta d2040d5 en feature/msix-feasibility, CI 46278381617 en curso. SDK aprobado, aceptación runtime pendiente. Sin cambios en aplicación, compra, firma de producción ni publicación. Acceso Community-1 pendiente; 1.0.2 intacta, release_allowed=false.
+
+---
+
 # Fase 5 — corrección del entorno Appx (29 nov. 2026)
 
 MSIX runtime 46278156751 falló antes de generar/instalar el fixture: PowerShell 7 no pudo cargar Appx (0x80131539). Corregido exclusivamente host a Windows PowerShell 5.1, b5ff868; CI 46278269353 activo, registro bc2b686 en feature/msix-feasibility. SDK previo aprobado. Si Appx nativo sigue indisponible, registrar límite de runner y no repetir a ciegas. Sin cambios de app, gastos, firma de producción ni publicación. 1.0.2 intacta, acceso Community-1 pendiente, release_allowed=false.

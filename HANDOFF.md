@@ -1,3 +1,10 @@
+# Fase 5 — 1.0.2 probada por el propietario (29 nov. 2026)
+
+El propietario confirmó que acaba de probar MeetingSplit 1.0.2 y que le funciona todo muy bien. Se registra como valoración positiva de uso privado, no como aceptación formal de cada función: no detalló equipo, archivos, duración, GPU, pruebas individuales ni hashes. Preservar este candidato y respaldo 1.0.1; no repetir compilación ni modificar funcionalidades sin necesidad. Próximo trabajo, si se solicita: revisar recibos privados y documentar pruebas pendientes específicas. Mantener Ollama editorial/diarización pausados, actualizador deshabilitado, firma y revisión cualificada pendientes y release_allowed=false.
+Fuente ab3f9169a245af1d70050d79583104a9d1807aee; CI 46264198481 success, 729 aprobadas y 2 omitidas; registro docs/RELEASE_1_0_2_PRIVATE.md. Main conserva numeración 1.0.1; ningún nuevo paquete o publicación.
+
+---
+
 # Fase 5 — compilación privada 1.0.2 autorizada (29 nov. 2026)
 
 Propietario autorizó 1.0.2 privada. Fuente congelada ab3f9169a245af1d70050d79583104a9d1807aee, workflow bcf7fcc7152220d597ba81b9b5f19ad0c6472738, [CI 46264198481](https://github.com/kl4ne/meetingsplit/actions/runs/46264198481) en curso; verificación de fuente/versión/gate aprobada. Ver [registro 1.0.2 privado](docs/RELEASE_1_0_2_PRIVATE.md). Entrega cifrada únicamente; nueva clave privada fuera del repo. Siguiente: verificar resultado terminal, inspeccionar recibos/hashes y aceptar candidato en entorno aislado; no instalar en ASUS hasta aceptación. Main conserva 1.0.1; release_allowed=false, actualizador deshabilitado. No publicación.

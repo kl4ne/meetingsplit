@@ -26,7 +26,7 @@ if not exist bin\ffprobe.exe (
  echo ERROR: no se encontro bin\ffprobe.exe. No se permite un ejecutable incompleto.
  exit /b 1
 )
-.venv\Scripts\python.exe -c "import docx,pypdf,pypdfium2"
+.venv\Scripts\python.exe -c "import docx,pypdf,pypdfium2,cryptography"
 if errorlevel 1 (
  echo ERROR: instala los lectores independientes de QA con scripts\instalar.bat.
  exit /b 1

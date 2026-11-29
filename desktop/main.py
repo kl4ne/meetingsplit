@@ -186,6 +186,13 @@ class DesktopBridge(QObject):
         return self._output
 
     @Slot()
+    def openUpdates(self):
+        if self._thread and self._thread.isRunning():
+            return
+        from desktop.update_dialog import UpdateDialog
+        UpdateDialog(self._tr).exec()
+
+    @Slot()
     def configureComponents(self):
         if self._thread and self._thread.isRunning(): return
         from desktop.component_setup import ComponentDialog

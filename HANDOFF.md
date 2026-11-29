@@ -1,3 +1,9 @@
+# Diarización — adaptador aprobado y resolución de dependencias (29 nov. 2026)
+
+QA 46275015468: 6 pruebas aprobadas de anotaciones simuladas, sin inferencia. Rama feature/speaker-community1-evaluation: pyannote-audio 4.1.1 seleccionado solo para preflight; Python 3.13 x64 aislado, workflow ed0c923, CI 46276605898 en curso, registro 5940e2c. Resolución de ruedas sin instalación ni modelo; pendiente revisar reporte/hashes, compatibilidad CPU/CUDA y licencia. Modelo oficial exige aceptación personal de condiciones, no solicitar token en chat. Desactivar telemetría y bloquear red en eventual ensayo. Microsoft Store MSIX ofrece firma gratuita tras certificación según documentación oficial; no publicar ni pagar. 1.0.2 intacta, Ollama opcional, release_allowed=false.
+
+---
+
 # Nueva autorización — diarización y distribución sin costo (29 nov. 2026)
 
 Propietario confirma prueba reunión real NVIDIA perfecta; ZIP privado inspeccionado y 5 hashes MP3/CRC coinciden, 273 filas, tres últimas partes silencio digital; solo agregados en registro 1.0.2. ZIP no contiene recibos nativos. Ollama permanece opcional. Reactivada diarización: alternativa Community-1 oficial (CC BY 4.0, acceso condicionado a aceptación personal), rama feature/speaker-community1-evaluation, adaptador QA 10016e8 y pruebas c946eba, workflow 3a2f0f7. No modelo ejecutado, no modificar 1.0.2. Distribución solo si gratuita: estudiar MSIX en Microsoft Store (firma y alta gratuitas según documentación oficial; EXE/MSI requiere firma propia), sin publicar ni crear cuentas/gastos. https://learn.microsoft.com/windows/apps/package-and-deploy/code-signing-options y https://learn.microsoft.com/en-us/windows/apps/publish/partner-center/open-a-developer-account?tabs=individual . Próximo: verificar QA de adaptador y preparar entorno aislado/pinned para evaluación; licencias y aceptación del modelo pendientes, no pedir tokens. release_allowed=false.

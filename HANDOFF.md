@@ -1,3 +1,9 @@
+# Fase 5 — Qt/almacenamiento MSIX aprobados, privacidad pendiente (29 nov. 2026)
+
+Qt 46278728902 y storage 46278933356 success: Qt 6.12.0 DOM/grab, QSettings entre activaciones, multimedia imports; storage real SAS y clasificación idéntica fuera/dentro MSIX, nube bloqueada y USB/red simulados. Borrador privacidad EN/ES 4b3485b en feature/msix-feasibility; Microsoft Store v7.20 §10.5 exige política, seguridad y consentimiento aplicable. Faltan contacto/editor, URL pública, revisión cifrado/consentimiento y licencias, no certificación. Siguiente: propuesta de ensayo privado del programa completo (autorización del propietario), no repetir fixtures genéricos. Community-1 requiere aceptación personal. Sin publicación, compra ni modificación de 1.0.2; release_allowed=false.
+
+---
+
 # Fase 5 — almacenamiento seguro bajo MSIX (29 nov. 2026)
 
 Qt 46278728902 sigue compilando fixture. Probe almacenamiento 04890f1/2e45445, CI 46278933356 activo: compara mismo módulo desktop/storage.py 1.0.2 fuera/dentro de identidad MSIX ficticia, bus nativo/efectivo, carpeta local, bloqueo nube y casos USB/red simulados. No cambia política ni aplicación real; disco virtual no demuestra hardware físico. Próximo: verificar ambos resultados. Community-1 espera acceso personal; 1.0.2 intacta, sin servicios de pago contratados, release_allowed=false.

@@ -68,6 +68,8 @@ jobs:
           Copy-Item -LiteralPath $ffprobe -Destination 'bin\ffprobe.exe' -Force
           .\bin\ffmpeg.exe -version | Select-Object -First 1
           .\bin\ffprobe.exe -version | Select-Object -First 1
+      - name: Install independent Word reader for QA only
+        run: .\.venv\Scripts\python.exe -m pip install "python-docx==1.2.0"
       - name: Python engine and integration tests
         shell: pwsh
         run: .\.venv\Scripts\python.exe -m pytest -q --ignore=tests/test_ui_language.py --ignore=tests/test_ui_navigation.py --ignore=tests/test_ui_audio_options.py --ignore=tests/test_ui_transcript_editor.py --ignore=tests/test_ui_meeting_history.py

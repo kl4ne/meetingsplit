@@ -1,3 +1,11 @@
+# Continuación vigente — fase 5, 29 de noviembre de 2026
+
+La revisión de los logs de la 1.0.1 privada confirmó el DLL cuDNN y la lista exacta de recibos cifrados. Ver [matriz de seguridad nativa](docs/NATIVE_SECURITY_REVIEW_1_0_1.md), commit b1fcae4cec18a24902ec698c05e8687ae52b6f37. El [alcance de aceptación del próximo candidato](docs/FINAL_PREFLIGHT_CHECKPOINT.md), commit 73d42f611d3443cf6aa5e8866d88ec9ac4d32e8b, está preparado. El CI de PR #19 y postmerge Windows sigue aprobado; no repetir pruebas de fuentes sin cambios relevantes.
+
+Siguiente tarea: recuperar privadamente los recibos existentes, empezando por native-inventory.json y native-provenance.json, y reconciliar los cuatro binarios sin coincidencia. El artefacto 15287940607 sigue cifrado; no solicitar claves, no descargar binarios para repetir trabajo. La versión y autorización de nueva compilación deben decidirse con el propietario antes de generar un candidato. Mantener pausas, 1.0.1 instalada y release_allowed=false.
+
+---
+
 # Siguiente acción después de la integración del PR #19
 
 La 1.0.1 [entregada en privado](docs/RELEASE_1_0_1.md) está instalada. Para continuar las fases de la versión, usa [HANDOFF.md](HANDOFF.md) y parte de la integración de fuentes `e8c1fd89b1febce34266eb114af3abf49cb5f82a`.

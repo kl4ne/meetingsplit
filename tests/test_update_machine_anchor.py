@@ -94,3 +94,49 @@ def test_other_access_error_not_treated_as_acl_denial():
 
     with pytest.raises(ValueError, match='unavailable'):
         anchor._read_registry(Unexpected())
+
+
+from test_update_verifier import signed, NOW
+
+
+def test_prepare_floor_advance_requires_signed_newer_release(signed):
+    manifest, sign, _ = signed
+    raw = json.dumps(manifest).encode()
+    floor = json.dumps(dict(schema=1, product='MeetingSplit', platform='windows-x64',
+                            version='1.0.1', sequence=1))
+    # Use the fixture's actual trusted key via a separate real signing fixture
+    # in the test below; an empty keyring must fail closed.
+    with pytest.raises(ValueError, match='Untrusted'):
+        anchor.prepare_floor_advance(floor, raw, sign(manifest), trusted_keys={}, now=NOW)
+
+
+def test_prepare_floor_advance_positive_and_replay():
+    import base64
+    import hashlib
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from engine.update_verifier import signing_bytes
+    key = Ed25519PrivateKey.generate()
+    keys = {'qa': key.public_key().public_bytes_raw()}
+    floor = json.dumps(dict(schema=1, product='MeetingSplit', platform='windows-x64',
+                            version='1.0.1', sequence=1))
+    manifest = dict(schema=1, product='MeetingSplit', platform='windows-x64',
+                    channel='stable', version='1.0.2', sequence=2,
+                    issued_at='2026-11-28T12:00:00Z', expires_at='2026-12-05T12:00:00Z',
+                    filename='MeetingSplit_Setup_v1.0.2.exe', bytes=1,
+                    sha256=hashlib.sha256(b'x').hexdigest(), key_id='qa')
+    def advance(current, data, *, sig=None):
+        if sig is None:
+            sig = base64.b64encode(key.sign(signing_bytes(data))).decode()
+        return anchor.prepare_floor_advance(current, json.dumps(data).encode(), sig,
+                                           trusted_keys=keys, now=NOW)
+    new = advance(floor, manifest)
+    assert anchor._decode(new) == {'version': '1.0.2', 'sequence': 2}
+    with pytest.raises(ValueError):
+        advance(new, manifest)
+    with pytest.raises(ValueError):
+        advance(new, dict(manifest, sequence=3))
+    with pytest.raises(ValueError):
+        advance(new, dict(manifest, version='1.0.3', filename='MeetingSplit_Setup_v1.0.3.exe'))
+    with pytest.raises(ValueError, match='signature verification'):
+        advance(floor, dict(manifest, sequence=3),
+                sig=base64.b64encode(key.sign(signing_bytes(manifest))).decode())

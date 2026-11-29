@@ -1,3 +1,9 @@
+# Fase 5 — MSIX esquema aprobado; ejecución sintética (29 nov. 2026)
+
+SDK MakeAppx 46277889704 aprobado con identidad ficticia. Rama feature/msix-feasibility: sonda C# 0214079 y workflow 6267aed, CI 46278156751 en cola. Prueba exclusivamente sintética en runner desechable con certificado temporal y limpieza; valida identidad, escritura externa, HKCU, procesos hijos y datos tras desinstalación. No aplicación real, firma de producción, cuenta, gasto ni publicación. Próximo: revisar resultado y limitaciones del runner. Acceso Community-1 sigue pendiente. 1.0.2 intacta, release_allowed=false.
+
+---
+
 # Fase 5 — factibilidad Microsoft Store/MSIX (29 nov. 2026)
 
 Mientras diarización espera acceso personal a Community-1, rama feature/msix-feasibility: generador manifest sintético 90d8617, workflow e71db50 [46277889704](https://github.com/kl4ne/meetingsplit/actions/runs/46277889704) en curso, revisión MSIX_FEASIBILITY.md 0e3c581. Microsoft Learn confirma registro individual y firma MSIX gratuitos, Store gestiona actualizaciones. QA usa identidad ficticia y ejecutable de prueba; no paquete real, firma, instalación, cuenta, gastos o publicación. Pendientes compatibilidad almacenamiento/QSettings, Qt/worker/NVIDIA/Ollama, derechos LGPL y certificación. Siguiente: resultado SDK y pruebas aisladas justificadas. 1.0.2 intacta, actualizador deshabilitado, release_allowed=false.

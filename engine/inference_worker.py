@@ -22,9 +22,16 @@ class NativeInferenceError(RuntimeError):
 
 
 def _atomic(path, data):
-    temp=path.with_suffix('.tmp')
-    temp.write_text(json.dumps(data,ensure_ascii=False),encoding='utf-8')
-    temp.replace(path)
+    # Write through an exclusively created descriptor, close before rename
+    # (required on Windows), and clean only the staging file we own.
+    fd, name = tempfile.mkstemp(prefix='.ipc-', suffix='.tmp', dir=path.parent)
+    temp = Path(name)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            json.dump(data, handle, ensure_ascii=False)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
 
 
 def _watch_owner(root: Path, owner_pid: int):

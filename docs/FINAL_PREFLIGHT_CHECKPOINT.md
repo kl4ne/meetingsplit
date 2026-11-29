@@ -29,3 +29,21 @@ Run #46236395830 job 141263262352 succeeded: 20 passed, 1 skipped in 0.27s; repe
 ## Source preflight integrated
 
 [PR #18](https://github.com/kl4ne/meetingsplit/pull/18) merged at `25ab4442a6c918b9ef1ba48a1493a29ec608617e` after [CI #46236560359](https://github.com/kl4ne/meetingsplit/actions/runs/46236560359), with 563 passed, 2 skipped, 16 browser tests and successful version and dependency checks. [PR #19](https://github.com/kl4ne/meetingsplit/pull/19) subsequently integrated the disabled update readiness UI and protected state. Use [NEXT_ACTION.md](../NEXT_ACTION.md) for the consolidated acceptance work. Keep prior owner-only installer receipts as evidence for their exact build. The wheel inventory and unbundled source checks cannot establish the contents, licensing or runtime behavior of a newer frozen candidate.
+
+
+## 2026-11-29 — next private Windows candidate acceptance scope (no build)
+
+Native log reconciliation is recorded in [NATIVE_SECURITY_REVIEW_1_0_1.md](NATIVE_SECURITY_REVIEW_1_0_1.md), commit b1fcae4cec18a24902ec698c05e8687ae52b6f37. Current integrated source is e8c1fd89b1febce34266eb114af3abf49cb5f82a; documentation-only changes follow. Version and packaging authorization are explicitly pending owner decision. Freeze the actual authorized source commit AFTER any version-only changes, identify exact build workflow and pinned inputs, preserve prior private 1.0.1, record SHA-256 of installer and portable separately, and keep all package bytes private. Do not equate an Actions artifact digest with either package hash.
+
+| Acceptance block | Required evidence and pass condition |
+| --- | --- |
+| Package preflight | Exact package manifest, native inventory/provenance, dependency and media receipts, notice/font checks; investigate each unmatched binary and native DLL collision. Qualified legal/security review is separate. |
+| Windows isolated | Clean install, launch/close, upgrade from preserved private 1.0.1, cancel, uninstall; document version/paths, external data hashes before/after, no stale partial output. No modification of owner machine. |
+| Phase 1 | Cancel interrupted synthetic job, resume, recover ZIP, compare original SHA-256, verify final ZIP and absence of unwanted partial files. |
+| Phase 2 | Fixed and pause-based split, optional normalizing/noise removal and manually reviewed listening copy; verify original hash, timestamps and output independence; voice intelligibility assessed separately. Reuse long synthetic evidence only for matching code/scope. |
+| Phase 3 | EN/ES five views, transcription editor reopen/history, dictionary, synchronized WAV playback, searchable PDF and Word independent readback, multi-file real ASR and resumable queue; original references and ordering retained. |
+| Phase 4 | Manual ChatGPT/Gemini export only, no external transfer; optional Ollama unchecked; no API integration, model inference or diarization testing without explicit owner authorization. |
+| ASUS | After isolated acceptance, exercise exact hashes with CPU and NVIDIA, consented local human speech, multi-file and long load, audio playback and filters; record device, fallback, timings and resource/thermal observations. No private audio upload. |
+| Signed updates / release | Disabled UI remains disabled; positive trusted Authenticode, installed identity, rollback protection and signing/revocation policy separate. Keep release_allowed=false pending qualified review and owner approval. |
+
+Record each result as passed/failed/not run with commit, package hash, environment, evidence, and limitation; a failure requires targeted reproduction before repeating a large suite. This is an acceptance plan, not test completion. No code, version or packaging change.

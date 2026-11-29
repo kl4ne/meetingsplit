@@ -1,6 +1,11 @@
 // MeetingSplit v1.0.1 — UI translations. Spanish originals are the keys; English is the initial UI locale.
 // This UI language preference does NOT change meeting audio language or report language.
 window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
+  "PLATAFORMA DE EXPORTACIÓN MANUAL": "MANUAL EXPORT PLATFORM",
+  "Otra IA (manual)": "Other AI (manual)",
+  "Los perfiles de exportación no conectan con ninguna API ni envían archivos.": "Export profiles do not connect to any API or send files.",
+  "Motor local independiente del perfil de exportación. Opcional; requiere transcripción, Ollama y qwen3.5:9b.": "Local engine independent of export profile. Optional; requires transcription, Ollama and qwen3.5:9b.",
+  "Exportación manual: selecciona la duración que prefieras. No se conecta a servicios externos.": "Manual export: choose your preferred duration. No connection to external services.",
   'PROCESAR VARIAS GRABACIONES':'PROCESS MULTIPLE RECORDINGS',
   'COLAS GUARDADAS':'SAVED QUEUES',
   'COLA COMPLETADA':'QUEUE COMPLETED',

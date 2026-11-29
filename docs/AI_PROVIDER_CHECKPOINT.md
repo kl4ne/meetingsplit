@@ -11,3 +11,7 @@ Next: verify exact targeted logs and fix actual failures; consolidate with batch
 ## Initial QA outcome and browser test collection fix
 
 Run #46234468479 job 141257332491: 41 core/mocked legacy tests passed in 0.66s. Browser step failed at collection, not product behavior: test inherited unused width/height parametrization from another test. Removed stray decorator b97bd3b; retry workflow acd5768, [46234584706](https://github.com/kl4ne/meetingsplit/actions/runs/46234584706) in_progress, conclusion pending. No test acceptance weakened. Next verify browser result and consolidate provider changes onto batch main without overwriting batch behavior. No actual inference or API calls.
+
+## Targeted QA passed and source consolidation
+
+Run #46234584706 job 141257686405: 41 engine/mock tests passed (0.49s), 9 browser tests passed (14.10s). Batch postmerge #46234504169 succeeded. Candidate based on main f80f1f7, provider changes reapplied to shared files, batch controls and reserved job signature retained, preview regenerated and ordinary browser test registered. Temporary workflow excluded. Final PR CI required. No inference/API calls, installation or release changes.

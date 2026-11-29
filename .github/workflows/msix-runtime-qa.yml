@@ -1,0 +1,78 @@
+name: MSIX synthetic desktop runtime feasibility
+on:
+  push:
+    branches: [feature/msix-feasibility]
+    paths: ['.github/workflows/msix-runtime-qa.yml']
+permissions:
+  contents: read
+jobs:
+  runtime:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Build sign install and activate a disposable synthetic probe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sdk = Get-ChildItem (Join-Path ${env:ProgramFiles(x86)} 'Windows Kits/10/bin') -Directory |
+            Sort-Object Name -Descending | ForEach-Object { Join-Path $_.FullName 'x64' } |
+            Where-Object { (Test-Path (Join-Path $_ 'makeappx.exe')) -and (Test-Path (Join-Path $_ 'signtool.exe')) } | Select-Object -First 1
+          if (!$sdk) { throw 'Windows SDK signing/packaging tools missing' }
+          $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
+          if (!(Test-Path $csc)) { throw 'C# compiler missing' }
+          $name = 'MeetingSplit.Feasibility.QA'
+          if (Get-AppxPackage -Name $name) { throw 'Unexpected existing QA package' }
+          $root = Join-Path $env:RUNNER_TEMP ('msix-fixture-' + [guid]::NewGuid())
+          $data = Join-Path $env:USERPROFILE ('msix-runtime-' + [guid]::NewGuid())
+          $pkg = "$root.msix"
+          $cer = "$root.cer"
+          $launcher = "$root-launcher.exe"
+          $cert = $null
+          try {
+            python -m qa.msix_manifest_fixture $root
+            if ($LASTEXITCODE -ne 0) { throw 'Fixture generation failed' }
+            New-Item -ItemType Directory -Path $data | Out-Null
+            Set-Content -LiteralPath (Join-Path $data 'qa-sentinel.txt') -Value 'synthetic only'
+            & $csc /nologo /target:exe /platform:x64 "/out:$launcher" qa/msix_runtime_probe.cs
+            if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
+            Copy-Item -LiteralPath $launcher -Destination (Join-Path $root 'MeetingSplitQA.exe')
+            & (Join-Path $sdk 'makeappx.exe') pack /d $root /p $pkg /o
+            if ($LASTEXITCODE -ne 0) { throw 'Synthetic package failed' }
+            $cert = New-SelfSignedCertificate -Type Custom -Subject 'CN=MeetingSplit-QA-NotForDistribution' -KeyUsage DigitalSignature -CertStoreLocation 'Cert:\CurrentUser\My' -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3','2.5.29.19={text}') -NotAfter (Get-Date).AddHours(2) -FriendlyName 'Disposable MeetingSplit QA'
+            Export-Certificate -Cert $cert -FilePath $cer | Out-Null
+            Import-Certificate -FilePath $cer -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+            & (Join-Path $sdk 'signtool.exe') sign /fd SHA256 /s My /sha1 $cert.Thumbprint $pkg
+            if ($LASTEXITCODE -ne 0) { throw 'Synthetic signing failed' }
+            Add-AppxPackage -Path $pkg
+            $registered = Get-AppxPackage -Name $name
+            if (!$registered) { throw 'QA registration missing' }
+            & $launcher activate ($registered.PackageFamilyName + '!MeetingSplitQA') $data
+            if ($LASTEXITCODE -ne 0) { throw 'Package activation failed' }
+            $result = Join-Path $data 'result.txt'
+            $deadline = (Get-Date).AddSeconds(45)
+            while (!(Test-Path $result) -and (Get-Date) -lt $deadline) { Start-Sleep -Milliseconds 500 }
+            if (!(Test-Path $result)) { throw 'Probe did not report before deadline' }
+            $lines = @(Get-Content -LiteralPath $result)
+            $lines | Write-Output
+            if ($lines[0] -ne 'PASS' -or $lines[1] -ne $registered.PackageFullName) { throw 'Runtime probe failed' }
+            Remove-AppxPackage -Package $registered.PackageFullName
+            if (Get-AppxPackage -Name $name) { throw 'QA package remains registered' }
+            if ((Get-Content -Raw -LiteralPath (Join-Path $data 'external-data.txt')) -ne 'preserve this synthetic data') { throw 'External data did not survive uninstall' }
+            Write-Output 'PASS: synthetic package identity, HKCU roundtrip, child process identity, external data survives uninstall'
+          } finally {
+            Get-AppxPackage -Name $name | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }
+            if ($cert) {
+              Remove-Item -LiteralPath "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
+              Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
+            }
+            foreach ($p in @($root,$data,$pkg,$cer,$launcher)) {
+              Remove-Item -LiteralPath $p -Recurse -Force -ErrorAction SilentlyContinue
+            }
+          }

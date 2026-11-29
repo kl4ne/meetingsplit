@@ -1,3 +1,9 @@
+# ESTADO VIGENTE — Candidato de editor manual y reproductor WAV
+
+Candidato `integrate/transcript-editor` basado en main 461bb918. Editor manual con revisiones independientes TXT/SRT/JSON, reapertura y búsqueda; reproductor WAV PCM local con identidad SHA-256 y salto por marca temporal. [Evidencia](docs/TRANSCRIPT_EDITOR_CHECKPOINT.md): integración 30 pruebas de motor/Qt y 10 de navegador; reproductor 40 pruebas aprobadas, sin salida física de audio. PR final pendiente. El propietario autorizó fusionar y desplegar si procede; no corresponde generar binarios ahora. QtMultimedia requiere revisión de bibliotecas nativas y licencias antes de un nuevo paquete. Mantener 1.0.1 instalada, release gate cerrado, Ollama y diarización en pausa. Siguiente: diccionario personalizado, historial y exportaciones documentales.
+
+---
+
 # ESTADO VIGENTE — Fase 2 integrada; herramientas de reunión
 
 El [PR #11](https://github.com/kl4ne/meetingsplit/pull/11) fue fusionado en main a9fba7bd8585ad79be245baf868781f1138be27d después de [CI 46224826533](https://github.com/kl4ne/meetingsplit/actions/runs/46224826533): 451 pruebas aprobadas, 2 omitidas, 12 navegador, 10 comprobaciones de versión y auditoría Python sin vulnerabilidades conocidas detectadas. CI posterior [46225013154](https://github.com/kl4ne/meetingsplit/actions/runs/46225013154) en curso al registrar. Funciones de audio opcionales y copia de escucha revisada integradas en fuentes; la instalación 1.0.1 anterior no contiene esos cambios. Calidad de voz humana, exacto paquete LGPL y aceptación física permanecen pendientes. Ver [registro de fases](docs/PHASES_TASKS_21_80.md). No generar binarios, no publicar, `release_allowed=false`. Mantener pausados Ollama y diarización (NO-GO). Siguiente fase: editor manual de transcripciones con revisiones separadas, después reproductor y diccionario, sin alterar originales ni ZIP. Los bloques inferiores son históricos.

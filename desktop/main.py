@@ -40,7 +40,12 @@ class JobWorker(QObject):
     def run(self):
         try:
             progress=lambda message,pct:self.progress.emit(message,pct)
-            if review:=self.configuration.get('review_listening'):
+            if revision:=self.configuration.get('manual_revision'):
+                from engine.transcript_editor import save_manual_revision
+                saved=save_manual_revision(**revision,progress=progress,cancel=self.control)
+                self.progress.emit('Revisión manual guardada: '+saved.name,100)
+                output=Path(revision['folder'])
+            elif review:=self.configuration.get('review_listening'):
                 from engine.audio_review import create_reviewed_copy
                 output=create_reviewed_copy(**review,progress=progress,cancel=self.control)
                 # The completed meeting remains the result context, not the derived folder.
@@ -201,6 +206,31 @@ class DesktopBridge(QObject):
         self._start_worker(conf)
 
     @Slot()
+    def editTranscript(self):
+        if self._thread and self._thread.isRunning():
+            self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'))
+            return
+        try:
+            from engine.job import _project_folder
+            from engine.transcript_editor import load_editor_snapshot, list_revisions, load_revision_snapshot
+            from desktop.transcript_dialog import TranscriptDialog
+            if not self._last_folder or not self._output:
+                raise ValueError(self._tr('No completed meeting selected.','No hay una reunión completada seleccionada.'))
+            base=validate_local_folder(Path(self._output))
+            folder=_project_folder(self._last_folder,base)
+            original=load_editor_snapshot(folder)
+            dialog=TranscriptDialog(folder,original,list_revisions(folder),self._tr)
+            if dialog.exec()!=QDialog.DialogCode.Accepted:
+                self.cancelled.emit(self._tr('Transcript editing cancelled','Edición de transcripción cancelada'))
+                return
+            self._start_worker({'manual_revision':{'folder':str(folder),'base':str(base),
+                'edits':dialog.edits(),'expected_transcript_hash':original['source_transcript_sha256'],
+                'parent_revision':dialog.snapshot.get('revision'),
+                'expected_revision_hash':dialog.snapshot.get('revision_receipt_sha256')}})
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
+    @Slot()
     def createReviewedListening(self):
         """Native confirmation: no interval is selected automatically."""
         if self._thread and self._thread.isRunning():
@@ -333,6 +363,7 @@ class DesktopBridge(QObject):
                'TRANSCRIPCION_SIN_MARCAS.txt':self._tr('Plain-text transcript','Transcripción sin marcas de tiempo'),
                'MINUTA_NO_GENERADA.txt':self._tr('Local minutes failed — diagnostic','Minuta no generada — diagnóstico'),
                'TRANSCRIPCION_SUBTITULOS.srt':'Subtítulos SRT',
+               'TRANSCRIPCION_MARCAS_TIEMPO.json':'Transcripción con marcas (JSON)',
                'RESUMEN_Y_MINUTA_LOCAL.md':'Resumen y minuta local',
                'MINUTA_EVIDENCIAS.json':self._tr('Minutes evidence (JSON)','Evidencias de minuta (JSON)'),
                'RESULTADOS_COMPLETOS.zip':'Paquete ZIP',
@@ -360,6 +391,7 @@ class DesktopBridge(QObject):
         if not self._last_folder or not isinstance(name,str):
             return
         names={'TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SIN_MARCAS.txt','TRANSCRIPCION_SUBTITULOS.srt',
+               'TRANSCRIPCION_MARCAS_TIEMPO.json',
                'MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json',
                'RESUMEN_Y_MINUTA_LOCAL.md','RESULTADOS_COMPLETOS.zip',
                'INSTRUCCIONES_CHATGPT_GEMINI.txt'}

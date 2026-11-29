@@ -8,7 +8,6 @@ HTML=Path(__file__).resolve().parents[1]/'MEETINGSPLIT_PREVIEW_v0.8.6.html'
 BROWSER=os.environ.get('CHROMIUM_BINARY') or shutil.which('chromium') or shutil.which('google-chrome')
 pytestmark=pytest.mark.skipif(not BROWSER,reason='Requires Chromium browser for visual QA')
 
-@pytest.mark.parametrize('width,height',[ (1440,900),(1366,768),(1920,1080) ])
 def test_manual_generic_profile_does_not_enable_local_ai():
     with sync_playwright() as p:
         browser=p.chromium.launch(executable_path=BROWSER,headless=True,args=['--no-sandbox'])

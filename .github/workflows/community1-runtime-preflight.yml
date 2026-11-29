@@ -1,0 +1,36 @@
+name: Community-1 isolated runtime resolution
+on:
+  push:
+    branches: [feature/speaker-community1-evaluation]
+    paths: ['.github/workflows/community1-runtime-preflight.yml']
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: windows-2022
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Resolve binary wheels without installation or model access
+        shell: pwsh
+        run: |
+          python -m venv .speaker-preflight
+          $py = '.\.speaker-preflight\Scripts\python.exe'
+          & $py -m pip install --upgrade pip==26.3
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -m pip install --dry-run --ignore-installed --only-binary=:all: --report speaker-resolution.json pyannote-audio==4.1.1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $py -c "import json; d=json.load(open('speaker-resolution.json',encoding='utf-8')); print('\n'.join(x['metadata']['name']+'=='+x['metadata']['version'] for x in d['install'])); assert all(x['download_info']['url'].endswith('.whl') and x['download_info']['archive_info']['hashes'].get('sha256') for x in d['install'])"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Community1-wheel-resolution
+          path: speaker-resolution.json
+          if-no-files-found: error
+          retention-days: 7

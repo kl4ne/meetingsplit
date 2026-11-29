@@ -43,7 +43,8 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw 'Fixture generation failed' }
             New-Item -ItemType Directory -Path $data | Out-Null
             Set-Content -LiteralPath (Join-Path $data 'qa-sentinel.txt') -Value 'synthetic only'
-            & $csc /nologo /target:exe /platform:x64 "/out:$launcher" qa/msix_runtime_probe.cs
+            $source = (Resolve-Path -LiteralPath "qa\msix_runtime_probe.cs").Path
+            & $csc /nologo /target:exe /platform:x64 "/out:$launcher" $source
             if ($LASTEXITCODE -ne 0) { throw 'Probe compilation failed' }
             Copy-Item -LiteralPath $launcher -Destination (Join-Path $root 'MeetingSplitQA.exe')
             & (Join-Path $sdk 'makeappx.exe') pack /d $root /p $pkg /o

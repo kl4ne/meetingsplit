@@ -1,0 +1,70 @@
+name: Authenticode positive signature QA
+on:
+  push:
+    branches: [feature/signed-update-verifier]
+    paths: ['.github/workflows/authenticode-positive-qa.yml', 'tests/test_update_authenticode_positive_qa.py']
+permissions:
+  contents: read
+jobs:
+  verify-signed-pe:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install focused test dependencies
+        shell: pwsh
+        run: |
+          python -m pip install --only-binary=:all: cryptography==50.0.2 "pytest>=8,<10"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Verify signed PE using disposable current-user test trust
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:GITHUB_ACTIONS -ne 'true' -or $env:RUNNER_ENVIRONMENT -ne 'github-hosted') {
+            throw 'Disposable GitHub-hosted QA only'
+          }
+          $dir = Join-Path $env:RUNNER_TEMP ('ms-auth-qa-' + [guid]::NewGuid().ToString('N'))
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          $cert = $null
+          $thumb = $null
+          try {
+            $src = python -c "from pathlib import Path; import pip._vendor.distlib as d; print(Path(d.__file__).parent/'w64.exe')"
+            if ($LASTEXITCODE -ne 0) { throw 'Launcher lookup failed' }
+            $fixture = Join-Path $dir 'qa-only.exe'
+            Copy-Item -LiteralPath $src -Destination $fixture
+            if ((Get-AuthenticodeSignature -LiteralPath $fixture).Status -ne 'NotSigned') {
+              throw 'Expected unsigned PE fixture'
+            }
+            $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject ('CN=MeetingSplit Disposable QA ' + [guid]::NewGuid()) -CertStoreLocation 'Cert:\CurrentUser\My' -KeyAlgorithm RSA -KeyLength 2048 -HashAlgorithm SHA256 -KeyExportPolicy NonExportable -NotAfter (Get-Date).AddHours(2)
+            $thumb = $cert.Thumbprint
+            $public = Join-Path $dir 'qa-public.cer'
+            Export-Certificate -Cert $cert -FilePath $public | Out-Null
+            Import-Certificate -FilePath $public -CertStoreLocation 'Cert:\CurrentUser\Root' | Out-Null
+            Import-Certificate -FilePath $public -CertStoreLocation 'Cert:\CurrentUser\TrustedPublisher' | Out-Null
+            $result = Set-AuthenticodeSignature -FilePath $fixture -Certificate $cert -HashAlgorithm SHA256
+            if ($result.Status -ne 'Valid') { throw "QA signature status: $($result.Status)" }
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            try {
+              $env:MS_QA_CERT_SHA256 = ([BitConverter]::ToString($sha.ComputeHash($cert.RawData))).Replace('-','').ToLowerInvariant()
+            } finally { $sha.Dispose() }
+            $env:MS_QA_SIGNED_PE = $fixture
+            python -m pytest -q -rs tests/test_update_authenticode_positive_qa.py
+            if ($LASTEXITCODE -ne 0) { throw 'Focused Authenticode QA failed' }
+          } finally {
+            Remove-Item Env:\MS_QA_CERT_SHA256,Env:\MS_QA_SIGNED_PE -ErrorAction SilentlyContinue
+            if ($thumb) {
+              foreach ($store in @('Root','TrustedPublisher')) {
+                $item = "Cert:\CurrentUser\$store\$thumb"
+                if (Test-Path $item) { Remove-Item -LiteralPath $item -Force }
+              }
+              $item = "Cert:\CurrentUser\My\$thumb"
+              if (Test-Path $item) { Remove-Item -LiteralPath $item -DeleteKey -Force }
+            }
+            if (Test-Path $dir) { Remove-Item -LiteralPath $dir -Recurse -Force }
+          }

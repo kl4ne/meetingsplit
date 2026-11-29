@@ -35,6 +35,7 @@ class TranscriptPlayer(QWidget):
         self.worker=None
         self.segment=None
         self.ready=False
+        self.closing=False
         layout=QVBoxLayout(self)
         layout.setContentsMargins(0,0,0,0)
         self.status=QLabel(tr('Select the original PCM WAV to listen.','Selecciona el WAV PCM original para escuchar.'))
@@ -47,6 +48,7 @@ class TranscriptPlayer(QWidget):
             self.output=QAudioOutput(self)
             self.player.setAudioOutput(self.output)
         except (ImportError,OSError,RuntimeError):
+            self.player=None
             self.status.setText(tr('Playback component unavailable. Text editing remains available.','Componente de reproducción no disponible. La edición sigue disponible.'))
             return
         self.choose=QPushButton(tr('Open original WAV','Abrir WAV original'))
@@ -82,7 +84,7 @@ class TranscriptPlayer(QWidget):
         self.enable_controls()
 
     def choose_source(self):
-        if self.worker is not None:
+        if self.worker is not None or self.closing:
             return
         path,_=QFileDialog.getOpenFileName(self,self.tr('Choose original PCM WAV','Selecciona el WAV PCM original'),str(self.folder.parent),'WAV (*.wav)')
         if not path:
@@ -113,6 +115,8 @@ class TranscriptPlayer(QWidget):
         self.enable_controls()
 
     def load_verified(self,source):
+        if self.closing:
+            return
         try:
             verify_unchanged(source)
         except (OSError,ValueError) as exc:
@@ -189,6 +193,7 @@ class TranscriptPlayer(QWidget):
 
     def shutdown(self):
         """Stop local I/O and never destroy an active verification thread."""
+        self.closing=True
         if self.player is not None:
             self.player.stop()
             self.player.setSource(QUrl())

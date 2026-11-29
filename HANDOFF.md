@@ -1,3 +1,9 @@
+# Autorización del propietario recibida — 29 nov. 2026
+
+Propietario aprobó explícitamente los tres puntos anteriores. Ensayo MSIX privado autorizado, no publicación ni cambios a instalación actual. Artefacto original 15312005778 sigue disponible, 827096265 bytes, SHA256 exterior 20dacec93f74be1a2e7fe17d63b81eb0d22f1f048fc3604d318b773f457d191a; límite de conector 512 MiB impide recuperación aquí. Asistente anterior guardó recibos en Downloads/MeetingSplit 1.0.2 - Instalador/Recibos privados. Preparado asistente local separado para recuperar portable exacto y ZIP solo recibos con validación SHA256 y CRC; prueba checksum sintética aprobada, sin ejecución real aquí, sin incluir clave en nuevo archivo. Próximo: recibir recibos y preparar copia local aislada del portable, no reconstruir. Aceptación Community-1 debe registrarse personalmente en Hugging Face; aprobación en chat no habilita acceso. No repetir solicitud de autorización MSIX. 1.0.2 intacta, release_allowed=false.
+
+---
+
 # Punto de decisión del propietario — 29 nov. 2026
 
 Preflight MSIX 46279329011: 6 pruebas aprobadas, fixtures solamente. Protocolo de ensayo privado completo listo; no repetir QA sintética ni reconstruir 1.0.2. Para continuar con resultados reales: (1) autorización explícita de ensayo MSIX privado en entorno desechable, (2) recibos originales del candidato privado 1.0.2: native-inventory.json, native-provenance.json, native-reconciliation.json, portable-receipt.json, installer-qa.json y SHA256/evidencia legal; conservar copia portable local, no enviar claves/grabaciones; (3) aceptación personal de https://huggingface.co/pyannote/speaker-diarization-community-1 para fase 3. Publicación sigue bloqueada por licencias, seguridad, privacidad y certificación. No más ensayos genéricos para simular avance; no cambios de producción, compras ni publicación. release_allowed=false.

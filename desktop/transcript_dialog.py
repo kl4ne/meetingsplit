@@ -2,7 +2,7 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QDialogButtonBox, QHBoxLayout, QLabel,
-    QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QVBoxLayout,
+    QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QVBoxLayout, QPushButton,
 )
 
 from engine.transcript_editor import load_revision_snapshot, apply_manual_edits
@@ -47,6 +47,12 @@ class TranscriptDialog(QDialog):
         layout.addWidget(self.rows,1)
         self.position=QLabel()
         layout.addWidget(self.position)
+        self.player_panel=None
+        self.player_button=QPushButton(tr('Open synchronized player (WAV)','Abrir reproductor sincronizado (WAV)'))
+        layout.addWidget(self.player_button)
+        self.player_button.clicked.connect(self.open_player)
+        self.player_layout=QVBoxLayout()
+        layout.addLayout(self.player_layout)
         self.editor=QLineEdit()
         self.editor.setPlaceholderText(tr('Select a segment to edit','Selecciona un segmento para editar'))
         self.editor.setEnabled(False)
@@ -63,8 +69,29 @@ class TranscriptDialog(QDialog):
         self.versions.currentIndexChanged.connect(self.switch_revision)
         self.search.textChanged.connect(self.filter_rows)
         self.rows.currentItemChanged.connect(self.select_row)
+        self.rows.itemDoubleClicked.connect(self.seek_selected)
         self.editor.textEdited.connect(self.edit_row)
         self.populate()
+
+    def open_player(self):
+        if self.player_panel is not None:
+            return
+        from desktop.transcript_player import TranscriptPlayer
+        self.player_panel=TranscriptPlayer(self.folder,self.tr,self)
+        self.player_layout.addWidget(self.player_panel)
+        self.player_button.setEnabled(False)
+        self.select_row(self.rows.currentItem(),None)
+
+    def seek_selected(self,item):
+        if self.player_panel is not None:
+            self.player_panel.set_segment(self.snapshot['segments'][item.data(Qt.ItemDataRole.UserRole)])
+            if self.player_panel.player is not None:
+                self.player_panel.jump_to_segment()
+
+    def done(self,result):
+        if self.player_panel is not None and not self.player_panel.shutdown():
+            return
+        super().done(result)
 
     def edits(self):
         return [{'index':i,'text':v} for i,v in sorted(self.changes.items())]
@@ -100,6 +127,8 @@ class TranscriptDialog(QDialog):
             self.select_row(None,None)
 
     def select_row(self,current,previous):
+        if self.player_panel is not None:
+            self.player_panel.set_segment(None if current is None else self.snapshot['segments'][current.data(Qt.ItemDataRole.UserRole)])
         self.editor.setEnabled(current is not None)
         if current is None:
             self.editor.clear()

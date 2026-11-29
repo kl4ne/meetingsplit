@@ -1,3 +1,17 @@
+# ESTADO VIGENTE — MeetingSplit 1.0.2 privada consolidada (29 nov. 2026)
+
+La referencia funcional es **1.0.2**, fuente congelada ab3f9169a245af1d70050d79583104a9d1807aee, integrada mediante PR #30 en 8ec20a2a2b7aec38e7cda4bf9517b2da36045501. La comparación con main confirma únicamente documentación posterior, sin cambios del código entregado.
+
+- Compilación privada 46264198481: 729 pruebas aprobadas, 2 omitidas, inventario de 830 archivos/239 nativos, igualdad del portable extraído e instalación limpia/reinstalación/desinstalación aisladas aprobadas.
+- PR #30 CI 46267898291: 729 motor, 17 interfaz, 10 comprobaciones de versión, auditoría de dependencias aprobada. Postmerge 46268210779: 729 aprobadas, 2 omitidas, 10 comprobaciones de versión, Windows success. Auditoría postmerge omitida por diseño.
+- Propietario confirma funcionamiento satisfactorio y NVIDIA rápido. No hay mediciones de rendimiento ni aceptación formal individual de todos los casos.
+- Fases 1–3: estabilidad, audio avanzado y herramientas de reuniones integradas y entregadas. Fase 4: exportación manual y Ollama opcional; API directa, calidad editorial y diarización no aceptadas/pausadas. Fase 5: candidato privado entregado, infraestructura offline de actualización deshabilitada; quedan controles de producción y distribución pública.
+- Guía de usuario: [USER_GUIDE_1_0_2_ES.md](docs/USER_GUIDE_1_0_2_ES.md). Evidencia: [RELEASE_1_0_2_PRIVATE.md](docs/RELEASE_1_0_2_PRIVATE.md), [PRIVATE_1_0_2_COMPLETION.md](docs/PRIVATE_1_0_2_COMPLETION.md), [NATIVE_SECURITY_REVIEW_1_0_2.md](docs/NATIVE_SECURITY_REVIEW_1_0_2.md).
+
+Preservar candidato y respaldo 1.0.1. No recompilar para recuperar recibos ni repetir pruebas fuente sin cambio. El alcance privado funcional está entregado; no equivale a proyecto completo bajo todos los criterios originales ni a autorización pública. Mantener release_allowed=false. Ver NEXT_ACTION.md para dependencias reales restantes.
+
+---
+
 # ESTADO VIGENTE — diccionario e historial integrados; exportación documental
 
 El [PR #13](https://github.com/kl4ne/meetingsplit/pull/13) se fusionó en main 435f8100d6f8c3a664c80786fa6e654404aac933 tras [CI 46232218854](https://github.com/kl4ne/meetingsplit/actions/runs/46232218854): 512 motor, 2 omitidas, 14 navegador, 10 comprobaciones de versión, auditoría Python sin vulnerabilidades conocidas detectadas. CI posterior [46232565332](https://github.com/kl4ne/meetingsplit/actions/runs/46232565332) en curso al registrar. Diccionario e historial integrados en fuentes; no nueva instalación. Exportación Word/PDF en rama independiente `feature/document-export`, checkpoint 3a9a660c4d2a1f604902dfc6ea418bfbab1bc062: Word pasó, PDF falló extracción independiente; corrección en prueba [46232685697](https://github.com/kl4ne/meetingsplit/actions/runs/46232685697). No fusionar documentos hasta aprobar y conservar cambios de diccionario/historial al consolidar los archivos desktop compartidos. Siguientes: procesamiento múltiple, IA intercambiable y seguridad/licencias/instalador. Diarización y Ollama pausados. 1.0.1 instalada intacta, release_allowed=false, no publicar binarios.

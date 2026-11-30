@@ -16,6 +16,9 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 65
     steps:
+      - name: Preserve pinned PEM bytes in Windows checkouts
+        shell: pwsh
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -50,15 +53,6 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'pip bootstrap failed' }
           & $py -m pip install -r requirements.txt
           if ($LASTEXITCODE -ne 0) { throw 'requirements install failed' }
-          choco install ffmpeg --yes --no-progress
-          if ($LASTEXITCODE -ne 0) { throw 'FFmpeg QA tools unavailable' }
-          $packageDir = Join-Path $env:ChocolateyInstall 'lib\ffmpeg'
-          $ffmpeg = Get-ChildItem -Path $packageDir -Recurse -File -Filter ffmpeg.exe | Select-Object -First 1 -ExpandProperty FullName
-          $ffprobe = Get-ChildItem -Path $packageDir -Recurse -File -Filter ffprobe.exe | Select-Object -First 1 -ExpandProperty FullName
-          if (!$ffmpeg -or !$ffprobe) { throw 'FFmpeg binaries missing' }
-          New-Item -ItemType Directory -Force bin | Out-Null
-          Copy-Item -LiteralPath $ffmpeg -Destination bin\ffmpeg.exe -Force
-          Copy-Item -LiteralPath $ffprobe -Destination bin\ffprobe.exe -Force
           $env:STATIC_DEPS = 'true'
           & $py -m pip install 'lxml==6.2.1'
           if ($LASTEXITCODE -ne 0) { throw 'Static lxml QA build failed' }

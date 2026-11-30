@@ -27,3 +27,7 @@ The current transcription engine persists rows as `start`, `end`, `text`, and `p
 ## Tests
 
 Synthetic unit tests cover single-speaker assignment, sequential mixed turns, simultaneous overlap, gaps, uncertain intervals, duplicated same-speaker turns, invalid timestamps, source hash binding, cross-clip offsets, no mutation and no transcript-text disclosure. This test suite measures alignment behavior only, not diarization accuracy.
+
+## CI result — 30 November 2026
+
+Run 46332297343 succeeded on Windows 2022 / Python 3.13 x64: 27 focused tests passed. This is pure alignment-contract QA with synthetic intervals; it is not a Community-1 inference, DER benchmark or production acceptance. Branch is based on current main dfa6606 and remains isolated pending the owner-side model result.

@@ -19,3 +19,7 @@ libraries or replacing any file in System32.
 
 Release remains blocked pending the full native inventory, required third-party
 copyright notices, matching source/build materials and remaining installer QA.
+
+## Private 1.0.3 receipt findings
+
+The exact upstream license texts for Tokenizers 0.23.3 and Cython 3.3.2 are now included in the source tree, as is FFmpeg's LGPLv3 text at the pinned FFmpeg source revision a8029b6528. These texts are not proof of complete dependency attributions, linked-library licensing, or corresponding-source availability. They are not included retroactively in any already-built candidate. Complete WebEngine/Chromium notices and source remain unresolved. No release approval.

@@ -18,5 +18,20 @@
     "file": "FFmpeg-LGPL-2.1.txt",
     "sha256": "246041b6ecf9bc32d718a62c57877c78b5eb397b6467e74ed7ae2626ab189c30",
     "source": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.0/COPYING.LGPLv2.1"
+  },
+  {
+    "file": "Tokenizers-0.23.3-Apache-2.0.txt",
+    "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+    "source": "https://raw.githubusercontent.com/huggingface/tokenizers/301277072263fb3830eb66eec7e47adadf76f1dc/LICENSE"
+  },
+  {
+    "file": "Cython-3.3.2-Apache-2.0.txt",
+    "sha256": "9568a2b155e66ac3e0ba1fd80b52b827b9460e6cf6f233125e7cbca8e206ddc3",
+    "source": "https://raw.githubusercontent.com/cython/cython/af49ae1018f9389d5b8d7ab2f1554edc8005b10b/LICENSE.txt"
+  },
+  {
+    "file": "FFmpeg-a8029b6528-LGPL-3.0.txt",
+    "sha256": "da7eabb7bafdf7d3ae5e9f223aa5bdc1eece45ac569dc21b3b037520b4464768",
+    "source": "https://raw.githubusercontent.com/FFmpeg/FFmpeg/a8029b6528fecbcb5d99b331cfc76e6467b9bc77/COPYING.LGPLv3"
   }
 ]

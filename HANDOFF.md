@@ -1,3 +1,9 @@
+# Community-1 — corregido empaquetado de prueba local (30 nov. 2026)
+
+El usuario encontró SyntaxError en el ZIP entregado: docstring tenía comillas triple escapadas como \\". No fue error del Python local ni del manifiesto. Nuevo ZIP MeetingSplit_Prueba_Community1_SYNTAX_CORREGIDO.zip SHA256 03d68e6ef74786a09d42506d9d0bb7fc91bac5be0ab2b169bf13cad93271dec7; todos los módulos Python compilan, ZIP/manifest verificados. Extraer sobre la misma carpeta QA, conservar qa-runtime y modelo. En el intento fallido no quedaron reglas firewall registradas. No inferencia aún. CI 46328907679 falló por separado al compilar lxml 6.2.1 para Python 3.14 en herramienta QA python-docx (faltan headers libxml), no es resultado de diarización; investigar independientemente.
+
+---
+
 # Community-1 — corrección de falso positivo aprobada por CI (30 nov. 2026)
 
 Error del ensayo: RuntimeError Python network activity prohibited; hook anterior bloqueaba cualquier socket.*, incluidos eventos de resolución de nombres. El bloque UAC sí retiró correctamente las reglas temporales; no quedó firewall-qa-id.txt. Guard corregido: bloquear socket.connect/sendto/sendmsg, permitir resolución DNS no conectada; Windows Firewall permanece como límite de salida; offline y telemetría desactivada. Pruebas focused CI 46328895326 success (6 tests de input/guard más contrato/DER). Bundle actualizado MeetingSplit_Prueba_Community1_RED_CORREGIDO.zip SHA256 7cb44186f002a5c4f6d2de39b8c67be1e21b3349d128e8f58d9fae2a916b03bc. Reextraer en misma carpeta y reemplazar scripts, conservar qa-runtime y modelo-community1. No se generó JSON ni resultado DER; el modelo no completó una evaluación. Siguiente: un reintento controlado con bundle corregido y recuperar resultado-community1.json. No usar audio privado ni cambiar criterios. 1.0.2 intacta, release_allowed=false.

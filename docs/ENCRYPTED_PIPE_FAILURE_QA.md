@@ -15,4 +15,4 @@ QA-only, bounded in-memory input/output (64 MiB each), trusted executable only, 
 
 ## Next gate
 
-Confirm post-merge main CI, then perform one bounded synthetic Faster-Whisper inference proof with a pinned QA model. Keep `qa/release_gate.json` false and the installed 1.0.2 untouched.
+The bounded real Faster-Whisper inference proof is now PR #39 (CI #46361334550 in progress). Merge only after required checks pass, using the documented workflow marker; then inspect the synthetic-only JSON report. Keep `qa/release_gate.json` false and the installed 1.0.2 untouched.

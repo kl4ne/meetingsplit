@@ -82,3 +82,13 @@ This design does not activate direct AI/API uploads, telemetry, automatic diariz
 - `engine/transcript_editor.py`, `engine/speaker_sidecar.py`, `engine/audio_review.py`, `engine/document_export.py`: direct project-file access.
 - `engine/custom_dictionary.py`, `engine/batch_processing.py`: root-level personal data/ledgers.
 
+
+
+## 8. Verified Windows platform constraints (30 Nov 2026)
+
+- EFS is not a universal fallback. Microsoft documents that Windows Home, Home Premium, Starter and ARM editions do not support EFS file encryption, even where the status API may return FILE_ENCRYPTABLE. Therefore an EFS-only transient workspace would exclude supported consumer PCs and must not be assumed available. Source: https://learn.microsoft.com/en-us/windows/win32/api/winbase/nf-winbase-fileencryptionstatusa
+- DPAPI CurrentUser is suitable for wrapping a per-project key, not encrypting the project files by itself. Microsoft states that the same user credentials and usually the same computer are required; deletion of the user profile or reimaging can make protected data unrecoverable. A separate tested recovery path is mandatory. Sources: https://learn.microsoft.com/en-us/windows/win32/api/dpapi/nf-dpapi-cryptprotectdata and https://learn.microsoft.com/en-us/windows/uwp/security/data-protection
+- Windows Device Encryption may be available on eligible Home devices and BitLocker Drive Encryption on Pro/Enterprise/Education, but it protects volumes, not a portable MeetingSplit vault. It is a possible additional safeguard for the transient working volume, not a replacement for application-level authenticated encryption. Source: https://support.microsoft.com/en-us/windows/security/encryption/device-encryption-in-windows
+- Page-file-backed memory sections are not permanently written to disk, according to Microsoft, but they are memory mappings, not ordinary filesystem paths. They cannot be handed directly to current path-based FFmpeg/CTranslate2 APIs without a new adapter or filesystem driver. Source: https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/file-backed-and-page-file-backed-sections
+
+Decision: do not build a solution that silently assumes EFS or BitLocker availability. A Windows feasibility prototype must detect the actual edition and encryption state of the selected volume, test crash/power-loss residue, and fail closed where the chosen protection cannot be guaranteed. DPAPI-protected DEKs need an independent recovery option and clean-account/device restore test before migration is considered safe.

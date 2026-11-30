@@ -134,8 +134,8 @@ def create_internal(base,source,ffmpeg,*,model="tiny",language="en",preserve_qua
     meeting=EncryptedMeeting.create_or_open_internal(base,project_id=identity,
         source_name=source.name,source_sha256=digest,source_bytes=before.st_size,
         settings_sha256=_settings_hash(settings),duration_seconds=duration,part_count=count)
-    from .encrypted_objects import NAMESPACE
-    media=Path(base)/(NAMESPACE+meeting.identity)/"media"
+    from .encrypted_objects import NAMESPACE,_root
+    media=_root(base)/(NAMESPACE+meeting.identity)/"media"
     generation,manifest,_=meeting.read()
     if not media.exists() and not media.is_symlink():
         if manifest["status"] in ("failed","cancelled"):

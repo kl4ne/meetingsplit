@@ -1,3 +1,19 @@
+# ESTADO VIGENTE — 30 nov. 2026
+
+# Fase 5 — actualización de seguridad y pruebas (30 nov. 2026)
+
+- MSIX retry [46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810): build y recibos SUCCESS; prueba real de empaquetado/registro/activación en Windows en curso; aún sin sellado ni artefactos.
+- PR #32 [46347399958](https://github.com/kl4ne/meetingsplit/actions/runs/46347399958): WebGL desactivado de forma defensiva, CI completo en curso. QA focalizada 3/3 pasó en 46346122551. No fusionar hasta verde.
+- PR #33 [46347256775](https://github.com/kl4ne/meetingsplit/actions/runs/46347256775): prototipo aislado CNG AES-256-GCM + DPAPI; prueba focalizada 4/4 pasó en 46347183724; CI completo en curso. No es cifrado integrado ni autorización de migración.
+- SBOM Python: 66 componentes, 0 vulnerabilidades reportadas por pip-audit; no cubre DLL/Chromium.
+- Qt WebEngine: la versión oficial C++ 6.140.0 ya fue publicada y declara compatibilidad con Qt 6.12.0 y parches Chromium hasta 157.0.8103.50. PySide6 6.12.1 sigue en preparación y PyPI mantiene 6.12.0.140 sin provenance. No cambiar binarios hasta tener el wheel/bindings oficiales y source/notices exactos.
+- Almacenamiento cifrado: diseño y prototipo de primitivas documentados; transient workspace, recuperación y migración aún sin resolver.
+- Main CI usa helper de herramientas FFmpeg LGPL con hash fijado, sin Chocolatey ni empaquetado público. Run 46347382705 en curso.
+
+Gate remains false; 1.0.2 installed by owner untouched; 1.0.3 private candidate only. No public tag/release or installer distribution.
+
+---
+
 # ESTADO VIGENTE — 30 nov. 2026 — candidato privado 1.0.3
 
 La instalación del propietario 1.0.2 sigue intacta. El candidato 1.0.3 existe solo en ramas privadas de QA; no está autorizado para distribución. El MSIX real ya superó empaquetado, firma temporal, registro, activación, autodiagnóstico, UI de cinco pantallas y desinstalación en Windows CI; la entrega cifrada falló por normalización de la clave y se está reintentando. Run actual: [46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810). No declarar artefacto entregado hasta verificar los dos archivos cifrados.

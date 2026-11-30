@@ -1,12 +1,14 @@
-# Continuidad — MeetingSplit 1.0.3: supervisor QA fusionado — 30 nov. 2026
+# Continuidad — prueba real Faster-Whisper pendiente — 30 nov. 2026
 
-PR #38 se fusionó en `main` como `2dde27a6183fae3b594b1b45aae26ffbb223e6d5`. CI completo del PR [#46359483740](https://github.com/kl4ne/meetingsplit/actions/runs/46359483740): **832 passed / 17 skipped**, regresión UI **17 passed**, auditoría de dependencias **0 vulnerabilidades conocidas**. La prueba focalizada del supervisor [#46353063954](https://github.com/kl4ne/meetingsplit/actions/runs/46353063954): **5/5 passed**. CI post-merge de `main` [#46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) terminó SUCCESS: **832 passed / 17 skipped**.
+PR #38 está integrado en `main` como `2dde27a6183fae3b594b1b45aae26ffbb223e6d5`; su CI post-merge [#46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) terminó SUCCESS (**832 passed / 17 skipped**). El supervisor cifrado continúa siendo QA-only.
 
-El supervisor en `qa/verified_audio_pipe.py` es QA-only y bounded-memory (64 MiB entrada/salida); valida el footer antes de devolver PCM, drena stdout/stderr, limita timeout y observa cancelación. La prueba usa WAV sintético y FFmpeg/ffprobe LGPL fijados; el adapter produce float32 `(16000,)`, pero todavía **no** ejecuta inferencia real Faster-Whisper.
+PR [#39](https://github.com/kl4ne/meetingsplit/pull/39), rama `feature/faster-whisper-inference-qa`, está abierto en borrador. Añade una prueba real y acotada: Windows System.Speech genera TTS en memoria → contenedor autenticado → FFmpeg por pipes → PCM/float32 NumPy → Faster-Whisper 1.2.1 tiny CPU/int8. El modelo está fijado por revisión y SHA-256; solo se publica un informe JSON, nunca el audio.
 
-**Estado de entrega:** MeetingSplit 1.0.3 sigue siendo candidato privado de QA; la instalación 1.0.2 permanece intacta. `qa/release_gate.json` sigue `release_allowed=false`. No hay integración de cifrado en el job runner, migración, workspace transitorio seguro, recuperación ni publicación atómica. No instalar ni distribuir 1.0.3.
+CI completo del PR [#46361334550](https://github.com/kl4ne/meetingsplit/actions/runs/46361334550) está en curso. Tras fusionar PR #39, el workflow de inferencia se activa únicamente si el CI Windows de `main` termina SUCCESS y el mensaje del commit de fusión incluye `[encrypted-inference-qa]`.
 
-**Siguiente:** confirmar el CI post-merge #46360152967. Después ejecutar una sola inferencia real y acotada de Faster-Whisper con fixture sintético y modelo QA fijado, sin grabaciones del propietario. Luego inventariar todas las rutas/checkpoints del pipeline y diseñar workspace transitorio seguro, recuperación y publicación atómica antes de cualquier integración.
+**Estado de entrega:** 1.0.3 sigue candidato privado de QA; la instalación 1.0.2 permanece intacta. `qa/release_gate.json` sigue `release_allowed=false`. No integrar almacenamiento cifrado en producción, migrar datos, instalar ni distribuir.
+
+**Siguiente:** esperar CI/revisión de PR #39; fusionar solo con checks verdes y el marcador indicado; revisar el artefacto de inferencia real. Después continuar con inventario de rutas/checkpoints, workspace transitorio seguro, recuperación y publicación atómica.
 
 ---
 

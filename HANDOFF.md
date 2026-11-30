@@ -1,3 +1,13 @@
+# Fase 5 — blocker de redistribución Qt WebEngine confirmado
+
+La revisión del recibo 1.0.3 y de fuentes oficiales confirma que PySide6_WebEngine 6.12.0.140 es un pre-release accidental dentro de PySide6 6.12.0. El hilo oficial de Qt está marcado Unsolved; el moderador reconoce que Qt for Python 6.12.0 incluyó WebEngine/PDF prerelease y no identifica el commit exacto. No hay correspondencia de source/Chromium/PDFium ni atribuciones completas verificadas. No se puede aprobar MSIX/distribución pública con ese WebEngine. No sustituirlo por otra versión sin QA.
+
+También faltan avisos Apache-2.0 en el paquete para tokenizers 0.23.3 y Cython 3.3.2; FFmpeg 8.1.3 usa --enable-version3, así que debe incluirse el texto LGPLv3 claramente identificado. Análisis completo en docs/NATIVE_SECURITY_REVIEW_1_0_3.md, commit 1bdf9ae5f7bd43d88a04712d66a6420a039358ac. Esos avisos deberán entrar en un futuro candidato privado, no alteran el binario 1.0.3 ya compilado.
+
+Run MSIX 46344276355 (commit e122ab69574fd772397ca02d413188b199d28e73) sigue in_progress en la etapa Build exact source candidate/native receipts; sin artefactos ni resultado terminal. El flujo se corrigió preventivamente en commit 785a1f725f7a7fa8c8d020c2929b029d5b3a39a8, pero ese run aún usa el commit anterior. No declarar MSIX completado. Próximo: inspeccionar el run actual y, si finaliza, conservar la evidencia; resolver Qt source/notices antes de nuevo candidato. release_allowed=false, instalación 1.0.2 intacta.
+
+---
+
 # Fase 5 — corrección preventiva del flujo de evidencias MSIX
 
 Revisión del workflow activo e122ab69574fd772397ca02d413188b199d28e73 encontró tres fallos concretos: reconciliación no guardada en JSON, MSIX borrado en finally antes de cifrar y variable $msix no inicializada en paso separado. Corregidos en rama qa/msix-1.0.3, commit 785a1f725f7a7fa8c8d020c2929b029d5b3a39a8 [skip ci]; conserva MSIX hasta cifrado, revalida hash antes de cifrar y limpia archivos sin cifrar con always(). Verificación estructural de cambios aprobada, ejecución Windows de corrección pendiente. Run 46344276355 sigue in_progress sobre commit anterior; no se inició otro run ni se modifica ese run. Revisar resultado y logs terminales antes de decidir si es necesario nuevo ensayo; si el anterior pasa instalación/activación, conservar esa evidencia y distinguir fallo de entrega. El ensayo usa una recompilación de la fuente congelada 1.0.3, no garantiza identidad de bytes con el portable anterior. Licencias/seguridad, prueba física, aceptación completa y publicación siguen bloqueadas; release_allowed=false. Instalación 1.0.2 intacta.

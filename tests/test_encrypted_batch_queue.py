@@ -93,7 +93,7 @@ def test_duplicate_source_content_rejected(root,profile):
 
 def test_legacy_queue_is_not_imported(root,profile):
     from engine.encrypted_batch import list_queues
-    legacy=root/"MeetingSplitQueue-"+"a"*32
+    legacy=root/("MeetingSplitQueue-"+"a"*32)
     legacy.mkdir()
     (legacy/"queue.json").write_text('{"schema":1,"private":"legacy"}',encoding="utf-8")
     assert list_queues(profile)==[]

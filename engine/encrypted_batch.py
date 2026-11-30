@@ -34,7 +34,7 @@ def _settings(value):
     fields={"model","language","preserve_quality","cpu_only","model_identity"}
     if not isinstance(value,dict) or set(value)-fields or not {"model","language","preserve_quality","cpu_only"}.issubset(value):
         raise ValueError("Invalid encrypted batch settings")
-    if value["model"] not in MODELS or value["language"] not in LANGUAGES:
+    if not isinstance(value["model"],str) or value["model"] not in MODELS or not isinstance(value["language"],str) or value["language"] not in LANGUAGES:
         raise ValueError("Unsupported encrypted batch model or language")
     if type(value["preserve_quality"])is not bool or type(value["cpu_only"])is not bool:
         raise ValueError("Invalid encrypted batch flags")
@@ -118,7 +118,7 @@ def _queue(objects,identity):
         if project is not None and (not isinstance(project,str) or not QUEUE_ID.fullmatch(project)):
             raise ValueError("Invalid encrypted project reference")
         error=entry["error_code"]
-        if error is not None and error not in ERROR_CODES:
+        if error is not None and (not isinstance(error,str) or error not in ERROR_CODES):
             raise ValueError("Unsafe encrypted batch error code")
         if entry["status"]=="complete" and project is None:
             raise ValueError("Completed encrypted batch entry has no project ID")
@@ -135,6 +135,7 @@ def _queue(objects,identity):
 
 def _status(entries):
     if all(e["status"]=="complete" for e in entries): return "complete"
+    if all(e["status"]=="cancelled" for e in entries): return "cancelled"
     if any(e["status"]=="running" for e in entries): return "running"
     if any(e["status"] in ("failed","cancelled") for e in entries): return "needs_review"
     return "queued"
@@ -199,7 +200,7 @@ def update_entry(profile,identity,index,status,*,expected_generation,project_id=
         raise ValueError("Invalid encrypted batch status transition")
     if project_id is not None and (not isinstance(project_id,str) or not QUEUE_ID.fullmatch(project_id)):
         raise ValueError("Invalid encrypted meeting project ID")
-    if error_code is not None and error_code not in ERROR_CODES:
+    if error_code is not None and (not isinstance(error_code,str) or error_code not in ERROR_CODES):
         raise ValueError("Only safe error codes may be persisted")
     generation,objects=profile.snapshot_versioned()
     if generation!=expected_generation:
@@ -228,7 +229,7 @@ def update_entry(profile,identity,index,status,*,expected_generation,project_id=
             raise ValueError("Encrypted project ID changed")
         error_code=None
     elif status=="cancelled":
-        error_code="cancelled"
+        error_code=None
     entry["status"]=status
     if project_id is not None: entry["project_id"]=project_id
     entry["error_code"]=error_code
@@ -245,6 +246,7 @@ def verify_source(entry,task=None):
     path=Path(entry["source_path"])
     if path.is_symlink() or not path.is_file():
         raise ValueError("Queued source is missing or unsafe")
+    validate_local_folder(path.parent)
     before=job._source_identity(path)
     if list(before)!=entry["source_identity"]:
         raise ValueError("Queued source file identity changed")

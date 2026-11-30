@@ -157,6 +157,30 @@ def create_internal(base,source,ffmpeg,*,model="tiny",language="en",preserve_qua
     return meeting.identity
 
 
+def open_existing_internal(base,project_id,*,source_sha256,source_bytes,model="tiny",
+                            language="en",preserve_quality=False,cpu_only=False,
+                            model_identity=None,cancel=None):
+    """Open a preallocated queue project without needing the original source path."""
+    from .encrypted_objects import EncryptedObjects,NAMESPACE
+    settings=_settings(model,language,preserve_quality,cpu_only,model_identity)
+    try:
+        store=EncryptedObjects.open_internal(base,project_id)
+    except FileNotFoundError:
+        return False
+    generation,objects=store.snapshot_versioned()
+    if not objects:
+        return False
+    meeting=EncryptedMeeting(store)
+    _,manifest,_=meeting.read()
+    if manifest["source_sha256"]!=source_sha256 or manifest["source_bytes"]!=source_bytes or manifest["settings_sha256"]!=_settings_hash(settings):
+        raise ValueError("Reserved encrypted queue project identity mismatch")
+    media=Path(base)/(NAMESPACE+project_id)/"media"
+    if not media.exists() and not media.is_symlink():
+        return False
+    open_internal(base,project_id,cancelled=cancel.check if cancel else None)
+    return True
+
+
 def run_internal(base,identity,model_cache,*,model="tiny",language="en",
                  preserve_quality=False,cpu_only=False,model_identity=None,model_path=None,
                  cancel=None,on_status=lambda _:None,interrupt_after=None,

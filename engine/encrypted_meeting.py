@@ -132,8 +132,12 @@ def _decode(objects,identity):
     rows=_base_rows(completed)
     base_hash=_rows_hash(rows)
     previous=None
+    seen_revision_ids=set()
     for index,entry in enumerate(revisions,1):
         _revision(entry,index,previous,rows,base_hash,manifest["duration_seconds"],manifest["part_count"])
+        if entry["id"] in seen_revision_ids:
+            raise ValueError("Duplicate encrypted revision identifier")
+        seen_revision_ids.add(entry["id"])
         previous=entry["id"]
     return manifest,completed,revisions
 

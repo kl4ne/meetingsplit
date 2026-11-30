@@ -33,16 +33,27 @@ class JobWorker(QObject):
     transcriptionDeviceChanged=Signal(str)
     documentsExported=Signal(str)
     batchComplete=Signal(str)
+    protectedComplete=Signal(str)
     complete=Signal(str)
     error=Signal(str)
     finished=Signal()
     cancelled=Signal(str)
-    def __init__(self, configuration, control:Cancellation):
+    def __init__(self, configuration, control:Cancellation, *, protected_qa=False):
         super().__init__();self.configuration=configuration;self.control=control
+        self.protected_qa=protected_qa
     @Slot()
     def run(self):
         try:
             progress=lambda message,pct:self.progress.emit(message,pct)
+            if 'protected_processing' in self.configuration:
+                from engine.protected_dispatch import dispatch_protected_queue
+                if set(self.configuration)!={'protected_processing','base'}:
+                    raise ValueError('Invalid protected worker request')
+                result=dispatch_protected_queue(self.configuration['base'],
+                    self.configuration['protected_processing'],qa_enabled=self.protected_qa,
+                    cancel=self.control,progress=progress)
+                self.protectedComplete.emit(json.dumps(result,ensure_ascii=True))
+                return
             if batch:=self.configuration.get('batch_processing'):
                 from engine.batch_processing import create_batch,run_batch
                 base=batch['base']
@@ -79,9 +90,9 @@ class JobWorker(QObject):
                                on_transcription_device=self.transcriptionDeviceChanged.emit)
             self.complete.emit(str(output))
         except JobCancelled as exc:
-            self.cancelled.emit(str(exc))
+            self.cancelled.emit('Protected processing cancelled' if 'protected_processing' in self.configuration else str(exc))
         except Exception as exc:
-            self.error.emit(str(exc))
+            self.error.emit('Protected processing failed; review encrypted queue' if 'protected_processing' in self.configuration else str(exc))
         finally:
             self.finished.emit()
 
@@ -93,6 +104,7 @@ class DesktopBridge(QObject):
     completed=Signal(str)
     batchStarted=Signal()
     batchFinished=Signal(str)
+    protectedFinished=Signal(str)
     failed=Signal(str)
     cancelled=Signal(str)
     def __init__(self, parent=None):
@@ -319,6 +331,41 @@ class DesktopBridge(QObject):
         value=self._settings.value('experimental/encrypted_storage_qa',False)
         return value is True or str(value).strip().lower() in ('1','true','yes','on')
 
+    def _begin_protected_qa(self, request):
+        if not self.getEncryptedStorageQAEnabled():
+            self.failed.emit(self._tr('Encrypted storage preview is disabled.','La vista previa del almacenamiento cifrado está desactivada.'))
+            return
+        if self._thread and self._thread.isRunning():
+            self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'))
+            return
+        try:
+            from engine.protected_dispatch import validate_request
+            if not self._output:
+                raise ValueError('Missing local data root')
+            validated=validate_request(request,qa_enabled=True)
+            root=validate_local_folder(Path(self._output))
+            self._start_worker({'protected_processing':validated,'base':str(root)})
+        except Exception:
+            self.failed.emit(self._tr('Protected processing request rejected.','Solicitud de procesamiento cifrado rechazada.'))
+
+    @Slot(str)
+    def startEncryptedJobQA(self,payload):
+        # Hidden QA entry point. Only settings can cross the UI payload; the
+        # selected recording and configured root remain native-owned.
+        if not self.getEncryptedStorageQAEnabled():
+            self._begin_protected_qa(None)
+            return
+        try:
+            settings=json.loads(payload)
+        except (TypeError,ValueError):
+            self.failed.emit(self._tr('Protected processing request rejected.','Solicitud de procesamiento cifrado rechazada.'))
+            return
+        self._begin_protected_qa({'operation':'create','recordings':[self._source],'settings':settings})
+
+    @Slot(str,str)
+    def resumeEncryptedQueueQA(self,profile_id,queue_id):
+        self._begin_protected_qa({'operation':'resume','profile_id':profile_id,'queue_id':queue_id})
+
     @Slot()
     def openEncryptedMeetingHistory(self):
         # QA-only surface; protected processing remains unavailable to normal users.
@@ -462,13 +509,15 @@ class DesktopBridge(QObject):
     def _start_worker(self,conf):
         self._control=Cancellation()
         self._thread=QThread(self)
-        self._worker=JobWorker(conf,self._control)
+        self._worker=JobWorker(conf,self._control,protected_qa=(
+            'protected_processing' in conf and self.getEncryptedStorageQAEnabled()))
         self._worker.moveToThread(self._thread)
         self._thread.started.connect(self._worker.run)
         self._worker.progress.connect(self.progress.emit)
         self._worker.transcriptionDeviceChanged.connect(self.transcriptionDeviceChanged.emit)
         self._worker.documentsExported.connect(self._documents_exported)
         self._worker.batchComplete.connect(self.batchFinished.emit)
+        self._worker.protectedComplete.connect(self.protectedFinished.emit)
         self._worker.complete.connect(self._completed)
         self._worker.cancelled.connect(self.cancelled.emit)
         self._worker.error.connect(self.failed.emit)

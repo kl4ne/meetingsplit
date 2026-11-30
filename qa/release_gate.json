@@ -1,6 +1,6 @@
 {
   "release_allowed": false,
-  "version_policy": "1.0.3 is an isolated private QA candidate, not authorized for distribution. Owner's currently installed 1.0.2 remains unchanged. Preserve private 1.0.2/1.0.1/1.0.0 evidence. No public release, tag or unencrypted package upload. Keep Ollama optional and unchanged; updater disabled.",
+  "version_policy": "1.0.3 is an isolated private QA candidate with encrypted owner-only MSIX acceptance artifacts. Owner's installed 1.0.2 remains unchanged. No public release, Store submission, tag, publisher delivery or unencrypted package upload. Ollama remains optional; updater disabled.",
   "required": {
     "asus_gpu_real_speech": false,
     "frozen_app_gpu_and_ollama_on_asus": false,
@@ -11,6 +11,11 @@
     "five_screens_en_es_large_typography": false,
     "third_party_license_and_security_review": false,
     "resume_and_isolated_worker_acceptance": false,
-    "installed_component_integrity_and_resume": false
+    "installed_component_integrity_and_resume": false,
+    "encrypted_storage_production": false,
+    "secure_transient_workspace": false,
+    "recovery_and_restore": false,
+    "qt_webengine_corresponding_source_and_notices": false,
+    "publisher_signature": false
   }
 }

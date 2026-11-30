@@ -15,6 +15,10 @@ if __name__ == '__main__':
         from desktop.hardware_qa import main as hardware_main
         pos=sys.argv.index('--hardware-qa')
         raise SystemExit(hardware_main(*sys.argv[pos+1:pos+3]))
+    if '--encrypted-inference-worker' in sys.argv:
+        from engine.encrypted_inference import child as encrypted_inference_child
+        pos=sys.argv.index('--encrypted-inference-worker')
+        raise SystemExit(encrypted_inference_child(*sys.argv[pos+1:pos+2]))
     if '--inference-worker' in sys.argv:
         from engine.inference_worker import child as inference_child
         pos=sys.argv.index('--inference-worker')

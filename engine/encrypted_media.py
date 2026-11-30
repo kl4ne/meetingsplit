@@ -74,8 +74,28 @@ def _read_index(directory,project):
     return json.loads(result.getvalue())
 
 
+class _DigestSink:
+    def __init__(self):
+        self.digest=hashlib.sha256()
+        self.count=0
+    def write(self,data):
+        self.digest.update(data)
+        self.count+=len(data)
+        return len(data)
+    def flush(self):
+        pass
+
+
 def _open(directory,project,manifest,*,cancelled=None):
     _directory(directory)
+    source_path=directory/SOURCE
+    if _regular(source_path).st_size>MAX_SOURCE+128*1024:
+        raise ValueError("Encrypted original exceeds bound")
+    sink=_DigestSink()
+    with source_path.open("rb") as source:
+        source_receipt=decrypt_stream(source,sink,project,SOURCE,max_total_bytes=MAX_SOURCE)
+    if sink.count!=manifest["source_bytes"] or sink.digest.hexdigest()!=manifest["source_sha256"] or source_receipt["sha256"]!=manifest["source_sha256"]:
+        raise ValueError("Encrypted original source integrity mismatch")
     receipt=_read_index(directory,project)
     if (not isinstance(receipt,dict) or set(receipt)!={"schema","batch_id","source_sha256","source_bytes","samples","pcm_sha256"}
             or type(receipt["schema"]) is not int or receipt["schema"]!=1

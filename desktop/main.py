@@ -540,6 +540,61 @@ class DesktopBridge(QObject):
         if file.parent==root and file.is_file():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(file)))
 
+    @Slot(result=str)
+    def getSpeakerSidecarIndex(self):
+        """Return only verified anonymous speaker analyses for the selected meeting."""
+        if not self._last_folder or not self._output:
+            return '[]'
+        try:
+            from engine.job import _project_folder
+            from engine.speaker_sidecar import list_speaker_sidecars, load_speaker_sidecar
+            base=validate_local_folder(Path(self._output))
+            folder=_project_folder(self._last_folder,base)
+            result=[]
+            for name in list_speaker_sidecars(folder):
+                try:
+                    loaded=load_speaker_sidecar(folder,name)
+                    result.append({'id':name,'model':loaded['sidecar']['model'],
+                                   'model_revision':loaded['sidecar']['model_revision']})
+                except (OSError,ValueError,KeyError,TypeError):
+                    continue
+            return json.dumps(result,ensure_ascii=False)
+        except (OSError,ValueError,UnsafeStorage,KeyError,TypeError):
+            return '[]'
+
+    @Slot()
+    def openSpeakerAnalysis(self):
+        """Open the newest valid speaker sidecar in a read-only native dialog."""
+        if self._thread and self._thread.isRunning():
+            self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'))
+            return
+        try:
+            from engine.job import _project_folder
+            from engine.transcript_editor import load_editor_snapshot
+            from engine.speaker_sidecar import list_speaker_sidecars, load_speaker_sidecar
+            from desktop.speaker_dialog import SpeakerAnalysisDialog
+            if not self._last_folder or not self._output:
+                raise ValueError(self._tr('No completed meeting selected.','No hay una reunión completada seleccionada.'))
+            base=validate_local_folder(Path(self._output))
+            folder=_project_folder(self._last_folder,base)
+            snapshot=load_editor_snapshot(folder)
+            analyses=[]
+            for name in list_speaker_sidecars(folder):
+                try:
+                    loaded=load_speaker_sidecar(folder,name)
+                    analyses.append({'id':name,'model':loaded['sidecar']['model'],
+                                     'model_revision':loaded['sidecar']['model_revision'],
+                                     'sidecar_sha256':loaded['sidecar_sha256'],
+                                     'sidecar':loaded['sidecar']})
+                except (OSError,ValueError,KeyError,TypeError):
+                    continue
+            if not analyses:
+                raise ValueError(self._tr('No valid speaker analysis is available for this transcript.',
+                                          'No hay un análisis de hablantes válido para esta transcripción.'))
+            SpeakerAnalysisDialog(snapshot,analyses,self._tr).exec()
+        except Exception as exc:
+            QMessageBox.warning(None,self._tr('Speaker analysis unavailable','Análisis de hablantes no disponible'),str(exc))
+
     @Slot()
     def openResult(self):
         if self._last_folder and Path(self._last_folder).is_dir():

@@ -11,6 +11,7 @@ import json
 import math
 from pathlib import Path
 import struct
+import uuid
 
 from .audio import probe
 from .control import JobCancelled
@@ -112,7 +113,7 @@ def _validate_response(response,clip,pcm):
     return rows
 
 
-def create_internal(base,source,ffmpeg,*,model="tiny",language="en",preserve_quality=False,cpu_only=False,model_identity=None,cancel=None):
+def create_internal(base,source,ffmpeg,*,model="tiny",language="en",preserve_quality=False,cpu_only=False,model_identity=None,project_id=None,cancel=None):
     """Create an opaque project and admit the original recording read-only as ciphertext."""
     from .encrypted_media import MAX_SOURCE,_regular
     source=Path(source).resolve(strict=True)
@@ -125,20 +126,34 @@ def create_internal(base,source,ffmpeg,*,model="tiny",language="en",preserve_qua
     if (before.st_size,before.st_mtime_ns,before.st_ino,before.st_dev)!=(after.st_size,after.st_mtime_ns,after.st_ino,after.st_dev):
         raise ValueError("Original recording changed during hashing")
     duration=probe(source)
+    after_probe=_regular(source)
+    if (before.st_size,before.st_mtime_ns,before.st_ino,before.st_dev)!=(after_probe.st_size,after_probe.st_mtime_ns,after_probe.st_ino,after_probe.st_dev):
+        raise ValueError("Original recording changed during media probe")
     count=len(_windows(round(duration*SAMPLE_RATE)))
-    meeting=EncryptedMeeting.create_internal(base,source_name=source.name,
-        source_sha256=digest,source_bytes=before.st_size,
+    identity=project_id or uuid.uuid4().hex
+    meeting=EncryptedMeeting.create_or_open_internal(base,project_id=identity,
+        source_name=source.name,source_sha256=digest,source_bytes=before.st_size,
         settings_sha256=_settings_hash(settings),duration_seconds=duration,part_count=count)
-    try:
-        import_internal(base,meeting.identity,source,ffmpeg,cancelled=cancel.check if cancel else None)
-    except BaseException:
+    from .encrypted_objects import NAMESPACE
+    media=Path(base)/(NAMESPACE+meeting.identity)/"media"
+    generation,manifest,_=meeting.read()
+    if not media.exists() and not media.is_symlink():
+        if manifest["status"] in ("failed","cancelled"):
+            generation=meeting.set_status("started",expected_generation=generation)
+        elif manifest["status"]!="started":
+            raise ValueError("Encrypted project is complete but its media object is missing")
         try:
-            generation,manifest,_=meeting.read()
-            if manifest["status"]=="started":
-                meeting.set_status("failed",expected_generation=generation)
-        except Exception:
-            pass
-        raise
+            import_internal(base,meeting.identity,source,ffmpeg,cancelled=cancel.check if cancel else None)
+        except BaseException:
+            try:
+                current,meta,_=meeting.read()
+                if meta["status"]=="started":
+                    meeting.set_status("failed",expected_generation=current)
+            except Exception:
+                pass
+            raise
+    else:
+        open_internal(base,meeting.identity,cancelled=cancel.check if cancel else None)
     return meeting.identity
 
 

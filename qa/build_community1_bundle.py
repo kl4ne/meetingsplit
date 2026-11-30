@@ -7,7 +7,7 @@ from pathlib import Path
 import shutil
 import zipfile
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 MODULES = (
     "__init__.py", "community1_local_trial.py", "community1_output.py",
     "community1_evaluation.py", "speaker_der.py", "verify_trial.py",

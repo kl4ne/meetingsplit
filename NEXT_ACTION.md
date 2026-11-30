@@ -1,3 +1,9 @@
+# Fase 5 — recibos locales eliminados; bloqueo de MSIX
+
+El propietario confirma que eliminó todos los archivos y carpetas anteriores, incluidos los recibos locales de 1.0.2. No volver a solicitarlos ni enviar instrucciones que dependan de ellos. El artefacto original cifrado 15312005778 seguía disponible en la última consulta (827096265 bytes, supera el límite del conector); no se ha recuperado ni descifrado. No reconstruir 1.0.2 para simular evidencia original. La alternativa, si el propietario autoriza expresamente un nuevo candidato privado, será generar evidencia nueva y verificable para esa versión, no atribuirla a la anterior. El ensayo MSIX exacto, revisión nativa y publicación siguen bloqueados; release_allowed=false. Mantener la instalación actual intacta.
+
+---
+
 # Community-1 — ensayo CPU real completado, NO-GO provisional (30 nov. 2026 UTC)
 
 El propietario ejecutó el paquete DESDE CERO en ASUS y aportó el JSON agregado. Modelo revisión 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee; los hashes de modelo/manifiesto, audio y referencia reportados coinciden con el plan fijado. CPU, 120 s audio, carga 8.731 s, RTF 0.605717 (72.686 s inferencia), pico working set 2438111232 bytes (2.271 GiB). DER 8.5771% (5.754875 s omitidos, 0.26925 s falsa alarma, 0 s confusión); 1 hablante detectado de 3 de referencia. Criterios preestablecidos: DER <=20% PASS; RTF <=1 PASS; conteo exacto FAIL; RAM <=2147483648 bytes FAIL. 2/4; provisional_gate_pass=false, legal_clearance=false, release_allowed=false.

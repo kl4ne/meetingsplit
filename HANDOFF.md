@@ -1,3 +1,11 @@
+# Continuidad — cifrado de audio: recuperación de timeout y siguiente prueba
+
+PR #36 ya fusionado e5ac0f39ba7bf74b5110bdb6d452048a5f19f53f; CI postmerge 46351422322 success. PR #37 ya existente al recuperar el timeout: focused 46351617047 (5 passed), full 46351750197 success; fusionado en 78b72c8bd6c7fafb9372394ebbd0254cfc16607d. Valida la conversión de PCM 16 kHz mono a ndarray float32 y la interfaz Faster-Whisper 1.2.1, NO inferencia real. Postmerge 46352949352 en curso. No se repitieron esas pruebas manualmente.
+
+Siguiente tarea implementada en rama feature/encrypted-pipe-failure-safety, commit ffa5a64213f605a6069a330de969220622be0728: supervisor QA con lectura concurrente stdout/stderr, límites de memoria, plazo y cancelación, no devuelve PCM si el footer no se autentica o el proceso falla. Pruebas nuevas de contrapresión, corrupción, límite, código de salida, cancelación, timeout y FFmpeg real sintético; run [46353063954](https://github.com/kl4ne/meetingsplit/actions/runs/46353063954) en cola al verificar. Revisar resultado, no ejecutar otra prueba duplicada. Prototipo acotado en memoria; sin garantía de eliminación segura de RAM/pagefile, de procesos descendientes arbitrarios ni recuperación/migración. No se integró en producción. Próximo tras QA: revisión y PR; después prueba real acotada de Faster-Whisper con fixture sintético/modelo de QA y análisis de checkpoints. Mantener bloqueos de Qt/licencias/privacidad y release_allowed=false. Instalación 1.0.2 intacta.
+
+---
+
 # ESTADO VIGENTE — 30 nov. 2026 — MeetingSplit 1.0.3 private QA
 
 **Instalación del propietario:** 1.0.2 intacta. 1.0.3 solo candidato de QA privado; no instalar ni distribuir. MSIX real pasó MakeAppx, firma temporal QA, registro/activación, self-check, UI QA cinco pantallas y desinstalación. MSIX y recibos cifrados recuperados y cotejados; firma self-signed no es publisher signature.

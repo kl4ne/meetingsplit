@@ -1,3 +1,9 @@
+# Continuidad — transporte IPC privado QA — 30 nov. 2026
+
+Rama `feature/private-inference-ipc-qa`: transporte stdio acotado sintético, sin request/response plaintext en disco; frames, IDs, timeouts, cancelación, muerte del worker, stderr descartado. Validación Windows pendiente. PR #41 publicación atómica continúa con CI independiente. Ver `docs/PRIVATE_INFERENCE_IPC_QA.md`. No inferencia real repetida ni integración productiva; `release_allowed=false`.
+
+---
+
 # Continuidad — inventario de almacenamiento y publicación atómica — 30 nov. 2026
 
 PR #40 fusionado en `main` como `ad9fdd1a184c79ca4cd6e734117e6efdee1d02cd`; Windows CI PR [46363454295](https://github.com/kl4ne/meetingsplit/actions/runs/46363454295) SUCCESS. Inferencia real sintética ya aprobada en 46363164378; no repetirla. Inventario de rutas/checkpoints/IPC/playback/exportación en [docs/ENCRYPTED_STORAGE_PATH_INVENTORY_1_0_3.md](https://github.com/kl4ne/meetingsplit/blob/main/docs/ENCRYPTED_STORAGE_PATH_INVENTORY_1_0_3.md), auditoría estática (no exhaustive runtime trace). Siguiente: QA-only publicación atómica de ciphertext y recuperación mediante generaciones autenticadas, con pruebas de fallos y reinicio. Después IPC y adaptadores de media. Sin migración real ni integración productiva. Mantener 1.0.2 instalada y `release_allowed=false`.

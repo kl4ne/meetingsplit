@@ -68,3 +68,19 @@ def test_bounded_pcm(tmp_path,channels,rate,frames):
     else:
         with pytest.raises(ValueError):
             load_audio(path,digest(path))
+
+
+def test_outbound_guard_allows_dns_but_blocks_socket_egress():
+    from qa.community1_local_trial import deny_outbound_socket
+    import pytest
+    for event in ('socket.connect','socket.sendto','socket.sendmsg'):
+        with pytest.raises(RuntimeError,match='outbound socket operation prohibited'):
+            deny_outbound_socket(event,None)
+    for event in ('socket.getaddrinfo','socket.gethostbyname','socket.getnameinfo'):
+        deny_outbound_socket(event,None)
+
+
+def test_local_qa_package_is_explicit():
+    import qa
+    from pathlib import Path
+    assert Path(qa.__file__).name=='__init__.py'

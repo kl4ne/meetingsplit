@@ -32,3 +32,10 @@ Section 10.5.2 requires express in-product opt-in and later withdrawal where cus
 5. Revisit direct AI/API integration separately; no upload or telemetry may be implied by the manual export path.
 
 The private MSIX feasibility test is separate and can validate packaging/runtime only. It does not clear Store privacy requirements. `release_allowed=false` remains mandatory.
+
+
+## 30 Nov 2026 — QA prototypes do not close the storage requirement
+
+Merged QA-only work now verifies Windows CNG AES-256-GCM/DPAPI primitives, a bounded in-memory chunked container, and read-only BitLocker status detection. No production file storage, migration, recovery-key export or secure transient workspace has been implemented. The Windows Server 2022 runner reported C: fully decrypted and unprotected. The volume-status WMI methods require administrator privileges, so a normal app may receive unknown; unknown is not proof of protection.
+
+A second QA branch is testing an unknown-length encrypted stream into FFmpeg stdin, avoiding plaintext temp paths for that isolated media operation. It is not yet accepted, not integrated with Faster-Whisper or the app, and cannot be treated as Store compliance. The actual 1.0.3 candidate continues to store personal data in plaintext. Store NO-GO remains unchanged.

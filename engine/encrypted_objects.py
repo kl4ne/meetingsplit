@@ -42,10 +42,10 @@ class EncryptedObjects:
         self.identity = identity
 
     @classmethod
-    def create_internal(cls, base):
+    def create_internal(cls, base, identity=None):
         from .encrypted_generation import Vault
         root = _root(base)
-        identity = uuid.uuid4().hex
+        identity = _project_id(identity) if identity is not None else uuid.uuid4().hex
         return cls(Vault.create(root / (NAMESPACE+identity),identity),identity)
 
     @classmethod

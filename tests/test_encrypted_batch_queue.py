@@ -203,3 +203,25 @@ def test_encrypted_queue_resumes_only_missing_transcription_window(root,profile)
     assert done[0]["status"]=="complete" and Resume.calls==[2]
     _,manifest,checkpoints=EncryptedMeeting.open_internal(root,entry["project_id"]).read()
     assert manifest["status"]=="complete" and len(checkpoints)==2 and checkpoints[0]==original_checkpoint
+
+
+def test_completed_queue_entry_requires_completed_meeting_ledger(root,profile):
+    import json
+    from engine.encrypted_batch import create_queue,run_queue,load_queue
+    from engine.encrypted_meeting import MANIFEST,EncryptedMeeting
+    from engine.encrypted_objects import EncryptedObjects
+    ffmpeg=Path(__file__).resolve().parents[1]/"bin"/"ffmpeg.exe"
+    if not ffmpeg.is_file():pytest.skip("Pinned FFmpeg unavailable")
+    source=_synthetic_wav(root/"PRIVATE-QUEUE-MISMATCH.wav",5)
+    created=create_queue(profile,[source],settings(),expected_generation=profile.snapshot_versioned()[0])
+    Fake=_fake_worker_class()
+    run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Fake)
+    entry=load_queue(profile,created["queue_id"])["entries"][0]
+    store=EncryptedObjects.open_internal(root,entry["project_id"])
+    generation,objects=store.snapshot_versioned()
+    manifest=json.loads(objects[MANIFEST])
+    manifest["status"]="failed"
+    objects[MANIFEST]=json.dumps(manifest,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+    store.commit(objects,expected_generation=generation)
+    with pytest.raises(ValueError,match="does not match its meeting ledger"):
+        run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Fake)

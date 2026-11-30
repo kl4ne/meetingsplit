@@ -296,6 +296,10 @@ def run_queue(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
                     preserve_quality=settings["preserve_quality"],cpu_only=settings["cpu_only"],
                     model_identity=settings.get("model_identity"),cancel=task):
                 raise ValueError("Completed encrypted queue project is missing or incomplete")
+            from .encrypted_meeting import EncryptedMeeting
+            _,saved_manifest,saved_checkpoints=EncryptedMeeting.open_internal(base,project_id).read()
+            if saved_manifest["status"]!="complete" or len(saved_checkpoints)!=saved_manifest["part_count"]:
+                raise ValueError("Completed encrypted queue entry does not match its meeting ledger")
             continue
         try:
             # A running entry may already have authenticated media and checkpoints;

@@ -1,0 +1,24 @@
+name: Windows BitLocker volume status feasibility (read-only)
+on:
+  push:
+    branches: [feature/windows-volume-encryption-probe]
+    paths: ['qa/windows_volume_encryption_probe.py','tests/test_windows_volume_encryption_probe.py','.github/workflows/windows-volume-encryption-probe.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q tests/test_windows_volume_encryption_probe.py
+      - name: Capture read-only C volume encryption status
+        shell: pwsh
+        run: python -m qa.windows_volume_encryption_probe --path $env:TEMP

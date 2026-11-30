@@ -1,3 +1,13 @@
+# Continuidad — diseño de cifrado y CI en curso (30 nov. 2026 UTC)
+
+Documento nuevo `docs/ENCRYPTED_STORAGE_DESIGN_1_0_3.md`, commit `57ff7b02ccb54200b001b575cd16ccb0cf4190c2`. Basado en inspección de fuente: audio/transcripciones/minutas/checkpoints/ZIP, revisiones manuales, sidecars, cola batch y diccionario se guardan actualmente como archivos plaintext; `engine.output.pack_result` crea además copia ZIP plaintext. `desktop.storage` solo valida unidad local, no cifra. El diseño define AES-256-GCM por proyecto, DEK protegido con DPAPI, recuperación, migración atómica y pruebas. Bloqueo técnico que requiere prototipo: la aplicación y FFmpeg/CTranslate2 esperan paths, por lo que un workspace temporal descifrado puede dejar residuos tras crash; no implementar ni declarar compliance hasta resolver esto en Windows Home/Pro con prueba de restos y recuperación. Diseño solamente; no cambió código ni datos.
+
+PR #32: 3 pruebas focalizadas WebGL pasan y dependency-audit verde; job Windows completo sigue en instalación de dependencias, por tanto no fusionar aún. Run 46346236427. MSIX retry 46345508880: build exact source y recibos SUCCESS; empaquetado/registro/activación de app real en curso; aún sin artefactos cifrados. No repetir build ni ejecutar reintentos paralelos. Qt WebEngine source/notices siguen sin resolverse; textos Tokenizers/Cython/FFmpeg incorporados solo en fuente, no en candidato 1.0.3 ya compilado. release_allowed=false; instalación 1.0.2 intacta.
+
+Siguiente: esperar estado terminal de los dos workflows; si MSIX pasa, verificar artefactos sellados; si falla, corregir únicamente la causa observada. Si PR #32 CI completo verde, revisar y fusionar solo el cambio acotado WebGL. Después abordar prototipo de workspace cifrado en rama aislada.
+
+---
+
 # Fase 5 — mitigación WebEngine aprobada en QA focalizada
 
 Run 46346122551, job 141608698099, success: 3 pruebas aprobadas en Windows/Python 3.14.10 (2.78 s). Desactivar WebGL antes de cargar HTML, sin deshabilitar sandbox ni modificar aceleración de transcripción. PR [#32](https://github.com/kl4ne/meetingsplit/pull/32), head 78bf7a82f1eacd7e140f0ca90769437729e1e8cb; CI completo 46346236427 en cola. No fusionar hasta validar CI. No se afirma corrección de CVE ni cumplimiento de licencias. Reintento MSIX 46345508880 sigue activo, sin artefactos. Próximos pasos: verificar resultados terminales de ambos runs, fusionar solo si CI verde y revisar recibos MSIX si disponibles. Qt source/notices, privacidad y seguridad nativa siguen abiertos. release_allowed=false; instalación 1.0.2 intacta.

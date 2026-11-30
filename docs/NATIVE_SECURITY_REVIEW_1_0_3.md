@@ -77,3 +77,8 @@ Sources:
 - Qt forum thread, still unsolved source/notice question: https://forum.qt.io/topic/165231/corresponding-source-code-and-third-party-notices-for-pyside6-webengine-pdf-6.12.0.140-windows-wheels/4
 - PyQt6-WebEngine 6.140.1 license expression GPL-3.0-only: https://pypi.org/project/PyQt6-WebEngine/6.140.1/
 
+
+
+## 30 Nov 2026 — WebEngine mitigation merged; distribution blocker remains
+
+PR #32 merged after focused Windows QA (3/3) and full PR CI [46349293385](https://github.com/kl4ne/meetingsplit/actions/runs/46349293385) success. The local HTML UI disables unused WebGL before loading, while retaining the Chromium sandbox and transcription GPU configuration. Main Windows CI after merge [46349677576](https://github.com/kl4ne/meetingsplit/actions/runs/46349677576) passed. This is defense in depth only; it does not patch Chromium or resolve the corresponding-source/notice issue for PySide6-WebEngine 6.12.0.140. Qt source, Chromium/PDFium source and complete third-party notices remain mandatory before redistribution.

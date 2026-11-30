@@ -1,3 +1,11 @@
+# Continuidad — exclusión IA fusionada, recuperación de diccionario en PR — 30 nov. 2026
+
+PR #57 fusionado en main af30529e7629a458fecd8ba240e6e84232be3f3b. [CI 46462267080](https://github.com/kl4ne/meetingsplit/actions/runs/46462267080) Windows y dependency-audit completed/success; no repetir. Ollama opcional legado intacto, modo protegido continúa sin IA.
+
+[PR #58](https://github.com/kl4ne/meetingsplit/pull/58), rama feature/encrypted-dictionary-recovery, head 6ecc51fea3efe578539b4f2a3b7179488834b675: envelope portable probado adaptado a engine Windows CNG; backup de reglas cifradas y restore con autorización, validación previa, staging cifrado, publicación sin sobrescribir y cinco tests nuevos. CI pendiente; no fusionar hasta verde. Alcance limitado al diccionario, no full profile, audio ni exportación a archivo; no recuperación cruzada de la integración ni migración real probada. Siguiente: recuperación streaming de media y snapshots coordinados, dispatcher protegido y migración no destructiva, residuos, frozen/NVIDIA y gates. No reabrir IA/diarización. 1.0.2 intacta, release_allowed=false.
+
+---
+
 # Continuidad — exclusión de IA protegida, PR #57 — 30 nov. 2026
 
 [PR #57](https://github.com/kl4ne/meetingsplit/pull/57), rama fix/protected-ai-admission, head 96317b257e7e78ab12e71121e68f5f0afc97baec. Validación de opciones de transcripción antes de acceder al vault; siete regresiones de rechazo de configuración de IA/legacy y retry de minutas sobre vault. CI aún no visible al consultar el SHA. No fusionar sin verificar CI. Ollama legado opcional intacto; no se certificó privacidad del proceso Ollama ni se habilita en modo protegido. Decisión para evitar retrasos: conservar exclusión segura y no reabrir experimentos editoriales; continuar trabajo independiente de dispatcher cifrado y recuperación/migración no destructiva usando QA existente. Después residuos y aceptación frozen/NVIDIA, licencias y firma. Ver docs/PROTECTED_AI_BOUNDARY.md en PR #57. 1.0.2 intacta; release_allowed=false.

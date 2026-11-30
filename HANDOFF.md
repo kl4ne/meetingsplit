@@ -1,6 +1,6 @@
-# Continuidad — integración QA de fragmentos autenticados al worker — 30 nov. 2026
+# Continuidad — inferencia real desde fragmentos cifrados por IPC — 30 nov. 2026
 
-Rama `feature/authenticated-fragment-worker-qa`: lector verifica manifiesto, orden, hashes y cobertura; lectura acotada de muestras entre fragmentos; prueba real nueva por IPC al modelo Tiny fijado. Resultado Windows pendiente. No repetir prueba de inferencia anterior; esta valida nueva frontera integrada. Ver `docs/AUTHENTICATED_FRAGMENT_WORKER_QA.md`. Sin integración productiva ni cambio de versión instalada. `release_allowed=false`.
+PR #43 fusionado en main como `fffc8a983d511ffea39684e884450ae278c38cde` tras CI 46364910131 SUCCESS. Integración QA [46365170112](https://github.com/kl4ne/meetingsplit/actions/runs/46365170112), job 141669087282, commit `824b8a1a57545b5e4911937f355b9239d66f9496`: 10 passed in 0.57s; modelo real Tiny CPU, cuatro fragmentos, 112698 muestras, 7.0436 s, tres segmentos fieles, verificación SHA-256, IPC privado, sin archivos de audio plaintext en workspace de prueba. Artefacto JSON 15352565581 (log y metadatos verificados; ZIP no abierto independientemente). Duración total 10.663 s. No demuestra producción, GPU, calidad general, protección RAM ni recuperación portable. Próximo: PR y CI de integración, luego ventana/solapamiento QA (rama `feature/encrypted-window-timing-qa`, commit `a4cadc0c3ffb41043d9215c08f70c19a290fd9bd`, run 46365367050 en ejecución). Mantener `release_allowed=false` y 1.0.2 instalada.
 
 ---
 

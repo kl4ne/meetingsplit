@@ -83,6 +83,7 @@ def _validate_sidecar(sidecar: dict, snapshot: dict) -> None:
     if not isinstance(speaker_ids, list):
         raise ValueError("Invalid speaker ID list")
     known = set()
+    first_seen_by_speaker = {}
     for item in speaker_ids:
         if not isinstance(item, dict) or set(item) != {"speaker_id", "first_seen"}:
             raise ValueError("Invalid speaker ID entry")
@@ -93,6 +94,7 @@ def _validate_sidecar(sidecar: dict, snapshot: dict) -> None:
         if not _finite(first_seen) or not 0 <= first_seen <= duration:
             raise ValueError("Invalid speaker first-seen timestamp")
         known.add(speaker)
+        first_seen_by_speaker[speaker] = float(first_seen)
 
     turns = sidecar["speaker_turns"]
     if not isinstance(turns, list):
@@ -103,14 +105,27 @@ def _validate_sidecar(sidecar: dict, snapshot: dict) -> None:
         if (not _finite(turn["start"]) or not _finite(turn["end"])
                 or not 0 <= turn["start"] < turn["end"] <= duration):
             raise ValueError("Invalid speaker turn timestamps")
-        if turn["speaker"] not in known:
+        if not isinstance(turn["speaker"], str) or turn["speaker"] not in known:
             raise ValueError("Speaker turn references an unknown ID")
+
+    turn_speakers = {turn["speaker"] for turn in turns}
+    if turn_speakers != known:
+        raise ValueError("Speaker IDs and speaker turns differ")
+    for speaker in known:
+        earliest = min(turn["start"] for turn in turns if turn["speaker"] == speaker)
+        if first_seen_by_speaker[speaker] != float(earliest):
+            raise ValueError("Speaker first-seen time differs from its turns")
+
+    if source_rows and max(float(row["end"]) for row in source_rows) > float(duration):
+        raise ValueError("Speaker duration is shorter than the original transcript")
 
     for index, (segment, source) in enumerate(zip(segments, source_rows)):
         expected_fields = {"segment_index", "part", "start", "end", "speaker_id", "status", "candidates"}
         if not isinstance(segment, dict) or set(segment) != expected_fields:
             raise ValueError("Invalid aligned transcript segment fields")
-        if (segment["segment_index"] != index or segment["part"] != source["part"]
+        if (type(segment["segment_index"]) is not int or type(segment["part"]) is not int
+                or not _finite(segment["start"]) or not _finite(segment["end"])
+                or segment["segment_index"] != index or segment["part"] != source["part"]
                 or float(segment["start"]) != float(source["start"])
                 or float(segment["end"]) != float(source["end"])):
             raise ValueError("Speaker sidecar changed the original transcript timeline")
@@ -118,10 +133,10 @@ def _validate_sidecar(sidecar: dict, snapshot: dict) -> None:
             raise ValueError("Speaker sidecar must not duplicate transcript text")
         status = segment["status"]
         speaker = segment["speaker_id"]
-        if status not in STATUSES:
+        if not isinstance(status, str) or status not in STATUSES:
             raise ValueError("Invalid speaker assignment status")
         if status == "assigned":
-            if speaker not in known:
+            if not isinstance(speaker, str) or speaker not in known:
                 raise ValueError("Assigned segment references an unknown speaker")
         elif speaker is not None:
             raise ValueError("Uncertain or mixed segment cannot force a speaker ID")
@@ -133,19 +148,29 @@ def _validate_sidecar(sidecar: dict, snapshot: dict) -> None:
             if not isinstance(candidate, dict) or set(candidate) != {"speaker_id", "coverage"}:
                 raise ValueError("Invalid speaker candidate")
             candidate_id, coverage = candidate["speaker_id"], candidate["coverage"]
-            if candidate_id not in known or candidate_id in seen_candidates:
+            if (not isinstance(candidate_id, str) or candidate_id not in known
+                    or candidate_id in seen_candidates):
                 raise ValueError("Unknown or duplicate speaker candidate")
             if not _finite(coverage) or not 0 < coverage <= 1:
                 raise ValueError("Invalid speaker coverage")
             seen_candidates.add(candidate_id)
 
     policy = sidecar["policy"]
-    if not isinstance(policy, dict):
+    policy_fields = {"identity_recognition", "source_transcript_modified", "text_split",
+                     "dominant_coverage", "secondary_limit", "overlap_threshold"}
+    if not isinstance(policy, dict) or set(policy) != policy_fields:
         raise ValueError("Invalid speaker sidecar policy")
-    if (policy.get("identity_recognition") is not False
-            or policy.get("source_transcript_modified") is not False
-            or policy.get("text_split") is not False):
+    if (policy["identity_recognition"] is not False
+            or policy["source_transcript_modified"] is not False
+            or policy["text_split"] is not False):
         raise ValueError("Speaker sidecar violates the conservative alignment policy")
+    dominant = policy["dominant_coverage"]
+    secondary = policy["secondary_limit"]
+    overlap = policy["overlap_threshold"]
+    if (not _finite(dominant) or not _finite(secondary) or not _finite(overlap)
+            or not 0 < dominant <= 1 or not 0 <= secondary < dominant
+            or not 0 < overlap <= 1):
+        raise ValueError("Invalid speaker assignment thresholds")
 
 
 def _sidecar_key(sidecar: dict) -> str:

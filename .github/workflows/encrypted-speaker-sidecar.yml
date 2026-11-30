@@ -1,0 +1,20 @@
+name: Windows encrypted speaker sidecar QA
+on:
+  push:
+    branches: [feature/encrypted-speaker-sidecar-v2]
+    paths: ['engine/encrypted_meeting.py','engine/speaker_sidecar.py','engine/speaker_alignment.py','tests/test_encrypted_speaker_sidecar.py','.github/workflows/encrypted-speaker-sidecar.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q tests/test_encrypted_speaker_sidecar.py tests/test_encrypted_meeting.py

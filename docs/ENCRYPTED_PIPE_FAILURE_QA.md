@@ -15,4 +15,4 @@ QA-only, bounded in-memory input/output (64 MiB each), trusted executable only, 
 
 ## Next gate
 
-The bounded real Faster-Whisper inference proof is now PR #39 (CI #46361334550 in progress). Merge only after required checks pass, using the documented workflow marker; then inspect the synthetic-only JSON report. Keep `qa/release_gate.json` false and the installed 1.0.2 untouched.
+PR #39 is merged and its main CI passed. First inference workflow #46362103011 stopped before TTS/model execution due HTTP 429 downloading the pinned FFmpeg archive. Next fix the downloader with bounded retries/cache and trigger one new proof using `[encrypted-inference-qa]`. Keep `qa/release_gate.json` false and the installed 1.0.2 untouched.

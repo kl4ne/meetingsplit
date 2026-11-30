@@ -1,7 +1,7 @@
 name: Windows encrypted audio to Faster-Whisper inference QA
 on:
   push:
-    branches: [feature/faster-whisper-inference-qa]
+    branches: [fix/encrypted-inference-module-entry]
     paths:
       - 'qa/run_encrypted_faster_whisper_inference.py'
       - 'qa/synthetic_tts_to_stdout.ps1'
@@ -33,12 +33,14 @@ jobs:
           architecture: x64
       - name: Install pinned CPU inference QA dependencies
         run: python -m pip install "faster-whisper==1.2.1" "ctranslate2==4.6.2" "numpy==2.5.5" "av==16.0.1" "huggingface-hub==2.5.0"
+      - name: Check QA module entry point before downloading media tools
+        run: python -m qa.run_encrypted_faster_whisper_inference --help
       - name: Prepare pinned LGPL FFmpeg test tools
         shell: pwsh
         run: .\qa\prepare_lgpl_ffmpeg_tools.ps1
       - name: Run encrypted-pipe to real Faster-Whisper inference
         shell: pwsh
-        run: python qa/run_encrypted_faster_whisper_inference.py --tts-script qa/synthetic_tts_to_stdout.ps1 --model-dir "$env:RUNNER_TEMP\faster-whisper-tiny-pinned" --report qa-results\encrypted-faster-whisper-inference.json
+        run: python -m qa.run_encrypted_faster_whisper_inference --tts-script qa/synthetic_tts_to_stdout.ps1 --model-dir "$env:RUNNER_TEMP\faster-whisper-tiny-pinned" --report qa-results\encrypted-faster-whisper-inference.json
       - name: Upload synthetic-only QA report
         if: always()
         uses: actions/upload-artifact@v4

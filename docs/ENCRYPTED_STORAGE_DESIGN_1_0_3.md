@@ -1,3 +1,7 @@
+## Corrección del diagnóstico (30 Nov 2026)
+
+Actual log for [46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011), job 141659357657: pinned FFmpeg preparation succeeded. The Python script failed on `ModuleNotFoundError: No module named 'qa'` before TTS or model execution; no JSON artifact. Earlier HTTP 429 explanation is incorrect and superseded. Use module invocation from the repository root, preflight `--help`, and one focused run on `fix/encrypted-inference-module-entry`. No downloader change, production integration, or release approval.
+
 # MeetingSplit — encrypted personal-data storage design (technical gate)
 
 Status: design only. No encryption feature is implemented by this document; no existing data is migrated, rewritten or deleted. Store/public release remains blocked.

@@ -1,3 +1,7 @@
+## Corrección del diagnóstico (30 Nov 2026)
+
+Actual log for [46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011), job 141659357657: pinned FFmpeg preparation succeeded. The Python script failed on `ModuleNotFoundError: No module named 'qa'` before TTS or model execution; no JSON artifact. Earlier HTTP 429 explanation is incorrect and superseded. Use module invocation from the repository root, preflight `--help`, and one focused run on `fix/encrypted-inference-module-entry`. No downloader change, production integration, or release approval.
+
 # Encrypted audio to real Faster-Whisper inference — QA only
 
 Status: PR #39 merged. The first inference workflow [#46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011) stopped before TTS/model execution because GitHub returned HTTP 429 while downloading the pinned FFmpeg archive. No inference result exists yet. Next: add retry/cache to the pinned downloader and trigger one new bounded run. No production integration.

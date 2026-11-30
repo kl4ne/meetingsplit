@@ -1,12 +1,8 @@
-# Continuidad — desbloquear inferencia real Faster-Whisper — 30 nov. 2026
+# Continuidad — corrección de diagnóstico y entrada QA — 30 nov. 2026
 
-PR #38 y PR #39 están fusionados en `main`. CI completo de PR #39 [#46361458787](https://github.com/kl4ne/meetingsplit/actions/runs/46361458787): **832 passed / 17 skipped**, UI **17 passed**, auditoría **0 vulnerabilidades conocidas**. CI post-merge de `main` [#46361884934](https://github.com/kl4ne/meetingsplit/actions/runs/46361884934) terminó SUCCESS.
+El log de [46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011), job 141659357657, confirma FFmpeg LGPL listo con SHA-256 dbed3e64d68de76472bf2cd0b0f3250384fb96bac14b635a708e998f6e1d6996. El fallo real es `ModuleNotFoundError: No module named 'qa'` al ejecutar el script por ruta; el diagnóstico HTTP 429 anterior es incorrecto. No hubo TTS, descarga de modelo, inferencia ni JSON. No modificar el descargador ni repetir las pruebas aprobadas del PR #38/#39.
 
-El primer workflow de inferencia real [#46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011) falló en el paso de descarga de FFmpeg: HTTP **429 Too Many Requests** desde el release asset de GitHub. No llegó a generar TTS, descargar/cargar el modelo ni ejecutar `WhisperModel.transcribe`; no existe resultado de inferencia ni artefacto JSON. Esto no demuestra un fallo de Faster-Whisper.
-
-**Siguiente:** endurecer `qa/prepare_lgpl_ffmpeg_tools.ps1` con descarga curl y reintentos para 429/5xx, conservar el archivo ZIP fijado por SHA-256 en runner temp y añadir caché de Actions. Después fusionar el fix con el marcador `[encrypted-inference-qa]` para volver a disparar una única prueba real. No cambiar el hash/versión del FFmpeg.
-
-**Estado de entrega:** 1.0.3 continúa como candidato privado de QA; instalación 1.0.2 intacta; `qa/release_gate.json` sigue `release_allowed=false`. Sin audio del propietario, sin plaintext audio file y sin integración de almacenamiento cifrado en producción.
+Corrección en `fix/encrypted-inference-module-entry`: invocar `python -m qa.run_encrypted_faster_whisper_inference` desde la raíz y comprobar `--help` antes de preparar FFmpeg. Una sola ejecución focalizada en esta rama. Validar el resultado y el modelo fijado; no fusionar ni activar otro ensayo hasta revisar la evidencia. Sigue siendo QA-only, sin datos reales; `release_allowed=false`; 1.0.2 instalada intacta.
 
 ---
 

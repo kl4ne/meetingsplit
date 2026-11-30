@@ -1,3 +1,7 @@
+## Corrección del diagnóstico (30 Nov 2026)
+
+Actual log for [46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011), job 141659357657: pinned FFmpeg preparation succeeded. The Python script failed on `ModuleNotFoundError: No module named 'qa'` before TTS or model execution; no JSON artifact. Earlier HTTP 429 explanation is incorrect and superseded. Use module invocation from the repository root, preflight `--help`, and one focused run on `fix/encrypted-inference-module-entry`. No downloader change, production integration, or release approval.
+
 # QA-only authenticated audio pipe failure safety
 
 Status: focused QA and full PR CI passed; PR #38 merged. Post-merge main CI is running. No production integration.

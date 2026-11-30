@@ -83,6 +83,7 @@ if not "%PROBE_EXIT%"=="0" (
  echo ERROR: el ejecutable no paso sus verificaciones obligatorias.
  exit /b 1
 )
+if /I "%~1"=="--qa-frozen-only" goto qa_frozen_complete
 powershell.exe -NoProfile -NonInteractive -Command "Compress-Archive -Path '.\dist\MeetingSplit\*' -DestinationPath '.\dist\%PORTABLE_BASENAME%.zip' -Force"
 if errorlevel 1 exit /b 1
 if /I "%~1"=="--portable-only" goto portable_complete
@@ -93,6 +94,9 @@ if exist "%ISCC%" (
 ) else (
  echo NOTA: Inno Setup no esta instalado. Se creo un ZIP portable, no un Setup.
 )
+:qa_frozen_complete
+echo EXITO: ejecutable congelado validado para QA; no se creo ZIP ni instalador.
+exit /b 0
 :portable_complete
 echo.
 echo EXITO: compilacion y prueba basica del EXE completadas en este equipo.

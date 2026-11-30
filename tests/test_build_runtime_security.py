@@ -23,3 +23,13 @@ def test_openssl_actual_runtime_version_string():
     assert blockers((3,14,10),openssl_runtime_version('OpenSSL 3.0.13 30 Jan 2024'),(3,50,4),64)
     assert blockers((3,14,10),openssl_runtime_version('OpenSSL 3.5.9-dev'),(3,50,4),64)
     assert blockers((3,14,10),openssl_runtime_version('LibreSSL 4.0.0'),(3,50,4),64)
+
+
+def test_frozen_qa_mode_never_creates_archive_or_installer():
+    script=(ROOT/'scripts/compilar_windows.bat').read_text(encoding='utf-8')
+    qa=script.index('if /I "%~1"=="--qa-frozen-only" goto qa_frozen_complete')
+    archive=script.index('Compress-Archive')
+    installer=script.index('set "ISCC=')
+    assert qa < archive < installer
+    assert ':qa_frozen_complete' in script
+    assert 'no se creo ZIP ni instalador' in script

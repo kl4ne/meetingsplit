@@ -1,3 +1,15 @@
+# Fase 5 — fallos de CI diagnosticados; reintentos corregidos
+
+Run 46345508880 completó build y prueba real MSIX (MakeAppx, firma temporal, registro, activación, self-check y UI QA 5 pantallas, uninstall SUCCESS) pero falló sellado dos veces por el hash de clave PEM en Windows. Causa probable confirmada por configuración: checkout de Windows normalizó LF a CRLF; el workflow privado owner ya evitaba esto con core.autocrlf=false. Nuevo workflow en qa/msix-1.0.3-retry commit 66f8c43392d7eec889f896aabe86f572af82467f añade esa configuración antes de los tres checkouts y elimina la instalación redundante de Chocolatey. Run 46346779810 en progreso; pasos de checkout y setup correctos, build en curso. Debe verificarse que el sellado/upload termine y se recuperen ambos artefactos.
+
+PR #32: run 46346236427 falló al instalar FFmpeg desde Chocolatey por HTTP 504. Nuevo commit f9739a01958acbfa19286d370541c09bcc4eb89f reemplaza Chocolatey por el script existente scripts/prepare_lgpl_media.ps1, que descarga archivo LGPL fijado por URL, tamaño y SHA-256 y construye PyAV desde fuente. Run 46346796472 en progreso; dependency audit success; Windows job en preparación de build. No fusionar hasta CI verde.
+
+Diseño de almacenamiento cifrado ampliado con restricciones Microsoft verificadas: EFS no funciona en Windows Home; DPAPI CurrentUser protege claves pero depende del perfil/credenciales y requiere recuperación independiente; page-file-backed memory no es un filesystem path para FFmpeg/CTranslate2. Ver docs/ENCRYPTED_STORAGE_DESIGN_1_0_3.md, commit 1a712ed79b08ed78b2d01204176a9ee2d806a9e0. No se implementó cifrado aún.
+
+MASTER_STATUS y qa/release_gate actualizados; gate false. 1.0.2 del propietario intacta; 1.0.3 sigue candidata privada, no release. Próximo: verificar ambos runs; si MSIX cifra y publica artefactos, validar autenticación/digest/recibos. Si PR #32 CI verde, fusionar mitigación acotada. Luego preparar prototipo de cifrado solo tras decidir workspace temporal seguro y recuperación.
+
+---
+
 # Continuidad — diseño de cifrado y CI en curso (30 nov. 2026 UTC)
 
 Documento nuevo `docs/ENCRYPTED_STORAGE_DESIGN_1_0_3.md`, commit `57ff7b02ccb54200b001b575cd16ccb0cf4190c2`. Basado en inspección de fuente: audio/transcripciones/minutas/checkpoints/ZIP, revisiones manuales, sidecars, cola batch y diccionario se guardan actualmente como archivos plaintext; `engine.output.pack_result` crea además copia ZIP plaintext. `desktop.storage` solo valida unidad local, no cifra. El diseño define AES-256-GCM por proyecto, DEK protegido con DPAPI, recuperación, migración atómica y pruebas. Bloqueo técnico que requiere prototipo: la aplicación y FFmpeg/CTranslate2 esperan paths, por lo que un workspace temporal descifrado puede dejar residuos tras crash; no implementar ni declarar compliance hasta resolver esto en Windows Home/Pro con prueba de restos y recuperación. Diseño solamente; no cambió código ni datos.

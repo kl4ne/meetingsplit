@@ -1,0 +1,7 @@
+# Production storage integration stage 1 — disabled-mode admission
+
+This is a production routing boundary, not encrypted production storage. Legacy behavior is unchanged by default and explicitly named legacy; encrypted or invalid mode is rejected at UI and job/batch entry points, before source or output IO, including the UI minutes retry path. The persisted batch reader also rejects unavailable mode before updating its ledger. Legacy project/manifest/history and selected data-root paths reject reserved vault/staging names or known encrypted pointer/manifest markers, even if a plaintext manifest exists. No encrypted job dispatch, UI toggle, migration, encryption claim or release authorization. The marker guard is not an adversarial filesystem policy or exhaustive route coverage; later stages must audit all remaining consumers and implement a separate backend.
+
+Next stages: isolate and integrate authenticated object interface into engine (no QA imports or temporary plaintext), then metadata/checkpoint transaction semantics and catalog/history; integrate media and IPC with real production settings and GPU/frozen acceptance; encrypted playback/revision/sidecar/exports; queue/dictionary/Ollama privacy; migration/recovery UX and full Windows residue/installer/regression tests. Until all gates pass, protected mode fails closed. Existing 1.0.2 installation unchanged; release_allowed=false.
+
+Focused tests pending; PR #47 CI independent.

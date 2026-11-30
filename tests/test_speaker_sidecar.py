@@ -200,3 +200,41 @@ def test_speaker_sidecar_is_not_added_to_existing_result_zip_members(completed_j
     assert "manifest.json" in members
     assert saved.name not in members
     assert not any(name.startswith(saved.name + "/") for name in members)
+
+
+
+def test_unhashable_status_and_speaker_values_fail_closed(completed_job):
+    folder, _ = completed_job
+    snapshot = transcript_editor.load_editor_snapshot(folder)
+    for field, value in (("status", []), ("speaker_id", [])):
+        sidecar = make_sidecar(folder)
+        sidecar["segments"][0][field] = value
+        with pytest.raises(ValueError):
+            speaker_sidecar.save_speaker_sidecar(folder, sidecar, snapshot["source_transcript_sha256"])
+
+
+def test_first_seen_must_match_model_turns(completed_job):
+    folder, _ = completed_job
+    snapshot = transcript_editor.load_editor_snapshot(folder)
+    sidecar = make_sidecar(folder)
+    sidecar["speaker_ids"][0]["first_seen"] = 1.0
+    with pytest.raises(ValueError, match="first-seen"):
+        speaker_sidecar.save_speaker_sidecar(folder, sidecar, snapshot["source_transcript_sha256"])
+
+
+def test_sidecar_duration_must_cover_original_timeline(completed_job):
+    folder, _ = completed_job
+    snapshot = transcript_editor.load_editor_snapshot(folder)
+    sidecar = make_sidecar(folder)
+    sidecar["duration"] = 2.0
+    with pytest.raises(ValueError, match="shorter"):
+        speaker_sidecar.save_speaker_sidecar(folder, sidecar, snapshot["source_transcript_sha256"])
+
+
+def test_policy_thresholds_must_be_consistent(completed_job):
+    folder, _ = completed_job
+    snapshot = transcript_editor.load_editor_snapshot(folder)
+    sidecar = make_sidecar(folder)
+    sidecar["policy"]["secondary_limit"] = 0.9
+    with pytest.raises(ValueError, match="thresholds"):
+        speaker_sidecar.save_speaker_sidecar(folder, sidecar, snapshot["source_transcript_sha256"])

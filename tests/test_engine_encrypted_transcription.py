@@ -51,10 +51,10 @@ def test_internal_transcription_checkpoint_resume(project,tmp_path):
     root,identity,source,ffmpeg=project
     FakeWorker.calls=[]
     with pytest.raises(SimulatedInterruption):
-        run_internal(root,identity,tmp_path/"models",worker_factory=FakeWorker,interrupt_after=1)
+        run_internal(root,identity,tmp_path/"models",cpu_only=True,worker_factory=FakeWorker,interrupt_after=1)
     assert FakeWorker.calls==[1]
     FakeWorker.calls=[]
-    rows=run_internal(root,identity,tmp_path/"models",worker_factory=FakeWorker)
+    rows=run_internal(root,identity,tmp_path/"models",cpu_only=True,worker_factory=FakeWorker)
     assert FakeWorker.calls==[2]
     assert [r["part"] for r in rows]==[1,2]
     FakeWorker.calls=[]

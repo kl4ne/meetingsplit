@@ -1,3 +1,18 @@
+# CHECKPOINT VIGENTE — 30 nov. 2026 UTC — Community-1 bundle verificado
+
+La rama solicitada `fix/minutes-editorial-diagnostics` conserva PR #7 abierto en borrador y su propio HANDOFF remite a esta continuidad de `main`. No reabrir la reparación editorial: su aceptación sigue NO-GO. Main actual antes de este checkpoint: `84391a0d2f892a84a000e65f8c6ebf711e1d504f` (documentación posterior al merge).
+
+- PR #31 se integró en `fe0a98738c512f9831d3888ae7c3a24123dc9383`. CI completo del PR: 790 pruebas Windows aprobadas, 2 omitidas, 17 pruebas browser y auditoría de dependencias aprobadas. Post-merge main run [46335622215](https://github.com/kl4ne/meetingsplit/actions/runs/46335622215) terminó `success`; el job de auditoría no se repitió en el push porque se ejecuta en PR.
+- El visor de hablantes solo lee sidecars ya validados. No ejecuta inferencia, no cambia la transcripción, no modifica ZIP ni activa modelos.
+- El paquete QA completo Community-1 está en la rama aislada `feature/speaker-community1-evaluation`, workflow [46331678851](https://github.com/kl4ne/meetingsplit/actions/runs/46331678851), artefacto **15338620780**. SHA-256 exterior: `74eda9f64def25ca3eacf05d944437f3fe95a2f2ee8a0b82d6eaa159c9d3f601`; SHA-256 del ZIP interior: `74a4a7e9935a5438708e0403c77671dfa6112d184c5bb1c367a20006dede00be`.
+- Verificación independiente del ZIP: CRC limpio, 17 archivos, 16/16 hashes del manifiesto, seis módulos Python compilados, `qa/__init__.py` presente y docstring de línea 30 corregido. La compilación/inspección no equivale a inferencia ni a precisión.
+
+**Siguiente paso bloqueado por hardware local:** una única ejecución CPU Community-1 en el ASUS del propietario con el paquete completo y el modelo local ya verificado; resultado requerido `resultado-community1.json`. No lanzar otro experimento, no pedir audio privado, no volver a descargar pesos, no crear otro ZIP ni instalar cambios. Tras recibir el JSON, evaluar DER, RTF, RAM y límites de asignación antes de considerar integración opcional.
+
+Fase 5 continúa separada: el ensayo MSIX privado fue autorizado, pero faltan los recibos originales accesibles para reconciliar el payload exacto. No reconstruir 1.0.2 para recuperar recibos. Instalación 1.0.2 intacta; Ollama sigue opcional; `qa/release_gate.json` permanece `release_allowed=false`. Sin instalador, tag, publicación ni cambio de versión.
+
+---
+
 # Fase 3 — visor de hablantes integrado en main (30 nov. 2026)
 
 PR #31 fusionado: fe0a98738c512f9831d3888ae7c3a24123dc9383. Incluye contrato de alineación conservadora, almacenamiento inmutable de sidecars ligados por SHA-256 a la transcripción, visor nativo bilingüe de solo lectura y módulos QA Community-1 que faltaban para las pruebas existentes. El botón de hablantes solo aparece si hay sidecar válido; muestra etiquetas anónimas y conserva mixed/overlap/uncertain/unassigned. No identifica personas, no ejecuta inferencia, no descarga modelos, no toca Ollama, no modifica audios/transcripciones ni añade sidecars al ZIP. CI completo del PR en Windows / Python 3.14.10: 790 pruebas aprobadas, 2 omitidas; browser UI 17 aprobadas; auditoría de dependencias aprobada. El bloqueo previo de lxml se corrigió construyendo lxml 6.2.1 con dependencias XML estáticas, conservando el runtime aprobado 3.14.10. El push CI de main está ejecutándose tras el merge. Docs técnicas: SPEAKER_ALIGNMENT_CONTRACT.md, SPEAKER_SIDECAR_STORAGE.md y SPEAKER_VIEWER_UI.md.

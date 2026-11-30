@@ -1,3 +1,16 @@
+# ACCIONES VIGENTES — 30 nov. 2026 UTC
+
+La versión privada de referencia sigue siendo 1.0.2; la instalación del propietario no se modifica. La evaluación editorial de Ollama continúa pausada/NO-GO. La evaluación acotada de diarización Community-1 sí fue reactivada expresamente y ya tiene un paquete completo, verificado y reproducible.
+
+1. **Community-1 (única acción pendiente de hardware):** ejecutar una sola vez el `Probar_Community1.cmd` del ZIP completo validado, en el ASUS y con el modelo local de revisión `3533c8c`. El paquete ya pasó CRC, 16 hashes internos, compilación de seis módulos Python y CI/PowerShell Windows 5.1. Entregar únicamente `resultado-community1.json` (o el log stderr si falla). No repetir QA sintética, no reconstruir ni mezclar ZIP, no enviar token, pesos, audio o transcripción. Hasta revisar ese JSON no afirmar DER, RTF, RAM ni precisión.
+2. **Fase 5 / recibos 1.0.2:** el ensayo MSIX privado está autorizado, pero sigue bloqueado por la disponibilidad de los recibos originales `native-inventory.json`, `native-provenance.json`, `native-reconciliation.json`, `portable-receipt.json`, `installer-qa.json` y hashes/avisos legales. Recibirlos por canal privado; no reconstruir la versión para recuperarlos ni modificar la instalación actual.
+3. **Aceptación física restante:** solo pruebas específicas no cubiertas por evidencia existente, sobre el candidato exacto y en entorno controlado; no repetir la CI verde ni la compilación privada para generar evidencia equivalente.
+4. **Distribución pública y actualizador:** bloqueados por revisión cualificada de licencias/seguridad nativa, política de privacidad/consentimiento, firma/identidad y autorización explícita. `release_allowed=false` permanece obligatorio.
+
+El visor de hablantes integrado es solo de lectura y no ejecuta el modelo. La evaluación Community-1 no autoriza integración automática, nombres de personas, publicación, compra, instalador ni cambio de versión. Si no hay un resultado local o recibos nuevos, no fabricar tareas ni cambios para aparentar avance.
+
+---
+
 # Próximas acciones — cierre de 1.0.2 privada, 29 nov. 2026
 
 La versión 1.0.2 está entregada, probada satisfactoriamente por el propietario y consolidada en main. CI privada, PR #30 y postmerge aprobadas. Guía y comparación nativa documentadas. No repetir CI ni reconstruir el paquete para generar más evidencia equivalente.

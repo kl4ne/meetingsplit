@@ -1,3 +1,11 @@
+# Continuidad — QA NVIDIA integrada y revisión de distribución vigente — 30 nov. 2026
+
+PR #67 fusionado en ac4be0ab662493cbabccbc3af44d933f1b9e7649 tras [CI 46468699671](https://github.com/kl4ne/meetingsplit/actions/runs/46468699671) Windows y auditoría SUCCESS. No equivale a una prueba NVIDIA física. PR #68 [CI 46469061342](https://github.com/kl4ne/meetingsplit/actions/runs/46469061342): Windows in_progress; auditoría SUCCESS; no fusionar hasta verde. Revisión actualizada de Qt/nativos y privacidad Store en docs/NATIVE_SECURITY_REVIEW_1_0_3.md y docs/STORE_PRIVACY_REVIEW_1_0_3.md. PyPI mantiene 6.12.0.140; existe snapshot 6.12.1.140 del 27 nov., no versión estable verificada ni resolución de fuente/notices. No cambiar dependencias ni publicar.
+
+Siguiente: confirmar #68; solicitar autorización explícita de nuevo candidato privado 1.0.3 aislado, sin instalar sobre 1.0.2. Con autorización, congelar fuente exacta, sincronizar versión en rama privada, compilar mediante procedimiento privado, verificar EXE y ejecutar QA NVIDIA en ASUS. No repetir CPU sintético ya aprobado ni reabrir Ollama/diarización. Los requisitos de distribución/Store, firma, privacidad y activación productiva siguen abiertos; release_allowed=false. No se inició compilación ni se alteró instalación.
+
+---
+
 # Continuidad — preflight privado y 15 gates obligatorios — 30 nov. 2026
 
 PR #67 [CI 46468699671](https://github.com/kl4ne/meetingsplit/actions/runs/46468699671): auditoría SUCCESS, Windows in_progress (engine). No fusionar antes de verde.

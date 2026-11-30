@@ -1,14 +1,12 @@
-# Continuidad — prueba real Faster-Whisper pendiente — 30 nov. 2026
+# Continuidad — desbloquear inferencia real Faster-Whisper — 30 nov. 2026
 
-PR #38 está integrado en `main` como `2dde27a6183fae3b594b1b45aae26ffbb223e6d5`; su CI post-merge [#46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) terminó SUCCESS (**832 passed / 17 skipped**). El supervisor cifrado continúa siendo QA-only.
+PR #38 y PR #39 están fusionados en `main`. CI completo de PR #39 [#46361458787](https://github.com/kl4ne/meetingsplit/actions/runs/46361458787): **832 passed / 17 skipped**, UI **17 passed**, auditoría **0 vulnerabilidades conocidas**. CI post-merge de `main` [#46361884934](https://github.com/kl4ne/meetingsplit/actions/runs/46361884934) terminó SUCCESS.
 
-PR [#39](https://github.com/kl4ne/meetingsplit/pull/39), rama `feature/faster-whisper-inference-qa`, está abierto en borrador. Añade una prueba real y acotada: Windows System.Speech genera TTS en memoria → contenedor autenticado → FFmpeg por pipes → PCM/float32 NumPy → Faster-Whisper 1.2.1 tiny CPU/int8. El modelo está fijado por revisión y SHA-256; solo se publica un informe JSON, nunca el audio.
+El primer workflow de inferencia real [#46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011) falló en el paso de descarga de FFmpeg: HTTP **429 Too Many Requests** desde el release asset de GitHub. No llegó a generar TTS, descargar/cargar el modelo ni ejecutar `WhisperModel.transcribe`; no existe resultado de inferencia ni artefacto JSON. Esto no demuestra un fallo de Faster-Whisper.
 
-CI completo del PR [#46361334550](https://github.com/kl4ne/meetingsplit/actions/runs/46361334550) está en curso. Tras fusionar PR #39, el workflow de inferencia se activa únicamente si el CI Windows de `main` termina SUCCESS y el mensaje del commit de fusión incluye `[encrypted-inference-qa]`.
+**Siguiente:** endurecer `qa/prepare_lgpl_ffmpeg_tools.ps1` con descarga curl y reintentos para 429/5xx, conservar el archivo ZIP fijado por SHA-256 en runner temp y añadir caché de Actions. Después fusionar el fix con el marcador `[encrypted-inference-qa]` para volver a disparar una única prueba real. No cambiar el hash/versión del FFmpeg.
 
-**Estado de entrega:** 1.0.3 sigue candidato privado de QA; la instalación 1.0.2 permanece intacta. `qa/release_gate.json` sigue `release_allowed=false`. No integrar almacenamiento cifrado en producción, migrar datos, instalar ni distribuir.
-
-**Siguiente:** esperar CI/revisión de PR #39; fusionar solo con checks verdes y el marcador indicado; revisar el artefacto de inferencia real. Después continuar con inventario de rutas/checkpoints, workspace transitorio seguro, recuperación y publicación atómica.
+**Estado de entrega:** 1.0.3 continúa como candidato privado de QA; instalación 1.0.2 intacta; `qa/release_gate.json` sigue `release_allowed=false`. Sin audio del propietario, sin plaintext audio file y sin integración de almacenamiento cifrado en producción.
 
 ---
 

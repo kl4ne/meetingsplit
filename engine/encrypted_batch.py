@@ -115,8 +115,8 @@ def _queue(objects,identity):
         if entry["status"] not in ("queued","running","complete","failed","cancelled"):
             raise ValueError("Invalid encrypted batch entry status")
         project=entry["project_id"]
-        if project is not None and (not isinstance(project,str) or not QUEUE_ID.fullmatch(project)):
-            raise ValueError("Invalid encrypted project reference")
+        if not isinstance(project,str) or not QUEUE_ID.fullmatch(project):
+            raise ValueError("Invalid reserved encrypted project reference")
         error=entry["error_code"]
         if error is not None and (not isinstance(error,str) or error not in ERROR_CODES):
             raise ValueError("Unsafe encrypted batch error code")
@@ -161,7 +161,7 @@ def create_queue(profile,recordings,settings,*,expected_generation,cancel=None):
         if record["source_sha256"] in seen:
             raise ValueError("Duplicate recording content in encrypted batch")
         seen.add(record["source_sha256"])
-        entries.append({"index":index,**record,"status":"queued","project_id":None,"error_code":None})
+        entries.append({"index":index,**record,"status":"queued","project_id":uuid.uuid4().hex,"error_code":None})
     identity=uuid.uuid4().hex
     queue={"schema":1,"id":identity,"created":datetime.now(timezone.utc).isoformat(),
            "status":"queued","settings":clean_settings,"settings_sha256":settings_hash,"entries":entries}
@@ -216,22 +216,19 @@ def update_entry(profile,identity,index,status,*,expected_generation,project_id=
              "failed":{"queued"},"cancelled":{"queued"},"complete":set()}
     if status not in allowed[entry["status"]]:
         raise ValueError("Invalid encrypted batch entry state transition")
+    if project_id is not None and project_id!=entry["project_id"]:
+        raise ValueError("Encrypted project ID is reserved and immutable")
     if status=="complete":
-        if project_id is None or (entry["project_id"] is not None and entry["project_id"]!=project_id):
-            raise ValueError("Completion requires the same opaque encrypted project ID")
+        if entry["project_id"] is None:
+            raise ValueError("Completion requires a reserved encrypted project ID")
         error_code=None
     elif status=="failed":
         if error_code is None: raise ValueError("Failed entry requires a safe error code")
-        if project_id is not None and entry["project_id"] not in (None,project_id):
-            raise ValueError("Encrypted project ID changed")
     elif status=="queued":
-        if project_id is not None and entry["project_id"] not in (None,project_id):
-            raise ValueError("Encrypted project ID changed")
         error_code=None
     elif status=="cancelled":
         error_code=None
     entry["status"]=status
-    if project_id is not None: entry["project_id"]=project_id
     entry["error_code"]=error_code
     queue["status"]=_status(queue["entries"])
     updated=dict(objects)

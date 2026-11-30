@@ -55,7 +55,7 @@ def test_queue_lifecycle_and_safe_error_codes(root,profile):
     a,b=sources(root)
     created=create_queue(profile,[a,b],settings(),expected_generation=profile.snapshot_versioned()[0])
     gen=profile.snapshot_versioned()[0]
-    project="1"*32
+    project=load_queue(profile,created["queue_id"])["entries"][0]["project_id"]
     result=update_entry(profile,created["queue_id"],1,"running",expected_generation=gen,project_id=project)
     gen=result["generation"]
     result=update_entry(profile,created["queue_id"],1,"complete",expected_generation=gen,project_id=project)

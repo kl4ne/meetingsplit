@@ -13,7 +13,8 @@ from pathlib import Path
 import struct
 import uuid
 
-from .audio import probe
+from .audio import bundled_exe
+import subprocess
 from .control import JobCancelled
 from .encrypted_meeting import EncryptedMeeting
 from .encrypted_media import import_internal,open_internal
@@ -31,6 +32,32 @@ _META=struct.Struct(">I")
 
 class SimulatedInterruption(RuntimeError):
     pass
+
+
+def probe(path):
+    """Protected admission probe: no disk-backed stdout/stderr or raw errors."""
+    args=[bundled_exe("ffprobe"),"-v","error","-select_streams","a:0",
+          "-show_entries","stream=index,duration,start_time:format=duration,start_time",
+          "-of","json",str(path)]
+    flags={"creationflags":getattr(subprocess,"CREATE_NO_WINDOW",0)}
+    try:
+        result=subprocess.run(args,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+            timeout=75,check=True,**flags)
+        if len(result.stdout)>65536:
+            raise ValueError("Protected audio probe output exceeded bound")
+        data=json.loads(result.stdout)
+        streams=data.get("streams",[])
+        if not streams:
+            raise ValueError("No audio stream")
+        duration=streams[0].get("duration")
+        if duration in (None,"N/A"):
+            duration=data.get("format",{}).get("duration","0")
+        seconds=float(duration)
+        if not math.isfinite(seconds) or not 0<seconds<=86400:
+            raise ValueError("Invalid duration")
+        return seconds
+    except (OSError,subprocess.SubprocessError,ValueError,TypeError,AttributeError,IndexError):
+        raise ValueError("Protected audio probe failed") from None
 
 
 def _settings(model,language,preserve,cpu_only,model_identity=None):
@@ -196,12 +223,10 @@ def run_internal(base,identity,model_cache,*,model="tiny",language="en",
     windows=_windows(reader.samples)
     if len(windows)!=manifest["part_count"]:
         raise ValueError("Encrypted window plan changed")
-    requests=[]
     request_hashes=[]
     pcm_hashes=[]
     for clip in windows[:len(completed)]:
         payload,pcm=_request(reader,clip,language,preserve_quality)
-        requests.append(payload)
         request_hashes.append(hashlib.sha256(payload).hexdigest())
         pcm_hashes.append(hashlib.sha256(pcm).hexdigest())
     generation,verified=meeting.resume_prefix(source_sha256=manifest["source_sha256"],

@@ -6,6 +6,7 @@ plaintext result folder. The trusted native caller supplies the QA gate.
 from __future__ import annotations
 
 from pathlib import Path
+import re
 
 from .audio import bundled_exe
 from .control import Cancellation
@@ -58,8 +59,11 @@ def dispatch_protected_queue(base, request, *, qa_enabled=False, cancel=None,
         load_queue(profile,queue_id)
     task.check()
     progress("Protected queue admitted",0)
+    def safe_status(message):
+        if isinstance(message,str) and re.fullmatch(r"Encrypted window [1-9][0-9]*/[1-9][0-9]* committed",message):
+            progress(message,0)
     summaries = run_queue(profile,queue_id,root,ffmpeg,cache,cancel=task,
-        progress=lambda message:progress(message,0))
+        progress=lambda message:progress(message,0),on_status=safe_status)
     matches = [item for item in summaries if item["queue_id"] == queue_id]
     if len(matches) != 1:
         raise RuntimeError("Protected queue result unavailable")

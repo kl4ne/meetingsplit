@@ -14,6 +14,7 @@ window.MeetingSplitLocales = Object.freeze({englishBySpanish: Object.freeze({
   'Preparando cola de grabaciones':'Preparing recording queue',
   'Revisa las colas guardadas.':'Review saved queues.',
   'HISTORIAL DE REUNIONES':'MEETING HISTORY',
+  'HISTORIAL CIFRADO · QA':'ENCRYPTED HISTORY · QA',
   "EDITAR TRANSCRIPCIÓN": "EDIT TRANSCRIPT",
   "VER IDENTIFICACIÓN DE HABLANTES": "VIEW SPEAKER LABELS",
   "Transcripción con marcas (JSON)": "Timestamped transcript (JSON)",

@@ -4,6 +4,10 @@ const el = (id) => document.getElementById(id);
 el('open-updates').addEventListener('click',()=>{
   if(!working&&bridge&&typeof bridge.openUpdates==='function')bridge.openUpdates();
 });
+const encryptedHistoryButton=el('encrypted-meeting-history');
+if(encryptedHistoryButton)encryptedHistoryButton.addEventListener('click',()=>{
+  if(!working&&bridge&&typeof bridge.openEncryptedMeetingHistory==='function')bridge.openEncryptedMeetingHistory();
+});
 el('setup-components').addEventListener('click',()=>{
   if(bridge && typeof bridge.configureComponents==='function')bridge.configureComponents();
 });
@@ -405,6 +409,9 @@ if(typeof QWebChannel!=='undefined' && typeof qt!=='undefined' && qt.webChannelT
       setStatus(msg,0);
       navigate('process');
     });
+    if(el('encrypted-meeting-history')&&typeof bridge.getEncryptedStorageQAEnabled==='function'){
+      bridge.getEncryptedStorageQAEnabled(enabled=>{el('encrypted-meeting-history').hidden=!enabled;});
+    }
     bridge.getDefaultOutput(path=>{
       el('folder-display').textContent=path||translate('Pendiente: elegir carpeta local');
       if(!path)bridge.ensureOutput();

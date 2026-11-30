@@ -314,6 +314,32 @@ class DesktopBridge(QObject):
         except Exception as exc:
             self.failed.emit(str(exc))
 
+    @Slot(result=bool)
+    def getEncryptedStorageQAEnabled(self):
+        value=self._settings.value('experimental/encrypted_storage_qa',False)
+        return value is True or str(value).strip().lower() in ('1','true','yes','on')
+
+    @Slot()
+    def openEncryptedMeetingHistory(self):
+        # QA-only surface; protected processing remains unavailable to normal users.
+        if not self.getEncryptedStorageQAEnabled():
+            self.failed.emit(self._tr('Encrypted storage preview is disabled.','La vista previa del almacenamiento cifrado está desactivada.'))
+            return
+        if self._thread and self._thread.isRunning():
+            self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'))
+            return
+        try:
+            if not self._output:
+                raise ValueError(self._tr('Choose a local data folder first.','Escoge primero una carpeta de datos local.'))
+            base=validate_local_folder(Path(self._output))
+            from desktop.encrypted_transcript_dialog import EncryptedMeetingHistoryDialog,EncryptedTranscriptDialog
+            history=EncryptedMeetingHistoryDialog(base,self._tr)
+            if history.exec()!=QDialog.DialogCode.Accepted:
+                return
+            EncryptedTranscriptDialog(base,history.selected_project_id,self._tr).exec()
+        except Exception as exc:
+            QMessageBox.warning(None,self._tr('Encrypted project unavailable','Proyecto cifrado no disponible'),str(exc))
+
     @Slot()
     def editTranscript(self):
         if self._thread and self._thread.isRunning():

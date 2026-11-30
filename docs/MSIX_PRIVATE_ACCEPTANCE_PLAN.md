@@ -42,3 +42,16 @@ The only failure was sealed delivery: the workflow checked out the MSIX helper b
 Corrected workflow is on branch `qa/msix-1.0.3-retry`, commit `91a5a47db76b2ebefd590223f5e3b6a4aecf64c5`, with a separate checkout of `qa/owner-1.0.3` for the key and seal helper. Retry [46345508880](https://github.com/kl4ne/meetingsplit/actions/runs/46345508880) is in progress. The retry must pass both package/runtime tests and authenticated encrypted upload before a handoff is declared complete. Test certificate is ephemeral only; not a publisher signature or Store certificate.
 
 Legal/security gates remain independent and open: exact Qt WebEngine 6.12.0.140 source/Chromium notices unresolved, FFmpeg LGPLv3 and missing Apache notices need package review, Store privacy encryption requirement unresolved. `release_allowed=false`.
+
+
+## 2026-11-30 — successful sealed 1.0.3 MSIX acceptance
+
+Run [46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810) completed successfully. Actual MeetingSplit 1.0.3 was packaged with MakeAppx, signed with an ephemeral self-signed QA certificate, verified by SignTool with zero warnings/errors, registered as Appx 1.0.3.0, activated for self-check and five-screen UI QA, and uninstalled. The runner removed the temporary certificate and unencrypted package.
+
+Encrypted owner-only artifacts:
+- MSIX artifact 15345291138, SHA-256 of outer Actions ZIP: `ed8944654c198b88a5b6e54c0bea4da2ba028ba2e4a1440b0d2b1e2516da419d`.
+- Receipts artifact 15344688083, SHA-256 of outer Actions ZIP: `91b84bdfc39ab3de977cc6e4df6e750891f2bf7def882a15985a09d2deefe808`.
+- Authenticated decryption and independent checks succeeded. MSIX inner SHA-256 `4e320c5f547d9271b335a93fe087bcde8600eb2c2caf5b0ae29d4aa93f733f2e`, size 501,984,679 bytes, matches the receipt exactly. ZIP CRC clean, 845 entries, Appx manifest identity/version 1.0.3.0, signature and block map present.
+- Receipt: 837 files / 239 native, 4 unmatched, 1 GPU vendor binary; self-check packaged/offline true, no required check failures; UI QA 5 screens, teardown and DOM pass. The UI report is English only.
+
+Limitations: ephemeral QA signature is not a publisher signature, Store signature or certificate trusted by customer machines. The test does not cover ASUS GPU inference, Ollama, full EN/ES UI acceptance, upgrade from installed 1.0.2, interactive cancellation, privacy encryption, or unresolved Qt WebEngine source/notice and native redistribution rights. This is private acceptance evidence only; `release_allowed=false`.

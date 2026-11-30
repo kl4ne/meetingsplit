@@ -136,8 +136,8 @@ def _sidecar(entry,index,previous_id,base_rows,base_hash,duration,part_count):
     from .speaker_sidecar import _validate_sidecar
     snapshot={"source_transcript_sha256":base_hash,"segments":base_rows}
     _validate_sidecar(entry["sidecar"],snapshot)
-    if float(entry["sidecar"]["duration"])<max((float(row["end"]) for row in base_rows),default=0):
-        raise ValueError("Speaker sidecar duration is shorter than the encrypted transcript")
+    if abs(float(entry["sidecar"]["duration"])-float(duration))>0.25:
+        raise ValueError("Speaker sidecar duration differs from encrypted source duration")
 
 
 def _decode(objects,identity):

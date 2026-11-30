@@ -1,8 +1,8 @@
 name: Windows encrypted profile dictionary and queue QA
 on:
   push:
-    branches: [feature/encrypted-profile-data-vault]
-    paths: ['engine/encrypted_profile.py','engine/encrypted_dictionary.py','engine/encrypted_batch.py','engine/storage_policy.py','tests/test_encrypted_profile_dictionary.py','tests/test_encrypted_batch_queue.py','.github/workflows/encrypted-profile-dictionary.yml']
+    branches: [feature/encrypted-batch-orchestration]
+    paths: ['engine/encrypted_profile.py','engine/encrypted_dictionary.py','engine/encrypted_batch.py','engine/encrypted_objects.py','engine/encrypted_meeting.py','engine/encrypted_transcription.py','engine/encrypted_media.py','engine/storage_policy.py','tests/test_encrypted_profile_dictionary.py','tests/test_encrypted_batch_queue.py','.github/workflows/encrypted-profile-dictionary.yml']
 permissions:
   contents: read
 jobs:
@@ -17,4 +17,7 @@ jobs:
         with:
           python-version: '3.14.10'
       - run: python -m pip install "pytest>=8,<10"
+      - name: Prepare pinned LGPL FFmpeg
+        shell: pwsh
+        run: .\\qa\\prepare_lgpl_ffmpeg_tools.ps1
       - run: python -m pytest -q tests/test_encrypted_profile_dictionary.py tests/test_encrypted_batch_queue.py tests/test_engine_encrypted_objects.py

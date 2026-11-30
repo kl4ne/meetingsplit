@@ -51,11 +51,11 @@ def test_queue_roundtrip_and_no_plaintext_metadata(root,profile):
 
 
 def test_queue_lifecycle_and_safe_error_codes(root,profile):
-    from engine.encrypted_batch import create_queue,update_entry,list_queues
+    from engine.encrypted_batch import create_queue,update_entry,list_queues,load_queue
     a,b=sources(root)
     created=create_queue(profile,[a,b],settings(),expected_generation=profile.snapshot_versioned()[0])
     gen=profile.snapshot_versioned()[0]
-    project="1"*32
+    project=load_queue(profile,created["queue_id"])["entries"][0]["project_id"]
     result=update_entry(profile,created["queue_id"],1,"running",expected_generation=gen,project_id=project)
     gen=result["generation"]
     result=update_entry(profile,created["queue_id"],1,"complete",expected_generation=gen,project_id=project)
@@ -107,3 +107,129 @@ def test_stale_queue_generation_rejected(root,profile):
     created=create_queue(profile,[a,b],settings(),expected_generation=initial)
     with pytest.raises(ValueError,match="Stale"):
         update_entry(profile,created["queue_id"],1,"running",expected_generation=initial)
+
+
+def _synthetic_wav(path,seconds):
+    import struct
+    import wave
+    pcm=struct.pack("<160h",*range(160))*(seconds*100)
+    with wave.open(str(path),"wb") as out:
+        out.setnchannels(1);out.setsampwidth(2);out.setframerate(16000);out.writeframes(pcm)
+    return path
+
+
+def _fake_worker_class(fail_second=False):
+    import hashlib
+    import json
+    import struct
+    class FakeWorker:
+        calls=[]
+        failed=False
+        def __init__(self,*_):pass
+        def load(self,*_,**__):return "CPU"
+        def transcribe(self,payload):
+            size,=struct.unpack_from(">I",payload)
+            meta=json.loads(payload[4:4+size])
+            clip=meta["clip"]
+            number=clip["number"]
+            self.calls.append(number)
+            if fail_second and number==2 and not type(self).failed:
+                type(self).failed=True
+                raise RuntimeError("synthetic worker failure; private path must not persist")
+            pcm=payload[4+size:]
+            return {"pcm_sha256":hashlib.sha256(pcm).hexdigest(),
+                "rows":[{"start":clip["core_start_sample"]/16000,
+                         "end":clip["core_end_sample"]/16000,
+                         "text":f"encrypted queue transcript {number}","part":number}]}
+        def close(self):pass
+    return FakeWorker
+
+
+def test_encrypted_queue_executes_and_reopens_without_plaintext(root,profile):
+    import hashlib
+    from engine.encrypted_batch import create_queue,run_queue,list_queues,load_queue
+    from engine.encrypted_meeting import EncryptedMeeting
+    from engine.encrypted_objects import NAMESPACE
+    from engine.encrypted_transcription import open_existing_internal
+    ffmpeg=Path(__file__).resolve().parents[1]/"bin"/"ffmpeg.exe"
+    if not ffmpeg.is_file():pytest.skip("Pinned FFmpeg unavailable")
+    source=_synthetic_wav(root/"PRIVATE-QUEUE-EXECUTION.wav",5)
+    before=hashlib.sha256(source.read_bytes()).hexdigest()
+    created=create_queue(profile,[source],settings(),expected_generation=profile.snapshot_versioned()[0])
+    Fake=_fake_worker_class()
+    Fake.calls=[]
+    summaries=run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Fake)
+    assert summaries[0]["status"]=="complete" and summaries[0]["complete"]==1
+    entry=load_queue(profile,created["queue_id"])["entries"][0]
+    assert entry["status"]=="complete"
+    assert entry["project_id"] and open_existing_internal(root,entry["project_id"],
+        source_sha256=entry["source_sha256"],source_bytes=entry["source_bytes"],
+        model="tiny",language="en",preserve_quality=False,cpu_only=True)
+    _,manifest,checkpoints=EncryptedMeeting.open_internal(root,entry["project_id"]).read()
+    assert manifest["status"]=="complete" and len(checkpoints)==1 and Fake.calls==[1]
+    run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Fake)
+    assert Fake.calls==[1]
+    assert hashlib.sha256(source.read_bytes()).hexdigest()==before
+    profile_folder=root/("MeetingSplitProfile-"+profile.identity)
+    meeting_folder=root/(NAMESPACE+entry["project_id"])
+    for folder in (profile_folder,meeting_folder):
+        for path in folder.rglob("*"):
+            if path.is_file():
+                raw=path.read_bytes()
+                assert source.name.encode() not in raw
+                assert str(source).encode() not in raw
+                assert b"encrypted queue transcript" not in raw
+
+
+def test_encrypted_queue_resumes_only_missing_transcription_window(root,profile):
+    from engine.encrypted_batch import create_queue,run_queue,load_queue,list_queues
+    from engine.encrypted_meeting import EncryptedMeeting
+    ffmpeg=Path(__file__).resolve().parents[1]/"bin"/"ffmpeg.exe"
+    if not ffmpeg.is_file():pytest.skip("Pinned FFmpeg unavailable")
+    source=_synthetic_wav(root/"PRIVATE-QUEUE-RESUME.wav",65)
+    created=create_queue(profile,[source],settings(),expected_generation=profile.snapshot_versioned()[0])
+    Failing=_fake_worker_class(fail_second=True)
+    Failing.calls=[];Failing.failed=False
+    first=run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Failing)
+    assert first[0]["status"]=="needs_review" and first[0]["failed"]==1
+    entry=load_queue(profile,created["queue_id"])["entries"][0]
+    assert entry["status"]=="failed" and entry["error_code"]=="worker_failed"
+    _,manifest,checkpoints=EncryptedMeeting.open_internal(root,entry["project_id"]).read()
+    assert manifest["status"]=="failed" and len(checkpoints)==1
+    original_checkpoint=checkpoints[0]
+    Resume=_fake_worker_class()
+    Resume.calls=[]
+    done=run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Resume)
+    assert done[0]["status"]=="complete" and Resume.calls==[2]
+    _,manifest,checkpoints=EncryptedMeeting.open_internal(root,entry["project_id"]).read()
+    assert manifest["status"]=="complete" and len(checkpoints)==2 and checkpoints[0]==original_checkpoint
+
+
+def test_completed_queue_entry_requires_completed_meeting_ledger(root,profile):
+    import json
+    from engine.encrypted_batch import create_queue,run_queue,load_queue
+    from engine.encrypted_meeting import MANIFEST,EncryptedMeeting
+    from engine.encrypted_objects import EncryptedObjects
+    ffmpeg=Path(__file__).resolve().parents[1]/"bin"/"ffmpeg.exe"
+    if not ffmpeg.is_file():pytest.skip("Pinned FFmpeg unavailable")
+    source=_synthetic_wav(root/"PRIVATE-QUEUE-MISMATCH.wav",5)
+    created=create_queue(profile,[source],settings(),expected_generation=profile.snapshot_versioned()[0])
+    Fake=_fake_worker_class()
+    run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Fake)
+    entry=load_queue(profile,created["queue_id"])["entries"][0]
+    store=EncryptedObjects.open_internal(root,entry["project_id"])
+    generation,objects=store.snapshot_versioned()
+    manifest=json.loads(objects[MANIFEST])
+    manifest["status"]="failed"
+    objects[MANIFEST]=json.dumps(manifest,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+    store.commit(objects,expected_generation=generation)
+    with pytest.raises(ValueError,match="does not match its meeting ledger"):
+        run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Fake)
+
+
+def test_profile_allows_only_one_active_encrypted_batch_runner(root,profile):
+    from engine import job
+    from engine.encrypted_batch import run_queue
+    with job._job_lock(profile._vault.root):
+        with pytest.raises(RuntimeError,match="already in use"):
+            run_queue(profile,"0"*32,root,root/"ffmpeg.exe",root/"models")

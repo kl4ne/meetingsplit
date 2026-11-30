@@ -122,3 +122,16 @@ def test_encrypted_history_bridge_is_disabled_by_default(app):
     bridge.failed.connect(messages.append)
     bridge.openEncryptedMeetingHistory()
     assert len(messages)==1 and "disabled" in messages[0].lower()
+
+
+def test_encrypted_editor_rejects_incomplete_meeting(app,root):
+    from engine.encrypted_meeting import EncryptedMeeting
+    from desktop.encrypted_transcript_dialog import EncryptedTranscriptDialog
+    meeting=EncryptedMeeting.create_internal(root,source_name="unfinished.wav",
+        source_sha256="1"*64,source_bytes=123,settings_sha256="2"*64,
+        duration_seconds=10,part_count=1)
+    meeting.append({"part":1,"request_sha256":"3"*64,"pcm_sha256":"4"*64,
+        "rows":[{"part":1,"start":1.0,"end":2.0,"text":"unfinished"}]},
+        expected_generation=meeting.read()[0])
+    with pytest.raises(ValueError,match="completed encrypted transcript"):
+        EncryptedTranscriptDialog(root,meeting.identity,lambda en,es:en)

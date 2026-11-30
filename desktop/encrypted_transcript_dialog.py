@@ -79,6 +79,8 @@ class EncryptedTranscriptDialog(QDialog):
         self.base=Path(base);self.project_id=project_id;self.tr=tr
         self.meeting=EncryptedMeeting.open_internal(self.base,project_id)
         self.generation,self.manifest,self.checkpoints=self.meeting.read()
+        if self.manifest["status"]!="complete" or len(self.checkpoints)!=self.manifest["part_count"]:
+            raise ValueError("Only a completed encrypted transcript can be opened")
         self.original=self._original_rows()
         self.source_hash=self.meeting.transcript_sha256()
         self.revisions=self.meeting.list_revisions()
@@ -222,14 +224,21 @@ class EncryptedTranscriptDialog(QDialog):
         if self.player_panel is not None:return
         from desktop.transcript_player import TranscriptPlayer
         from engine.encrypted_objects import NAMESPACE
-        self.player_panel=TranscriptPlayer(self.base/(NAMESPACE+self.project_id),self.tr,self)
-        self.player_layout.addWidget(self.player_panel)
-        if self.player_panel.player is None:
-            self.player_button.setEnabled(False);return
-        self.player_panel.choose.setEnabled(False)
-        self.player_panel.load_encrypted(open_internal(self.base,self.project_id))
-        self.player_button.setEnabled(False)
-        self.select_row(self.rows.currentItem(),None)
+        try:
+            self.player_panel=TranscriptPlayer(self.base/(NAMESPACE+self.project_id),self.tr,self)
+            self.player_layout.addWidget(self.player_panel)
+            if self.player_panel.player is None:
+                self.player_button.setEnabled(False);return
+            self.player_panel.choose.setEnabled(False)
+            self.player_panel.load_encrypted(open_internal(self.base,self.project_id))
+            self.player_button.setEnabled(False)
+            self.select_row(self.rows.currentItem(),None)
+        except Exception as exc:
+            QMessageBox.warning(self,self.tr("Encrypted playback unavailable","Reproducción cifrada no disponible"),str(exc))
+            if self.player_panel is not None:
+                self.player_panel.shutdown()
+                self.player_panel.deleteLater()
+                self.player_panel=None
 
     def seek_selected(self,item):
         if self.player_panel is not None:

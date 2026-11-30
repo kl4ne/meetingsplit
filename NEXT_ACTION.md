@@ -1,3 +1,9 @@
+# Continuidad — integración interna etapas 3 y 4A aprobadas — 30 nov. 2026
+
+PR #48 fusionado en `cd489a6f642a91f3ff16f3ad6c4d6bc4034cdaa3`, CI 46368150089 SUCCESS. Metadatos, CAS y catálogo [46368404850](https://github.com/kl4ne/meetingsplit/actions/runs/46368404850): 8 passed. Audio interno [46368720781](https://github.com/kl4ne/meetingsplit/actions/runs/46368720781), `3d2d742165ad39b08b3ac83d93a48c16c0a48c45`: 4 passed in 0.70s con FFmpeg real y fuente sintética. Consolidar ambas etapas en un PR. Próximo: 4B, conectar IPC interno y transcripción al ledger autenticado, con validación de identidad y reanudación; verificar también fuente cifrada retenida al abrir el medio, antes de considerar recuperación completa. No activación de usuario, producción a escala, GPU ni frozen build probados. 1.0.2 intacta; release_allowed=false.
+
+---
+
 # Continuidad — integración interna de almacenamiento cifrado, etapas 1 y 2 — 30 nov. 2026
 
 PR #47 fusionado en `b1a788f52a7ff77e844a0eb0411e140ffcdac932` tras CI 46367517980 SUCCESS. Admisión fail-closed [46367767626](https://github.com/kl4ne/meetingsplit/actions/runs/46367767626): 14 passed. Motor interno [46367980093](https://github.com/kl4ne/meetingsplit/actions/runs/46367980093), commit `2132a3ba8c4856ba17b1b4d1a0aa5081a4e8f0be`: 4 passed in 0.21s. Formato compatible con QA; objetos autenticados y commits acotados, sin fallback ni rutas plaintext. Consolidar etapas 1 y 2 en un PR; cifrado no disponible a usuarios. Próximo: metadatos y checkpoints transaccionales internos, historial protegido, reconciliación de implementaciones duplicadas, después media/IPC y consumidores. Sin migración real ni activación; 1.0.2 intacta, release_allowed=false.

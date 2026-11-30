@@ -1,3 +1,11 @@
+# Fase 5 — ensayo MSIX de la aplicación real iniciado
+
+Rama aislada `qa/msix-1.0.3`, commit `e122ab69574fd772397ca02d413188b199d28e73`. Workflow [46344276355](https://github.com/kl4ne/meetingsplit/actions/runs/46344276355) ejecutándose en Windows 2022. Reconstruye desde la fuente congelada `d137540b505a21f1820c6fc369df14b5b1123924`, crea manifiesto MSIX de QA con identidad/certificado temporal, instala solo en runner desechable y ejecuta self-check y UI de cinco pantallas; retira paquete/certificado y cifra el MSIX/recibos antes de subirlos. No publica bytes descifrados. Sin resultado todavía; el job sigue en etapa de build/receipts. Si completa, revisar etapa MSIX y artefactos; si falla, corregir solo el error observado, no repetir fases verdes. Identidad y certificado son solo de QA, no publisher/Store. Seguridad y licencias continúan abiertas; release_allowed=false. Instalación 1.0.2 y candidato privado previo no modificados.
+
+Actualización de licencias: Microsoft exige licencia Visual Studio adecuada para redistribuir runtime VC++; path/hash de los tres DLL 14.52.37029 aún por cotejar con VC\\Redist oficial. Ver docs/NATIVE_SECURITY_REVIEW_1_0_3.md, commit 3da4fb17a9b6c8c40c84455aa53eee0069c7ec0a.
+
+---
+
 # Fase 5 — 1.0.3 privada: preflight MSIX del payload exacto aprobado
 
 Build 46340673420; portable autenticado y cotejado con recibo SHA-256 479cfcd2c32dd2890fb372306d15304e4874f13f9dc499f8989e98c74c11ce66. 837/837 archivos verificados, CRC y hashes correctos, 239 nativos; staging independiente conserva todos los bytes y añade únicamente manifest QA 1.0.3.0 y tres imágenes sintéticas. Helper y registro en feature/msix-feasibility: d6bd1057254401f6e05085a842d373708e2bfbce. No se creó, firmó ni instaló MSIX: falta entorno Windows SDK desechable con acceso privado al payload exacto; no subir payload descifrado ni claves a CI público. Próximo: MakeAppx, firma temporal, activación y pruebas de datos en ese entorno. No repetir compilación ni preflight. Seguridad/licencias pendientes, release_allowed=false, 1.0.2 instalada intacta.

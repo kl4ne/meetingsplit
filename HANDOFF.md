@@ -1,5 +1,13 @@
 # Continuidad — aceptación del ejecutable congelado y worker cifrado — 30 nov. 2026
 
+PR #56 fusionado en main `15d309e52e9284270848b22cc5213788d95e1d69`. CI PR [46383814336](https://github.com/kl4ne/meetingsplit/actions/runs/46383814336): 1026 passed, 17 skipped; browser 17 passed. Post-merge main CI [46384947051](https://github.com/kl4ne/meetingsplit/actions/runs/46384947051): 1026 passed, 17 skipped in 89.58s. QA nativo [46383396381](https://github.com/kl4ne/meetingsplit/actions/runs/46383396381): 6 passed, 6 skipped; no se infiere aceptación de los casos omitidos. UI de historial/editor permanece tras QSettings `experimental/encrypted_storage_qa`, sin toggle público ni dispatcher cifrado.
+
+Rama `feature/encrypted-frozen-qa`, checkpoint `f58bef7`: añade modo `--qa-frozen-only` que ejecuta PyInstaller, auditoría, inventario/proveniencia y self-check sin ZIP, Setup ni artefactos; el harness permite que el controlador de QA use el EXE congelado como worker privado. [Workflow 46386214632](https://github.com/kl4ne/meetingsplit/actions/runs/46386214632) en ejecución: frozen self-check, WebEngine paint/teardown y transcripción Tiny CPU sintética con interrupción/reanudación a través del EXE congelado. Sin GPU NVIDIA real, audio físico, Ollama, instalación/upgrade, backup/migración ni residuos forenses. `release_allowed=false`; 1.0.2 instalada intacta.
+
+---
+
+# Continuidad — aceptación del ejecutable congelado y worker cifrado — 30 nov. 2026
+
 PR #56 fusionado en main `15d309e52e9284270848b22cc5213788d95e1d69`. CI del PR [46383814336](https://github.com/kl4ne/meetingsplit/actions/runs/46383814336): 1026 passed, 17 skipped; browser 17 passed. QA nativo [46383396381](https://github.com/kl4ne/meetingsplit/actions/runs/46383396381): 6 passed, 6 skipped; no se infiere aceptación de los casos omitidos. UI de historial/editor permanece tras QSettings `experimental/encrypted_storage_qa`, sin toggle público ni dispatcher cifrado.
 
 Siguiente: rama `feature/encrypted-frozen-qa`. Añade modo de build `--qa-frozen-only` que ejecuta PyInstaller, auditoría, inventario/proveniencia y self-check, sin ZIP, Setup ni artefactos. El harness acepta un ejecutable worker explícito para probar el proceso privado real desde el EXE congelado. Workflow pendiente: frozen self-check, WebEngine paint/teardown y transcripción Tiny CPU sintética con interrupción/reanudación a través del EXE congelado. No GPU NVIDIA real, audio físico, Ollama, instalación/upgrade, backup/migración ni residuos forenses. Main post-merge CI [46384947051](https://github.com/kl4ne/meetingsplit/actions/runs/46384947051) pendiente. `release_allowed=false`; 1.0.2 instalada intacta.

@@ -1,0 +1,5 @@
+# Protected QA dispatcher — 30 Nov 2026
+
+Connects a hidden native QA entry point to the encrypted queue engine for a single selected recording or an existing queue. Requires the native QSettings QA gate, validates a strict request allowlist before storage access, derives data root/model cache/FFmpeg from native configuration, and returns only opaque identifiers, statuses and counts. No legacy fallback, Ollama, arbitrary result path or plaintext export. A separate worker completion signal avoids legacy result handlers; protected worker errors are generic rather than raw paths or transcripts. No HTML controls or ordinary user activation.
+
+Four focused tests cover invalid requests, encrypted queue creation/resume with a mocked runner, native signal separation, and hidden bridge admission. CI pending. The integration does not prove real inference through this dispatcher, production-scale processing, GPU/frozen application behavior, residue absence, or backup/migration GUI. Existing protected engine tests remain relevant; next prioritize residue checks and frozen/NVIDIA acceptance. No version bump, installation, public distribution or release gate change.

@@ -23,7 +23,7 @@ class EncryptedPcmQIODevice(QIODevice):
         return self.stream.size()
 
     def pos(self):
-        return self.stream.tell()
+        return super().pos()
 
     def isSequential(self):
         return False
@@ -31,12 +31,14 @@ class EncryptedPcmQIODevice(QIODevice):
     def seek(self,position):
         try:
             self.stream.seek(int(position))
-            return True
+            return super().seek(int(position))
         except (ValueError,TypeError):
             return False
 
     def readData(self,maxlen):
         try:
+            # QIODevice maintains its own byte cursor; synchronize the authenticated stream.
+            self.stream.seek(super().pos())
             return self.stream.read(int(maxlen))
         except Exception as exc:
             self.failure=exc

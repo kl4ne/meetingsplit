@@ -1,3 +1,9 @@
+# Continuidad — exclusión de IA protegida, PR #57 — 30 nov. 2026
+
+[PR #57](https://github.com/kl4ne/meetingsplit/pull/57), rama fix/protected-ai-admission, head 96317b257e7e78ab12e71121e68f5f0afc97baec. Validación de opciones de transcripción antes de acceder al vault; siete regresiones de rechazo de configuración de IA/legacy y retry de minutas sobre vault. CI aún no visible al consultar el SHA. No fusionar sin verificar CI. Ollama legado opcional intacto; no se certificó privacidad del proceso Ollama ni se habilita en modo protegido. Decisión para evitar retrasos: conservar exclusión segura y no reabrir experimentos editoriales; continuar trabajo independiente de dispatcher cifrado y recuperación/migración no destructiva usando QA existente. Después residuos y aceptación frozen/NVIDIA, licencias y firma. Ver docs/PROTECTED_AI_BOUNDARY.md en PR #57. 1.0.2 intacta; release_allowed=false.
+
+---
+
 # Continuidad vigente — PR #56 fusionado, ruta crítica de 1.0.3 — 30 nov. 2026
 
 Verificado directamente en GitHub: [PR #56](https://github.com/kl4ne/meetingsplit/pull/56) merged, HEAD de fuente main `15d309e52e9284270848b22cc5213788d95e1d69`; [CI PR 46383814336](https://github.com/kl4ne/meetingsplit/actions/runs/46383814336) completado SUCCESS tanto Windows (engine/integración, versión, browser) como dependency-audit. QA focalizado 46383396381 completado SUCCESS (6 passed/6 skipped según registro previo). No repetir estas pruebas sin cambio. Post-merge de #56 no verificado por este conector (consulta por SHA filtra ejecuciones PR). Historial/editor nativo cifrado integrado solo QA, no dispatcher público.

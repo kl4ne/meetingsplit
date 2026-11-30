@@ -2,7 +2,7 @@ name: Speaker viewer UI QA
 on:
   push:
     branches: [feature/speaker-viewer-ui]
-    paths: ['desktop/speaker_dialog.py','desktop/main.py','ui/index.html','ui/app.js','ui/locales.js','tests/test_speaker_dialog.py','.github/workflows/speaker-viewer-qa.yml']
+    paths: ['desktop/speaker_dialog.py','desktop/main.py','engine/speaker_alignment.py','engine/speaker_sidecar.py','ui/index.html','ui/app.js','ui/locales.js','tests/test_speaker_dialog.py','tests/test_speaker_sidecar.py','tests/test_speaker_alignment.py','tests/test_transcript_editor.py','.github/workflows/speaker-viewer-qa.yml']
 permissions:
   contents: read
 jobs:
@@ -20,4 +20,6 @@ jobs:
           python-version: '3.13'
           architecture: x64
       - run: python -m pip install "pytest>=8,<10" PySide6==6.12.0
+      - run: node --check ui/app.js
+      - run: node --check ui/locales.js
       - run: python -m pytest -q -rs tests/test_speaker_dialog.py tests/test_speaker_sidecar.py tests/test_speaker_alignment.py tests/test_transcript_editor.py

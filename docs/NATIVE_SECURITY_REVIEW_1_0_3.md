@@ -59,3 +59,21 @@ Sources checked 30 November 2026:
 - Tokenizers 0.23.3 Apache-2.0: https://raw.githubusercontent.com/huggingface/tokenizers/v0.23.3/LICENSE
 - Cython 3.3.2 Apache-2.0: https://raw.githubusercontent.com/cython/cython/3.3.2/LICENSE.txt
 - FFmpeg 8.1.3 LGPLv3 text: https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.1.3/COPYING.LGPLv3
+
+
+## Qt WebEngine update — official 6.140.0 is now released; PySide binding still pending (30 Nov 2026)
+
+Qt announced the standalone Qt WebEngine/Qt PDF 6.140.0 release on 13 November. Its release note states it can be built against Qt 6.12.0, 6.11.3, 6.11.2 and 6.8.9; prebuilt binaries are only provided against Qt 6.12.0. The release reports Chromium security patches through 157.0.8103.50. This is a valid future remediation candidate for the current Qt 6.12 base, subject to acquiring the matching extension and PySide binding and testing it.
+
+However, PyPI still lists the installed PySide6-WebEngine 6.12.0.140 wheel as the latest PySide package; the Windows x64 wheel has no PyPI provenance. The Qt for Python development notes on 26 November still say 6.12.1 is being prepared. The official Qt Forum thread remains unsolved, with a moderator confirming that PySide6 6.12.0 inadvertently shipped pre-release WebEngine/PDF binaries and could not identify the exact source tag/commit. Therefore the released Qt C++ extension source does not, by itself, establish the exact source and binding for the existing wheel.
+
+Do not transplant standalone 6.140.0 DLLs into the old wheel or swap to PyQt6: the latter is GPL-3.0-only absent a commercial license, and runtime replacement requires ABI/resource/notice validation. Next candidate is the official PySide6 6.12.1 WebEngine package when released, or a separately built and verified PySide binding against Qt WebEngine 6.140.0. Until then keep the WebGL mitigation, sandbox enabled, and WebEngine restricted to local trusted HTML; distribution remains NO-GO.
+
+Sources:
+- Qt WebEngine 6.140.0 release notes, compatibility and Chromium patch level: https://code.qt.io/cgit/qt/qtreleasenotes.git/about/qtwebengine/6.140.0/release-note.md
+- Qt announcement of 6.140.0 release: https://lists.qt-project.org/pipermail/announce/2026-November/000691.html
+- PyPI PySide6-WebEngine 6.12.0.140, release files/no provenance: https://pypi.org/project/PySide6-WebEngine/
+- Qt for Python development notes, 26 Nov 2026, preparing 6.12.1: https://wiki.qt.io/Qt_for_Python_Development_Notes
+- Qt forum thread, still unsolved source/notice question: https://forum.qt.io/topic/165231/corresponding-source-code-and-third-party-notices-for-pyside6-webengine-pdf-6.12.0.140-windows-wheels/4
+- PyQt6-WebEngine 6.140.1 license expression GPL-3.0-only: https://pypi.org/project/PyQt6-WebEngine/6.140.1/
+

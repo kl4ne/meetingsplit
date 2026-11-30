@@ -1,0 +1,13 @@
+MEETINGSPLIT — COMMUNITY-1 — PAQUETE COMPLETO
+Ignora todos los ZIP anteriores. No mezcles archivos ni copies fragmentos.
+
+1. Extrae TODO el ZIP en una carpeta nueva. No lo ejecutes dentro del ZIP.
+2. Ejecuta Probar_Community1.cmd normalmente, no como administrador.
+3. El asistente busca y reutiliza automáticamente qa-runtime de las carpetas de pruebas anteriores en Downloads.
+4. Selecciona modelo-community1; el selector se abre en su ubicación conocida si sigue existiendo.
+5. Acepta UNA solicitud UAC para el bloqueo temporal de salida a Internet de Python. La inferencia se ejecuta sin privilegios de administrador.
+6. El bloqueo se retira automáticamente al terminar. Si apagas el equipo durante la prueba, ejecuta Restaurar_Red_QA.cmd.
+7. Envía únicamente resultado-community1.json y, si falla, el log stderr.
+
+Incluye módulos completos, verificación del origen de importación, manifiesto del modelo, fixture AMI de 120 s, referencia manual de 3 hablantes, lock de 95 ruedas SHA256 y restauración del Firewall.
+No usa grabaciones privadas ni tokens. No cambia MeetingSplit 1.0.2.

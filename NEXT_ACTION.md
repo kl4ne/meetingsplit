@@ -1,3 +1,9 @@
+# Continuidad — reloj de muestras y solapamiento QA aprobado — 30 nov. 2026
+
+[46365367050](https://github.com/kl4ne/meetingsplit/actions/runs/46365367050), commit `a4cadc0c3ffb41043d9215c08f70c19a290fd9bd`: 17 passed in 0.12s. Cobertura exacta de muestras, ventanas de hasta 60 s, silencios, solapamiento y asignación por punto medio equivalente al motor existente con segmentos simulados. No es equivalencia de precisión real ni de ventanas productivas de 600/840 s. PR #44 pendiente de CI; integrar esta rama después de su fusión. Siguiente: adaptar la inferencia de ventanas autenticadas al contrato real de `transcribe_clip` (palabras, idiomas y parámetros existentes), con tests simulados y sin repetir inferencia anterior. Mantener `release_allowed=false` y 1.0.2 intacta.
+
+---
+
 # Continuidad — integración QA de fragmentos autenticados al worker — 30 nov. 2026
 
 Rama `feature/authenticated-fragment-worker-qa`: lector verifica manifiesto, orden, hashes y cobertura; lectura acotada de muestras entre fragmentos; prueba real nueva por IPC al modelo Tiny fijado. Resultado Windows pendiente. No repetir prueba de inferencia anterior; esta valida nueva frontera integrada. Ver `docs/AUTHENTICATED_FRAGMENT_WORKER_QA.md`. Sin integración productiva ni cambio de versión instalada. `release_allowed=false`.

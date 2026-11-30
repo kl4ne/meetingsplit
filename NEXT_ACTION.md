@@ -1,3 +1,9 @@
+# Continuidad — integración QA de fragmentos autenticados al worker — 30 nov. 2026
+
+Rama `feature/authenticated-fragment-worker-qa`: lector verifica manifiesto, orden, hashes y cobertura; lectura acotada de muestras entre fragmentos; prueba real nueva por IPC al modelo Tiny fijado. Resultado Windows pendiente. No repetir prueba de inferencia anterior; esta valida nueva frontera integrada. Ver `docs/AUTHENTICATED_FRAGMENT_WORKER_QA.md`. Sin integración productiva ni cambio de versión instalada. `release_allowed=false`.
+
+---
+
 # Continuidad — fragmentos multimedia cifrados aprobados en QA — 30 nov. 2026
 
 PR #42 IPC fusionado como `d7d7bf73db78f1c201dde1708b0e1b958cf667a7` después de Windows CI 46364522059 SUCCESS. Multimedia: [46364765345](https://github.com/kl4ne/meetingsplit/actions/runs/46364765345), job 141667777518, commit `eda1ce40180a9b0f7c1408abcf4418049fa46a49`: 8 passed in 1.35s. FFmpeg real decodificó FLAC sintético 140 s en 60+60+20 s, cobertura y PCM exactos, manifiesto/fragmentos autenticados y rechazo de fuente dañada, truncada, identidad, límite, cancelación previa e inválida. Sin integración de producción, formatos generales, solapamiento, GPU, cierre abrupto ni protección de RAM demostrados por esta prueba. Próximo: PR y CI de multimedia; luego integración QA de fragmentos autenticados al worker y equivalencia de tiempos/solapamiento. Mantener `release_allowed=false` y 1.0.2 instalada intacta.

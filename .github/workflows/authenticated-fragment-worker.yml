@@ -1,0 +1,33 @@
+name: Windows authenticated fragment worker integration QA
+on:
+  push:
+    branches: [feature/authenticated-fragment-worker-qa]
+    paths: ['qa/authenticated_fragment_reader.py','qa/authenticated_fragment_worker.py','qa/run_authenticated_fragment_worker.py','qa/private_inference_ipc.py','tests/test_authenticated_fragment_reader.py','.github/workflows/authenticated-fragment-worker.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - run: python -m pip install "pytest>=8,<10" "faster-whisper==1.2.1" "ctranslate2==4.6.2" "numpy==2.5.5" "av==16.0.1" "huggingface-hub==2.5.0"
+      - run: python -m pytest -q tests/test_authenticated_fragment_reader.py
+      - name: Prepare pinned LGPL FFmpeg
+        shell: pwsh
+        run: .\qa\prepare_lgpl_ffmpeg_tools.ps1
+      - name: New integration proof with real model in private worker
+        shell: pwsh
+        run: python -m qa.run_authenticated_fragment_worker --tts-script qa/synthetic_tts_to_stdout.ps1 --model-dir "$env:RUNNER_TEMP\faster-whisper-tiny-pinned" --report qa-results\authenticated-fragment-worker.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authenticated-fragment-worker-qa
+          path: qa-results/authenticated-fragment-worker.json
+          if-no-files-found: ignore

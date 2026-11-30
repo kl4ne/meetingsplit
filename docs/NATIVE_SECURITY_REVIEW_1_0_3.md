@@ -82,3 +82,15 @@ Sources:
 ## 30 Nov 2026 — WebEngine mitigation merged; distribution blocker remains
 
 PR #32 merged after focused Windows QA (3/3) and full PR CI [46349293385](https://github.com/kl4ne/meetingsplit/actions/runs/46349293385) success. The local HTML UI disables unused WebGL before loading, while retaining the Chromium sandbox and transcription GPU configuration. Main Windows CI after merge [46349677576](https://github.com/kl4ne/meetingsplit/actions/runs/46349677576) passed. This is defense in depth only; it does not patch Chromium or resolve the corresponding-source/notice issue for PySide6-WebEngine 6.12.0.140. Qt source, Chromium/PDFium source and complete third-party notices remain mandatory before redistribution.
+
+## 30 Nov 2026 — candidate preflight recheck
+
+The official PyPI project still lists 6.12.0.140 as its latest release (8 Oct 2026); the Windows x64 wheel has no provenance. The Qt CI snapshot directory has a 6.12.1.140 Windows x64 WebEngine/PDF wheel dated 27 Nov 2026, but this is a snapshot, not a verified stable distribution or exact corresponding-source/notice package. The Qt Forum topic remains marked unsolved; the retrieved page does not establish a complete build-specific source and attribution set.
+
+Decision: do not substitute snapshot wheels, transplant DLLs, or change pins solely to make a candidate build. Retain existing mitigation and hard NO-GO for redistribution until exact corresponding source and notices or a properly verified replacement are obtained. This does not block preparation of source-only QA or the separately authorized isolated private test build. No native security clearance is claimed.
+
+Sources checked:
+- https://pypi.org/project/PySide6-WebEngine/
+- https://pypi.org/project/PySide6-WebEngine/6.12.0.140/
+- https://download.qt.io/snapshots/ci/pyside/6.12.1/latest/pyside6/
+- https://forum.qt.io/topic/165231/corresponding-source-code-and-third-party-notices-for-pyside6-webengine-pdf-6.12.0.140-windows-wheels/4

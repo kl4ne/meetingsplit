@@ -10,15 +10,22 @@ on:
       - 'qa/faster_whisper_memory_audio.py'
       - 'qa/prepare_lgpl_ffmpeg_tools.ps1'
       - '.github/workflows/faster-whisper-encrypted-inference.yml'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Windows CI - tests only, no binary distribution"]
+    types: [completed]
+    branches: [main]
 permissions:
   contents: read
 jobs:
   windows:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && contains(github.event.workflow_run.head_commit.message, '[encrypted-inference-qa]'))
     runs-on: windows-2022
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: \${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-python@v5
         with:

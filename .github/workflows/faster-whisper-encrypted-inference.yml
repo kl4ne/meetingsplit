@@ -1,0 +1,48 @@
+name: Windows encrypted audio to Faster-Whisper inference QA
+on:
+  push:
+    branches: [feature/faster-whisper-inference-qa]
+    paths:
+      - 'qa/run_encrypted_faster_whisper_inference.py'
+      - 'qa/synthetic_tts_to_stdout.ps1'
+      - 'qa/verified_audio_pipe.py'
+      - 'qa/streaming_encrypted_container.py'
+      - 'qa/faster_whisper_memory_audio.py'
+      - 'qa/prepare_lgpl_ffmpeg_tools.ps1'
+      - '.github/workflows/faster-whisper-encrypted-inference.yml'
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Windows CI - tests only, no binary distribution"]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  windows:
+    if: github.event_name != 'workflow_run' || (github.event.workflow_run.conclusion == 'success' && contains(github.event.workflow_run.head_commit.message, '[encrypted-inference-qa]'))
+    runs-on: windows-2022
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Install pinned CPU inference QA dependencies
+        run: python -m pip install "faster-whisper==1.2.1" "ctranslate2==4.6.2" "numpy==2.5.5" "av==16.0.1" "huggingface-hub==2.5.0"
+      - name: Prepare pinned LGPL FFmpeg test tools
+        shell: pwsh
+        run: .\qa\prepare_lgpl_ffmpeg_tools.ps1
+      - name: Run encrypted-pipe to real Faster-Whisper inference
+        shell: pwsh
+        run: python qa/run_encrypted_faster_whisper_inference.py --tts-script qa/synthetic_tts_to_stdout.ps1 --model-dir "$env:RUNNER_TEMP\faster-whisper-tiny-pinned" --report qa-results\encrypted-faster-whisper-inference.json
+      - name: Upload synthetic-only QA report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: encrypted-faster-whisper-inference-qa
+          path: qa-results/encrypted-faster-whisper-inference.json
+          if-no-files-found: ignore

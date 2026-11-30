@@ -97,3 +97,75 @@ def test_explicit_transcript_export(completed):
     result=export_plaintext_transcript(root,identity,target,confirm_plaintext=True)
     assert result["segments"]==2 and "encrypted synthetic transcript" in target.read_text()
     assert result["plaintext_export"]
+
+
+def test_encrypted_manual_revisions_are_immutable_and_exportable(completed):
+    from engine.encrypted_meeting import EncryptedMeeting
+    from engine.encrypted_playback import export_plaintext_transcript
+    root,identity,source,pcm=completed
+    meeting=EncryptedMeeting.open_internal(root,identity)
+    generation,manifest,checkpoints=meeting.read()
+    original=[dict(row) for entry in checkpoints for row in entry["rows"]]
+    original.sort(key=lambda row:(row["start"],row["part"]))
+    base_hash=meeting.transcript_sha256()
+    edited=[dict(row) for row in original]
+    edited[0]["text"]="MANUAL-PRIVATE-REVISION-ONE"
+    first=meeting.save_revision(edited,expected_generation=generation,
+        expected_transcript_sha256=base_hash,expected_parent_revision_id=None)
+    reopened=EncryptedMeeting.open_internal(root,identity)
+    assert reopened.load_revision(first["revision_id"])==edited
+    assert reopened.list_revisions()[0]["revision_sha256"]==first["revision_sha256"]
+    assert [row for entry in reopened.read()[2] for row in entry["rows"]]==original
+    second_rows=[dict(row) for row in edited]
+    second_rows[1]["text"]="MANUAL-PRIVATE-REVISION-TWO"
+    second=reopened.save_revision(second_rows,expected_generation=reopened.read()[0],
+        expected_transcript_sha256=base_hash,expected_parent_revision_id=first["revision_id"])
+    assert EncryptedMeeting.open_internal(root,identity).load_revision(second["revision_id"])==second_rows
+    with pytest.raises(ValueError,match="Stale"):
+        reopened.save_revision(second_rows,expected_generation=generation,
+            expected_transcript_sha256=base_hash,expected_parent_revision_id=first["revision_id"])
+    invalid=[dict(row) for row in second_rows]
+    invalid[0]["start"]+=0.5
+    latest=EncryptedMeeting.open_internal(root,identity)
+    with pytest.raises(ValueError,match="timestamps"):
+        latest.save_revision(invalid,expected_generation=latest.read()[0],
+            expected_transcript_sha256=base_hash,expected_parent_revision_id=second["revision_id"])
+    target=root/"manual-revision.txt"
+    result=export_plaintext_transcript(root,identity,target,revision_id=second["revision_id"],
+        confirm_plaintext=True)
+    assert result["plaintext_export"]
+    text=target.read_text(encoding="utf-8")
+    assert "MANUAL-PRIVATE-REVISION-ONE" in text and "MANUAL-PRIVATE-REVISION-TWO" in text
+    folder=root/("MeetingSplitVault-"+identity)
+    for path in folder.rglob("*"):
+        if path.is_file():
+            raw=path.read_bytes()
+            assert b"MANUAL-PRIVATE-REVISION-ONE" not in raw
+            assert b"MANUAL-PRIVATE-REVISION-TWO" not in raw
+
+
+def test_duplicate_encrypted_revision_ids_fail_closed(completed):
+    import json
+    from engine.encrypted_meeting import EncryptedMeeting,REVISIONS
+    root,identity,source,pcm=completed
+    meeting=EncryptedMeeting.open_internal(root,identity)
+    generation,manifest,checkpoints=meeting.read()
+    rows=[dict(row) for entry in checkpoints for row in entry["rows"]]
+    rows.sort(key=lambda row:(row["start"],row["part"]))
+    digest=meeting.transcript_sha256()
+    first=[dict(row) for row in rows]
+    first[0]["text"]="revision one"
+    saved=meeting.save_revision(first,expected_generation=generation,
+        expected_transcript_sha256=digest,expected_parent_revision_id=None)
+    current=EncryptedMeeting.open_internal(root,identity)
+    second=[dict(row) for row in first]
+    second[1]["text"]="revision two"
+    current.save_revision(second,expected_generation=current.read()[0],
+        expected_transcript_sha256=digest,expected_parent_revision_id=saved["revision_id"])
+    generation,objects=meeting._store.snapshot_versioned()
+    revisions=json.loads(objects[REVISIONS])
+    revisions[1]["id"]=revisions[0]["id"]
+    objects[REVISIONS]=json.dumps(revisions,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+    meeting._store.commit(objects,expected_generation=generation)
+    with pytest.raises(ValueError,match="Duplicate encrypted revision identifier"):
+        EncryptedMeeting.open_internal(root,identity)

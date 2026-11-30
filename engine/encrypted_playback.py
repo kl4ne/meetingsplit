@@ -160,7 +160,7 @@ def export_plaintext_audio(base,identity,destination,*,confirm_plaintext=False,c
         temporary.unlink(missing_ok=True)
 
 
-def export_plaintext_transcript(base,identity,destination,*,format="txt",
+def export_plaintext_transcript(base,identity,destination,*,format="txt",revision_id=None,
                                 confirm_plaintext=False,cancel=None):
     if confirm_plaintext is not True:
         raise PermissionError("Explicit plaintext transcript export confirmation required")
@@ -169,8 +169,11 @@ def export_plaintext_transcript(base,identity,destination,*,format="txt",
     open_internal(base,identity)  # Reauthenticate the retained source and every PCM fragment before export.
     meeting=EncryptedMeeting.open_internal(base,identity)
     _,manifest,completed=meeting.read()
-    rows=[row for entry in completed for row in entry["rows"]]
-    rows.sort(key=lambda row:(row["start"],row["part"]))
+    if revision_id is None:
+        rows=[row for entry in completed for row in entry["rows"]]
+        rows.sort(key=lambda row:(row["start"],row["part"]))
+    else:
+        rows=meeting.load_revision(revision_id)
     if format=="txt":
         content=format_transcript(rows)
     elif format=="srt":

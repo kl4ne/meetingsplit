@@ -1,0 +1,20 @@
+name: Windows portable recovery envelope QA
+on:
+  push:
+    branches: [feature/portable-recovery-envelope-qa]
+    paths: ['qa/portable_recovery_envelope.py','tests/test_portable_recovery_envelope.py','.github/workflows/portable-recovery-envelope.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q tests/test_portable_recovery_envelope.py

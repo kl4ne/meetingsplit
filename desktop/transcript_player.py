@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QWidget, QHBoxLayout, QVBoxLayout, QPushButton, QL
 
 from engine.control import Cancellation
 from engine.playback_source import verify_playback_source, verify_unchanged, segment_position_ms
+from desktop.encrypted_playback import EncryptedPcmQIODevice, EncryptedPlaybackInfo
 
 
 class VerifyWorker(QThread):
@@ -32,6 +33,7 @@ class TranscriptPlayer(QWidget):
         super().__init__(parent)
         self.folder,self.tr=Path(folder),tr
         self.source=None
+        self.encrypted_device=None
         self.worker=None
         self.segment=None
         self.ready=False
@@ -91,6 +93,9 @@ class TranscriptPlayer(QWidget):
             return
         self.player.stop()
         self.player.setSource(QUrl())
+        if self.encrypted_device is not None:
+            self.encrypted_device.close()
+            self.encrypted_device=None
         self.source=None
         self.ready=False
         self.status.setText(self.tr('Verifying original recording…','Verificando grabación original…'))
@@ -111,6 +116,9 @@ class TranscriptPlayer(QWidget):
     def verification_failed(self,message):
         self.source=None
         self.ready=False
+        if self.encrypted_device is not None:
+            self.encrypted_device.close()
+            self.encrypted_device=None
         self.status.setText(self.tr('Recording rejected: ','Grabación rechazada: ')+message)
         self.enable_controls()
 
@@ -122,10 +130,30 @@ class TranscriptPlayer(QWidget):
         except (OSError,ValueError) as exc:
             self.verification_failed(str(exc))
             return
+        if self.encrypted_device is not None:
+            self.encrypted_device.close()
+            self.encrypted_device=None
         self.source=source
         self.ready=False
         self.status.setText(self.tr('Opening verified local WAV…','Abriendo WAV local verificado…'))
         self.player.setSource(QUrl.fromLocalFile(str(source.path)))
+
+    def load_encrypted(self,reader):
+        """Open the authenticated in-memory PCM device; no plaintext media path."""
+        if self.closing or self.player is None:
+            return
+        self.player.stop()
+        self.player.setSource(QUrl())
+        if self.encrypted_device is not None:
+            self.encrypted_device.close()
+        self.source=EncryptedPlaybackInfo(round(reader.samples*1000/16000))
+        self.ready=False
+        try:
+            self.encrypted_device=EncryptedPcmQIODevice(reader,self)
+            self.status.setText(self.tr('Opening encrypted audio…','Abriendo audio cifrado…'))
+            self.player.setSourceDevice(self.encrypted_device,QUrl('memory:/encrypted-meeting.wav'))
+        except Exception as exc:
+            self.verification_failed(str(exc))
 
     def refresh_ready(self,*args):
         duration=self.player.duration()
@@ -152,6 +180,11 @@ class TranscriptPlayer(QWidget):
     def checked(self):
         if not self.ready or self.source is None:
             return False
+        if self.encrypted_device is not None:
+            if not self.encrypted_device.isOpen() or self.encrypted_device.failure is not None:
+                self.verification_failed('Encrypted playback stream is unavailable')
+                return False
+            return True
         try:
             verify_unchanged(self.source)
         except (OSError,ValueError) as exc:
@@ -197,6 +230,9 @@ class TranscriptPlayer(QWidget):
         if self.player is not None:
             self.player.stop()
             self.player.setSource(QUrl())
+        if self.encrypted_device is not None:
+            self.encrypted_device.close()
+            self.encrypted_device=None
         if self.worker is not None and self.worker.isRunning():
             self.worker.task.cancel()
             if not self.worker.wait(1500):

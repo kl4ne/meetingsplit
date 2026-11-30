@@ -112,7 +112,7 @@ def test_stale_queue_generation_rejected(root,profile):
 def _synthetic_wav(path,seconds):
     import struct
     import wave
-    pcm=struct.pack("<160h",*range(160))*(seconds*250)
+    pcm=struct.pack("<160h",*range(160))*(seconds*100)
     with wave.open(str(path),"wb") as out:
         out.setnchannels(1);out.setsampwidth(2);out.setframerate(16000);out.writeframes(pcm)
     return path

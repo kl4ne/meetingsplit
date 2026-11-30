@@ -34,3 +34,21 @@ def test_duplicate_or_malformed_json_fails_closed(tmp_path):
 
 def test_current_repository_gate_stays_blocked():
     assert main() == 2
+
+
+def test_all_configured_security_gates_are_mandatory():
+    from pathlib import Path
+    current=json.loads((Path(__file__).resolve().parents[1]/'qa'/'release_gate.json').read_text(encoding='utf-8'))
+    assert MANDATORY == set(current['required'])
+    added_security_gates={
+        'encrypted_storage_production',
+        'secure_transient_workspace',
+        'recovery_and_restore',
+        'qt_webengine_corresponding_source_and_notices',
+        'publisher_signature',
+    }
+    assert added_security_gates <= MANDATORY
+    for key in added_security_gates:
+        approved=dict.fromkeys(MANDATORY,True)
+        del approved[key]
+        assert 'Missing mandatory gate: '+key in blockers({'release_allowed':True,'required':approved})

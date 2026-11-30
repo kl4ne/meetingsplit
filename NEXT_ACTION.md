@@ -1,6 +1,6 @@
 # Continuidad — MeetingSplit 1.0.3: supervisor QA fusionado — 30 nov. 2026
 
-PR #38 se fusionó en `main` como `2dde27a6183fae3b594b1b45aae26ffbb223e6d5`. CI completo del PR [#46359483740](https://github.com/kl4ne/meetingsplit/actions/runs/46359483740): **832 passed / 17 skipped**, regresión UI **17 passed**, auditoría de dependencias **0 vulnerabilidades conocidas**. La prueba focalizada del supervisor [#46353063954](https://github.com/kl4ne/meetingsplit/actions/runs/46353063954): **5/5 passed**. CI post-merge de `main` [#46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) está en curso.
+PR #38 se fusionó en `main` como `2dde27a6183fae3b594b1b45aae26ffbb223e6d5`. CI completo del PR [#46359483740](https://github.com/kl4ne/meetingsplit/actions/runs/46359483740): **832 passed / 17 skipped**, regresión UI **17 passed**, auditoría de dependencias **0 vulnerabilidades conocidas**. La prueba focalizada del supervisor [#46353063954](https://github.com/kl4ne/meetingsplit/actions/runs/46353063954): **5/5 passed**. CI post-merge de `main` [#46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) terminó SUCCESS: **832 passed / 17 skipped**.
 
 El supervisor en `qa/verified_audio_pipe.py` es QA-only y bounded-memory (64 MiB entrada/salida); valida el footer antes de devolver PCM, drena stdout/stderr, limita timeout y observa cancelación. La prueba usa WAV sintético y FFmpeg/ffprobe LGPL fijados; el adapter produce float32 `(16000,)`, pero todavía **no** ejecuta inferencia real Faster-Whisper.
 

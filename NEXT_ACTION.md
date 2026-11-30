@@ -1,3 +1,9 @@
+# Fase 5 — mitigación WebEngine aprobada en QA focalizada
+
+Run 46346122551, job 141608698099, success: 3 pruebas aprobadas en Windows/Python 3.14.10 (2.78 s). Desactivar WebGL antes de cargar HTML, sin deshabilitar sandbox ni modificar aceleración de transcripción. PR [#32](https://github.com/kl4ne/meetingsplit/pull/32), head 78bf7a82f1eacd7e140f0ca90769437729e1e8cb; CI completo 46346236427 en cola. No fusionar hasta validar CI. No se afirma corrección de CVE ni cumplimiento de licencias. Reintento MSIX 46345508880 sigue activo, sin artefactos. Próximos pasos: verificar resultados terminales de ambos runs, fusionar solo si CI verde y revisar recibos MSIX si disponibles. Qt source/notices, privacidad y seguridad nativa siguen abiertos. release_allowed=false; instalación 1.0.2 intacta.
+
+---
+
 # Fase 5 — textos de licencias faltantes incorporados
 
 Commit 06c3179fdc4bfa33e87898c28062ab842eeb7b8b en main: textos íntegros de Tokenizers 0.23.3 (Apache-2.0), Cython 3.3.2 (Apache-2.0) y FFmpeg LGPLv3 del commit exacto a8029b6528fecbcb5d99b331cfc76e6467b9bc77. Versiones cotejadas con los recibos 1.0.3; sources.json contiene hashes SHA-256 y URLs fijadas por commit. Lectura posterior confirmó igualdad con los textos upstream 3/3. NOTICE raíz de Tokenizers/Cython no localizado en esos commits; atribuciones transitivas, Qt WebEngine/Chromium y revisión legal siguen pendientes. Los textos nuevos están en fuente y no en los candidatos ya compilados; no recompilar solo para este cambio mientras MSIX siga activo. Run 46345508880 continúa en etapa build, sin artefactos. Siguiente: revisar resultado MSIX y resolver provenance/privacidad; release_allowed=false.

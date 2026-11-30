@@ -14,6 +14,7 @@ import re
 from datetime import datetime
 from .audio import audio_start_offset, detect_silences, export_clip, probe
 from .control import Cancellation, JobCancelled
+from .storage_policy import require_legacy, require_legacy_location
 from .output import format_srt, pack_result
 from .planning import Clip, plan_clips
 from .audio_timeline import flexible_clips
@@ -95,12 +96,13 @@ def _check_source(path, identity):
 
 
 def _validate(config: dict) -> dict:
+    require_legacy(config)
     src=Path(config['file']).expanduser().resolve(strict=True)
     if not src.is_file() or src.suffix.lower() not in ALLOWED:
         raise ValueError('Selecciona un archivo de audio compatible.')
     if not src.stat().st_size:
         raise ValueError('El archivo de audio está vacío.')
-    base=validate_local_folder(Path(config['output']).expanduser())
+    base=require_legacy_location(validate_local_folder(Path(config['output']).expanduser()))
     export_profile(config.get('provider','chatgpt'))
     if type(config.get('local_summary',False)) is not bool:
         raise ValueError('Invalid explicit local AI setting')
@@ -223,13 +225,14 @@ def run_job(config: dict, progress, cancel:Cancellation|None=None, *, on_transcr
 
 
 def _project_folder(folder, base):
-    folder=validate_local_folder(Path(folder))
+    folder=require_legacy_location(validate_local_folder(Path(folder)))
     if folder.parent!=base or not folder.name.startswith('MeetingSplit-'):
         raise ValueError('Choose a MeetingSplit job inside the configured data folder')
     return folder
 
 
 def _read_manifest(folder):
+    require_legacy_location(folder)
     path=folder/'manifest.json'
     if path.is_symlink():
         raise ValueError('Unsafe job manifest')

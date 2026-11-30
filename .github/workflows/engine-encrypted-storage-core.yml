@@ -1,0 +1,20 @@
+name: Windows engine encrypted storage core QA
+on:
+  push:
+    branches: [feature/engine-encrypted-storage-core]
+    paths: ['engine/windows_crypto.py','engine/encrypted_stream.py','engine/encrypted_generation.py','engine/encrypted_objects.py','tests/test_engine_encrypted_objects.py','.github/workflows/engine-encrypted-storage-core.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q tests/test_engine_encrypted_objects.py

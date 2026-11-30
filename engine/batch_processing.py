@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 import uuid
 from .control import Cancellation,JobCancelled
+from .storage_policy import require_legacy,require_legacy_location
 from . import job
 from .meeting_history import _linked
 from .audio_options import recorded_copies,expected_names
@@ -13,12 +14,12 @@ MAX_RECORDINGS=100
 BATCH=re.compile(r'MeetingSplitQueue-([0-9a-f]{32})')
 OPTIONS=frozenset(('action','format','minutes','overlap','model','input_language','report','report_language',
     'zip_output','preserve_cpu_quality','provider','plan','split_mode','normalize_audio','noise_reduction_db',
-    'silence_review','isolated_inference'))
+    'silence_review','isolated_inference','storage_mode'))
 
 
 def _base(path):
     from desktop.storage import validate_local_folder
-    return validate_local_folder(Path(path))
+    return require_legacy_location(validate_local_folder(Path(path)))
 
 
 def _save(queue,state):
@@ -40,6 +41,7 @@ def _source(path,task):
 
 def create_batch(base,recordings,settings,task=None):
     """Validate every recording before publishing a durable queue; no processing yet."""
+    require_legacy(settings)
     task=task or Cancellation()
     base=_base(base)
     if not isinstance(recordings,list) or not 1<=len(recordings)<=MAX_RECORDINGS:
@@ -84,6 +86,8 @@ def _load(queue,base):
     settings=state.get('settings')
     if not isinstance(settings,dict) or set(settings)-OPTIONS:
         raise ValueError('Invalid persisted settings')
+    require_legacy(settings)
+    require_legacy_location(queue)
     entries=state.get('entries')
     if not isinstance(entries,list) or not 1<=len(entries)<=MAX_RECORDINGS:
         raise ValueError('Invalid batch entries')

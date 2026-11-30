@@ -1,0 +1,20 @@
+name: Storage mode fail-closed QA
+on:
+  push:
+    branches: [feature/storage-mode-fail-closed]
+    paths: ['engine/storage_policy.py','engine/job.py','engine/batch_processing.py','engine/meeting_history.py','desktop/main.py','desktop/storage.py','tests/test_storage_policy.py','.github/workflows/storage-mode-fail-closed.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q tests/test_storage_policy.py

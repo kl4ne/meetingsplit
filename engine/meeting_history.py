@@ -6,6 +6,7 @@ import math
 import os
 from pathlib import Path
 import stat
+from .storage_policy import require_legacy_location
 
 MAX_MANIFEST=16*1024*1024
 STATUSES=frozenset(('started','complete','cancelled','failed'))
@@ -21,6 +22,7 @@ def _entry(base,folder):
     if (not folder.name.startswith('MeetingSplit-') or folder.parent!=base
             or _linked(folder) or not folder.is_dir() or folder.resolve().parent!=base):
         raise ValueError('Unsafe meeting folder')
+    require_legacy_location(folder)
     manifest=folder/'manifest.json'
     if _linked(manifest) or not manifest.is_file() or manifest.stat().st_size>MAX_MANIFEST:
         raise ValueError('Unsafe or oversized manifest')
@@ -45,7 +47,7 @@ def _entry(base,folder):
 def list_meetings(base):
     """Scan direct children only, ignore incomplete/malformed manifest files."""
     from desktop.storage import validate_local_folder
-    base=validate_local_folder(Path(base))
+    base=require_legacy_location(validate_local_folder(Path(base)))
     meetings=[]
     skipped=0
     for folder in base.iterdir():

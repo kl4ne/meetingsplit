@@ -206,8 +206,10 @@ def validate_local_folder(folder: Path) -> Path:
 
 def configure_data_root(selected_parent: Path) -> Path:
     """Make the application folder only under a deliberately selected directory."""
-    parent = validate_local_folder(selected_parent)
+    from engine.storage_policy import require_legacy_location
+    parent = require_legacy_location(validate_local_folder(selected_parent))
     root = parent if parent.name.casefold() == "meetingsplit" else parent / "MeetingSplit"
+    require_legacy_location(root)
     root.mkdir(parents=True, exist_ok=True)
     root = validate_local_folder(root)
     try:

@@ -17,6 +17,7 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from desktop.version import VERSION
 from engine.job import can_retry_minutes, retry_minutes, run_job
 from engine.control import Cancellation, JobCancelled
+from engine.storage_policy import require_legacy
 from desktop.storage import configure_data_root, validate_local_folder, UnsafeStorage
 
 ROOT=Path(getattr(sys,'_MEIPASS',Path(__file__).resolve().parents[1]))
@@ -209,6 +210,7 @@ class DesktopBridge(QObject):
             self.failed.emit(self._tr('A meeting is already processing.','Hay una reunión procesándose.'));return
         try:
             conf=json.loads(payload)
+            require_legacy(conf)
             conf['isolated_inference']=True
             conf['file']=self._source
             conf['output']=self._output
@@ -250,6 +252,7 @@ class DesktopBridge(QObject):
                 raise ValueError(self._tr('Choose a local data folder first.','Escoge primero una carpeta de datos local.'))
             base=validate_local_folder(Path(self._output))
             settings=json.loads(payload)
+            require_legacy(settings)
             if not isinstance(settings,dict) or set(settings)-OPTIONS:
                 raise ValueError('Invalid batch settings')
             settings['isolated_inference']=True

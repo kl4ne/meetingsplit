@@ -1,3 +1,18 @@
+# Fase 5 — MSIX 1.0.3 privado validado y entregado cifrado
+
+[Run 46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810) SUCCESS. Build/native receipts SUCCESS; MakeAppx, firma temporal, SignTool verify (0 warnings/errors), registro Appx 1.0.3.0, activación real, self-check requerido, UI QA 5 pantallas y uninstall SUCCESS. El runner retiró paquete/certificado temporal y cifró ambos artefactos antes de subirlos.
+
+Artefactos Actions (retención hasta 14 dic. 2026):
+- MSIX sellado: artifact 15345291138, ZIP SHA-256 ed8944654c198b88a5b6e54c0bea4da2ba028ba2e4a1440b0d2b1e2516da419d.
+- Recibos sellados: artifact 15344688083, ZIP SHA-256 91b84bdfc39ab3de977cc6e4df6e750891f2bf7def882a15985a09d2deefe808.
+
+Ambos artefactos se descargaron, se verificaron sus hashes externos, se descifraron autenticadamente con la clave de recuperación y se cotejaron. MSIX descifrado: 501,984,679 bytes, SHA-256 4e320c5f547d9271b335a93fe087bcde8600eb2c2caf5b0ae29d4aa93f733f2e; CRC limpio, 845 entradas, AppxManifest 1.0.3.0 y firma incluida. El hash/bytes coinciden exactamente con msix-103-receipt.json. Recibo reporta self-check version 1.0.3, packaged=true, offline=true, cero checks requeridos fallidos; UI report ok=true, teardown_complete=true, dom_ok=true, 5 pantallas. La prueba de UI en ese recibo es English; no equivale a aceptación bilingüe EN/ES.
+
+Importante: firma es efímera self-signed de QA en runner desechable, NO publisher signature ni firma válida para distribución. Este MSIX es evidencia de aceptación privada, no instalador que el propietario deba instalar. No publicar ni entregar como release. Seguridad/licencias/Store continúan NO-GO; Qt WebEngine exact source/notice sigue sin resolver, y almacenamiento personal no está cifrado. release_allowed=false; instalación 1.0.2 del propietario intacta.
+
+
+---
+
 # Fase 5 — actualización de seguridad y pruebas (30 nov. 2026)
 
 - MSIX retry [46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810): build y recibos SUCCESS; prueba real de empaquetado/registro/activación en Windows en curso; aún sin sellado ni artefactos.

@@ -55,10 +55,8 @@ jobs:
           python -m venv .venv
           .\.venv\Scripts\python.exe -m pip install --upgrade 'pip==26.3'
           .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-          .\scripts\prepare_lgpl_media.ps1
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned LGPL FFmpeg/PyAV preparation failed' }
-          .\bin\ffmpeg.exe -version | Select-Object -First 1
-          .\bin\ffprobe.exe -version | Select-Object -First 1
+          .\qa\prepare_lgpl_ffmpeg_tools.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned LGPL FFmpeg test tools preparation failed' }
       - name: Build pinned lxml QA dependency with static XML libraries
         shell: pwsh
         run: |

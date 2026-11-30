@@ -1,3 +1,9 @@
+# Continuidad — reproducción cifrada y exportación explícita aprobadas en QA — 30 nov. 2026
+
+PR #50 fusionado en main `b7148f6929646b635ebd33f1dcda11dd53b7ad30`; CI PR [46370645001](https://github.com/kl4ne/meetingsplit/actions/runs/46370645001) SUCCESS. Transcripción interna [46370302118](https://github.com/kl4ne/meetingsplit/actions/runs/46370302118): 3 passed; Tiny CPU real por IPC privado, 65 s TTS sintético, dos ventanas, checkpoint 1 preservado, tras reinicio solo ventana 2 inferida, recuperación idéntica; modelo SHA fijado, fuente intacta, workspace ciphertext-only. Reproducción/exportación [46371550769](https://github.com/kl4ne/meetingsplit/actions/runs/46371550769): 4 passed in 7.58s. Seek/lectura aleatoria de WAV virtual y QIODevice; export WAV y TXT solo con confirmación explícita, sin sobrescribir. No se probó salida física de QMediaPlayer ni reproducción hardware; PCM convertido 16 kHz mono, no codec original. Export staging plaintext en carpeta destino tras consentimiento y puede dejar .partial si el proceso muere. Siguiente: revisiones manuales cifradas, sidecar/diarización y consumidores de cola/Ollama; luego UI/frozen/NVIDIA, residuos y gates de release. Modo cifrado no disponible a usuarios; 1.0.2 intacta; `release_allowed=false`.
+
+---
+
 # Encrypted playback and explicit plaintext export — QA only
 
 Candidate pending Windows validation. Encrypted playback is exposed as a seekable WAV byte stream over authenticated 16 kHz mono PCM fragments, with a one-fragment cache bounded to 60 seconds. Qt adapter implements QIODevice read/seek/size and can be supplied to QMediaPlayer.setSourceDevice; no file URL or plaintext WAV is created. This is decoded PCM playback, not original codec fidelity. Every fragment is authenticated when loaded into the bounded cache. Source ciphertext is verified when the reader opens. No QMediaPlayer hardware-output test yet; QIODevice read/seek is the first gate.

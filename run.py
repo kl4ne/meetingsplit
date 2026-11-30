@@ -11,6 +11,12 @@ if __name__ == '__main__':
         if len(sys.argv)!=pos+2:
             raise SystemExit('Usage: MeetingSplit.exe --minutes-qa <synthetic QA folder>')
         raise SystemExit(minutes_recovery(sys.argv[pos+1]))
+    if '--protected-gpu-qa' in sys.argv:
+        from desktop.protected_hardware_qa import main as protected_gpu_main
+        pos=sys.argv.index('--protected-gpu-qa')
+        if len(sys.argv)!=pos+2:
+            raise SystemExit('Usage: MeetingSplit.exe --protected-gpu-qa <dedicated QA root>')
+        raise SystemExit(protected_gpu_main(sys.argv[pos+1]))
     if '--hardware-qa' in sys.argv:
         from desktop.hardware_qa import main as hardware_main
         pos=sys.argv.index('--hardware-qa')

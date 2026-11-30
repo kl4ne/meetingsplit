@@ -1,3 +1,11 @@
+# Continuidad — dispatcher protegido conectado en PR #65 — 30 nov. 2026
+
+PR #62 fusionado en main 1550575e6b2cb654a3198a8629517bdf41f12796; CI 46465745895 Windows y auditoría SUCCESS. PR #63 fusionado en main 9b79a276e122bc26747a3989169c7c5bced48767; CI 46465952100 Windows y auditoría SUCCESS. PR #64 [CI 46466412742](https://github.com/kl4ne/meetingsplit/actions/runs/46466412742): auditoría SUCCESS; Windows in_progress (browser UI). No repetir.
+
+[PR #65](https://github.com/kl4ne/meetingsplit/pull/65), rama feature/protected-qa-dispatcher, head a17abf53f16d32783bcda00a27fe9ab75a998e67, [CI 46466961495](https://github.com/kl4ne/meetingsplit/actions/runs/46466961495) in_progress. Dispatcher de creación/reanudación de cola por gate nativo QA, allowlist de parámetros, raíz/cache/FFmpeg nativos, señal de resultados separada y errores protegidos genéricos. Cuatro pruebas nuevas (runner simulado), sin controles públicos ni fallback legacy/Ollama. Próximo: verificar y fusionar #64/#65, prueba del dispatcher real en Windows con entrada sintética y análisis de residuos/cancelación, frozen/NVIDIA y cierre de gates. No afirmar ejecución real del nuevo dispatcher ni ausencia de residuos. No ampliar alcance histórico; conservar 1.0.2 instalada y release_allowed=false.
+
+---
+
 # Continuidad — archivo histórico cifrado sin reinferencia en PR #64 — 30 nov. 2026
 
 PR #62 [46465745895](https://github.com/kl4ne/meetingsplit/actions/runs/46465745895): auditoría SUCCESS, Windows in_progress (browser). PR #63 [46465952100](https://github.com/kl4ne/meetingsplit/actions/runs/46465952100): auditoría SUCCESS, Windows in_progress (engine). No fusionar hasta verde ni relanzar.

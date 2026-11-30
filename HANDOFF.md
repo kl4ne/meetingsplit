@@ -1,3 +1,11 @@
+# Continuidad — CPU protegido aprobado; QA frozen/NVIDIA preparada — 30 nov. 2026
+
+PR #66 fusionado en main 8f0561cf03e51ea52c441de7d243e1a72f8de8c1; [CI 46467694921](https://github.com/kl4ne/meetingsplit/actions/runs/46467694921) Windows y auditoría SUCCESS. [QA real 46467560101](https://github.com/kl4ne/meetingsplit/actions/runs/46467560101) SUCCESS; log verificado: CPU Tiny, 12.5 s, canceló después de ventana 1, reanudó solamente ventana 2 sin ruta original, checkpoint y hash de fuente preservados, 19/31 archivos ciphertext, cero archivos residuales en TEMP dedicado. Artefacto 15402880328, reporte confirmado por log; no repetir. No implica ausencia forense de residuos ni GPU.
+
+[PR #67](https://github.com/kl4ne/meetingsplit/pull/67), rama qa/protected-frozen-gpu, head 2f298070a36a7b7c4c259fec7a4ff7f774636940: comando frozen-only --protected-gpu-qa, raíz aislada, TTS sintético generado internamente, medium cache offline, GPU obligatorio y CPU fallback rechazado, cancelación/reanudación, recibo del SHA del EXE y conteos sin texto; dos pruebas nuevas. CI pendiente. Próximo: verificar CI #67, fusionar si verde, revisar requisitos de build privado y gates. Se requiere candidato privado nuevo autorizado y hardware NVIDIA físico; no empaquetar en CI público ni instalar sobre 1.0.2. Fuente main aún indica 1.0.2; sincronizar 1.0.3 solo para candidato aprobado. Ollama protegido sigue excluido. release_allowed=false.
+
+---
+
 # Continuidad — dispatcher fusionado, prueba real de cancelación/residuos en curso — 30 nov. 2026
 
 PR #64 fusionado en main c26ed9c2dcceeaeebebeeb3391c3e7524c1e8c74; CI 46466412742 Windows y auditoría SUCCESS. PR #65 fusionado en 41d4781ec217743e08c12eec347137b4d11a967a; CI 46466961495 Windows y auditoría SUCCESS. No repetir.

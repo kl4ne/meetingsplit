@@ -269,6 +269,7 @@ for(const id of ['batch-queues','results-batch-queues']){
 el('action').addEventListener('change',()=>{el('local-summary').disabled=el('action').value==='split';});
 el('retry-minutes').addEventListener('click',()=>beginJob(false,true));
 el('edit-transcript').addEventListener('click',()=>{if(bridge && typeof bridge.editTranscript==='function')beginJob(false,false,false,true);});
+el('speaker-analysis').addEventListener('click',()=>{if(!working&&bridge&&typeof bridge.openSpeakerAnalysis==='function')bridge.openSpeakerAnalysis();});
 el('review-silences').addEventListener('click',()=>{if(bridge && typeof bridge.createReviewedListening==='function')beginJob(false,false,true);});
 el('cancel-job').addEventListener('click',()=>{
   if(bridge&&working){bridge.cancelJob();el('cancel-job').disabled=true;setStatus('Solicitando cancelación segura; los resultados parciales se conservarán.',0);}
@@ -278,6 +279,7 @@ function renderResults(index){
   const container=el('result-files');
   container.textContent='';
   el('edit-transcript').hidden=true;
+  el('speaker-analysis').hidden=true;
   el('review-silences').hidden=true;el('listening-note').hidden=true;
   const allowed=new Set(['TRANSCRIPCION_COMPLETA.txt','TRANSCRIPCION_SUBTITULOS.srt',
     'RESUMEN_Y_MINUTA_LOCAL.md','MINUTA_NO_GENERADA.txt','MINUTA_EVIDENCIAS.json','RESULTADOS_COMPLETOS.zip','INSTRUCCIONES_CHATGPT_GEMINI.txt',
@@ -297,6 +299,13 @@ function renderResults(index){
     container.appendChild(button);
   }
   container.hidden=container.children.length===0;
+  if(bridge && typeof bridge.getSpeakerSidecarIndex==='function'){
+    bridge.getSpeakerSidecarIndex(raw=>{
+      let analyses=[];
+      try{analyses=JSON.parse(raw);}catch(_){}
+      el('speaker-analysis').hidden=!(Array.isArray(analyses)&&analyses.length>0);
+    });
+  }
 }
 function renderLiveTranscriptionDevice(device){
   liveTranscriptionDevice=device;

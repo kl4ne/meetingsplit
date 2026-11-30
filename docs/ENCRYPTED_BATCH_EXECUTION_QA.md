@@ -1,0 +1,7 @@
+# Encrypted batch execution — internal QA only
+
+The encrypted profile queue now drives the internal encrypted meeting pipeline. Each queue entry reserves an opaque project ID before execution. Media admission is idempotent; queue execution is serial and uses the existing encrypted meeting/transcription checkpoint ledger. The original source is verified by file identity and SHA-256 before admission. Once media is authenticated in the project vault, a retry can resume without the original path. Queue state and safe error codes are committed to the encrypted profile vault using generation compare-and-swap; raw exceptions and paths are not persisted.
+
+Windows focused run [46379522858](https://github.com/kl4ne/meetingsplit/actions/runs/46379522858): 19 passed in 4.44s. Coverage includes actual pinned LGPL FFmpeg admission of synthetic WAV, one-window completion, repeated completed-queue open, simulated failure on window 2 of a 65-second source, restart, and inference of window 2 only. Window 1 checkpoint remains byte-for-byte identical. A completed queue item is cross-checked against the meeting manifest and full checkpoint count.
+
+This is controlled synthetic CPU QA. It is not frozen-app, NVIDIA/GPU, long-meeting production scale, UI dispatch, crash/power-loss, migration, or release acceptance. Protected mode remains unavailable to users; Ollama is not enabled for protected jobs. No user recording was used. 

@@ -1,5 +1,24 @@
 # ESTADO VIGENTE — 30 nov. 2026 — MeetingSplit 1.0.3 private QA
 
+**Instalación del propietario:** 1.0.2 intacta. 1.0.3 solo candidato de QA privado; no instalar ni distribuir. MSIX real pasó MakeAppx, firma temporal QA, registro/activación, self-check, UI QA cinco pantallas y desinstalación. MSIX y recibos cifrados recuperados y cotejados; firma self-signed no es publisher signature.
+
+**PRs fusionados:** #32 WebGL off (sandbox/GPU intactos); #33 CNG AES-256-GCM + DPAPI; #34 contenedor chunked memory-only v1; #35 detección read-only BitLocker; #36 contenedor streaming v2 y prueba real FFmpeg/ffprobe stdin/stdout sin plaintext temp file.
+
+**CI principal:** [46350452592](https://github.com/kl4ne/meetingsplit/actions/runs/46350452592) SUCCESS, 810 passed / 17 skipped. PR #36 full CI [46351090668](https://github.com/kl4ne/meetingsplit/actions/runs/46351090668) SUCCESS; focused stream/FFmpeg [46351072480](https://github.com/kl4ne/meetingsplit/actions/runs/46351072480): 16 passed.
+
+**Seguridad almacenamiento:** CNG/DPAPI primitives validadas; container memory-only y streaming a pipes validados. WMI BitLocker probe confirmó runner C: sin cifrar; requiere privilegios administrativos y unknown no equivale a protected. No existe integración de cifrado en MeetingSplit, migración, recovery key export, atomic publication ni workspace temporal seguro. El stream puede entregar chunks válidos antes de autenticar footer; si hay error, caller debe matar proceso y descartar resultados.
+
+**Bloqueos distribución:** Qt WebEngine 6.12.0.140 source/Chromium/PDFium exactos y notices; revisión de FFmpeg/nativos/cuDNN/VC++; privacidad; publisher signature; datos personales actuales siguen plaintext. `qa/release_gate.json` conserva `release_allowed=false`.
+
+**Siguiente:** probar salida PCM del pipe como NumPy float32 16 kHz para Faster-Whisper 1.2.1; después prototipar cancelación/fallo seguro en pipeline real y enumerar todos los archivos/checkpoints. No integrar ni migrar hasta resolver recovery y workspace temporal. Ver HANDOFF.md, NEXT_ACTION.md y docs/ENCRYPTED_STORAGE_DESIGN_1_0_3.md.
+
+---
+
+
+---
+
+# ESTADO VIGENTE — 30 nov. 2026 — MeetingSplit 1.0.3 private QA
+
 **Instalación del propietario:** 1.0.2 intacta. 1.0.3 es solo candidato de QA privado; no instalar ni distribuir. El MSIX real pasó MakeAppx, firma temporal de QA, registro/activación, self-check, UI QA de cinco pantallas y desinstalación. Los artefactos MSIX y recibos cifrados fueron recuperados y cotejados; hash del MSIX descifrado coincide con el recibo. La firma self-signed temporal no es publisher signature.
 
 **PRs fusionados:**

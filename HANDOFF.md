@@ -1,3 +1,9 @@
+# Continuidad — recuperación del perfil y cola en PR #61 — 30 nov. 2026
+
+PR #60 [CI 46464416360](https://github.com/kl4ne/meetingsplit/actions/runs/46464416360): auditoría SUCCESS; Windows aún in_progress (browser UI); no fusionar hasta verde. [PR #61](https://github.com/kl4ne/meetingsplit/pull/61), rama feature/portable-profile-recovery, head c03dc43ab3ca5399bb0b2e20d645c3972bb8b9c8: snapshot cifrado del diccionario y cola completa con recibos de metadata y PCM por reunión admitida; rechaza cola activa, reuniones completas ausentes, duplicados y referencias inconsistentes; restore autorizado sin overwrite tras restaurar reuniones coincidentes. Cuatro tests Windows nuevos; CI aún no visible. No confundir con backup atómico de raíz ni recuperación de grabaciones aún no admitidas (requieren fuente original), reubicación, migración legacy, GUI o cruce de cuenta. Siguiente: verificar PR #60/#61; coordinar recuperación de raíz en staging, migración no destructiva y dispatcher, residuos y frozen/NVIDIA. Sin reabrir IA/diarización; 1.0.2 intacta, release_allowed=false.
+
+---
+
 # Continuidad — recovery de diccionario/media fusionado; reunión integral en PR — 30 nov. 2026
 
 PR #58 fusionado en main 321ab75e27de7300a2e9b5e27b16063b5744632d; CI [46463076144](https://github.com/kl4ne/meetingsplit/actions/runs/46463076144) Windows y auditoría SUCCESS. PR #59 fusionado en c97cc0d84340663b54d6c76a3d0993fb51540fa1; CI [46463714697](https://github.com/kl4ne/meetingsplit/actions/runs/46463714697) Windows y auditoría SUCCESS. No repetir pruebas sin cambios.

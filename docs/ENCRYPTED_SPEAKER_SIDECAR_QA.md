@@ -1,0 +1,5 @@
+# Optional encrypted speaker sidecar — internal storage QA
+
+The encrypted meeting generation now supports an optional immutable speaker-sidecar history object. It is bound to the exact original encrypted transcript digest and source duration, validated against the existing conservative speaker alignment contract, and committed with generation compare-and-swap. Sidecars carry anonymous speaker IDs, model/revision, speaker turns, candidate coverage and alignment statuses only; no transcript text, identity, audio or paths. Sidecar history and manual transcript revisions coexist in the same authenticated generation while original checkpoints remain unchanged. Duplicate sidecar content is idempotent; parent IDs and duplicate identifiers are checked. Maximum 10 sidecars, each bounded by the existing 2 MiB encrypted metadata object limit.
+
+This adds storage only. It does not add pyannote inference, DER accuracy, names/aliases, diarization UI, archive inclusion, or user-facing activation. It does not change legacy speaker sidecar persistence. Windows focused tests pending. Cifrado remains unavailable to users; release gate false.

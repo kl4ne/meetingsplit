@@ -135,12 +135,13 @@ def worker(owner_pid):
 
 
 class PrivateWorker:
-    def __init__(self):
+    def __init__(self, *, inference_qa=False):
         # QA uses only stdlib; choose base interpreter, avoiding venv launcher
         # descendants on Windows. Frozen/packaged builds require separate proof.
-        executable = getattr(sys, "_base_executable", sys.executable)
+        executable = sys.executable if inference_qa else getattr(sys, "_base_executable", sys.executable)
+        module = "qa.authenticated_fragment_worker" if inference_qa else "qa.private_inference_ipc"
         self.process = subprocess.Popen(
-            [executable, "-m", "qa.private_inference_ipc", "--worker", str(os.getpid())],
+            [executable, "-m", module, "--worker", str(os.getpid())],
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
             bufsize=0, shell=False, close_fds=True,
             creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),

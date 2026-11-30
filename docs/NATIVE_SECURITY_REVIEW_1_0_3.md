@@ -34,3 +34,28 @@ Sources:
 - NVIDIA cuDNN 9.1.1 acknowledgements: https://docs.nvidia.com/deeplearning/cudnn/backend/v9.1.1/reference/acknowledgements.html
 
 Disposition unchanged: license/security gates remain open; no public distribution or Store submission.
+
+
+## 2026-11-30 — Qt WebEngine redistribution blocker confirmed against exact wheel fingerprint
+
+The frozen 1.0.3 inventory contains PySide6_WebEngine 6.12.0.140 and reports Qt WebEngine 6.140.0, Chromium 140.0.7339.225, security patch 152.0.7977.83. The installed wheel hash was not captured in the build receipt, so do not claim a byte-for-byte match to PyPI. However, the official PyPI release page and the Qt Forum thread describe the same package version and exact Windows x64 wheel hash f9b61b1d457a591ee590a6b80515f25a3e61e2576a2a0a70566380f9d9de4ab0. The forum topic is marked **Unsolved**. A Qt moderator states that Qt for Python 6.12.0 inadvertently shipped a pre-release version of WebEngine/PDF and that the exact source tag/commit is not known to them. The follow-up requests exact source, Chromium/PDFium source, build configuration and complete third-party notices; no maintainer answer is present in the inspected thread. Treat exact corresponding source and notices as a hard redistribution blocker, not something that can be cured by adding a generic Chromium license list.
+
+Official Qt guidance says Qt WebEngine embeds Chromium in QtWebEngineCore, needs both Qt and Chromium licenses, and its Chromium component set has LGPL 2.1 as the most restrictive license. Qt 6.12 now releases WebEngine separately, with versioning such as 6.140.0. This makes the 6.12.0.140 wheel's pre-release provenance particularly material. Do not replace the pinned wheel with an unverified 6.140.x package or infer compatibility from a version string. Obtain a written Qt maintainer response identifying the exact Windows wheel source revision, third-party attribution bundle and source obligations, or choose a different supported WebEngine build after compatibility QA.
+
+Package notice inventory gaps from the actual 837-file manifest:
+- `tokenizers 0.23.3` is shipped as a native `.pyd` but no license file is in the frozen inventory. Its upstream license is Apache-2.0.
+- `Cython 3.3.2` code is also present in the frozen package, but no license file is in the frozen inventory. Its upstream license is Apache-2.0.
+- CTranslate2 MIT text is present under `docs/third-party-licenses`; PySide6's Qt LGPLv3/GPLv3 texts and Chromium's LGPL2.1 text are present, but the complete build-specific Chromium third-party attribution and matching source are not.
+- FFmpeg 8.1.3 receipt shows `--enable-version3`, with GPL/nonfree/x264/x265 disabled. Therefore the FFmpeg LGPLv3 text must be explicitly presented for that binary; the current bundled file is named `Qt-6.12.0-LGPL-3.0.txt` (same license family but misleading label), while `FFmpeg-LGPL-2.1.txt` alone is not the correct FFmpeg version-3 text.
+
+Next legal-documentation action: add the exact Apache-2.0 notices for shipped Tokenizers/Cython, clearly named FFmpeg LGPLv3 text, and the full Chromium attribution/source package only after Qt identifies the exact corresponding release materials. These additions require a new private package build before they can be considered included; they do not retroactively alter the existing 1.0.3 candidate. Keep release gate false.
+
+Sources checked 30 November 2026:
+- PyPI exact PySide6-WebEngine 6.12.0.140 release and Windows wheel SHA-256: https://pypi.org/project/PySide6-WebEngine/6.12.0.140/
+- Qt Forum, “Corresponding source code and third-party notices for PySide6-WebEngine / Pdf 6.12.0.140 Windows wheels”, topic marked Unsolved; moderator says the wheel inadvertently shipped a prerelease WebEngine/PDF: https://forum.qt.io/topic/165231/corresponding-source-code-and-third-party-notices-for-pyside6-webengine-pdf-6.12.0.140-windows-wheels/4
+- Qt WebEngine licensing (Chromium embedded; LGPL 2.1 most restrictive): https://doc.qt.io/qtforpython-6/overviews/qtwebengine-licensing.html
+- Qt 6.12 third-party code list and SBOM information: https://doc.qt.io/qt-6/licenses-used-in-qt.html
+- Qt WebEngine separate release cadence from Qt 6.12: https://www.qt.io/blog/new-release-cadence-for-qt-webengine-and-qt-pdf
+- Tokenizers 0.23.3 Apache-2.0: https://raw.githubusercontent.com/huggingface/tokenizers/v0.23.3/LICENSE
+- Cython 3.3.2 Apache-2.0: https://raw.githubusercontent.com/cython/cython/3.3.2/LICENSE.txt
+- FFmpeg 8.1.3 LGPLv3 text: https://raw.githubusercontent.com/FFmpeg/FFmpeg/n8.1.3/COPYING.LGPLv3

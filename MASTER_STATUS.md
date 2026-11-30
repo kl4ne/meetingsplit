@@ -1,3 +1,11 @@
+# Continuidad — inferencia real cifrada aprobada — 30 nov. 2026
+
+Run [46363164378](https://github.com/kl4ne/meetingsplit/actions/runs/46363164378) SUCCESS, commit `b7a05597385369c1a55685cca7ea4eafc06981a8`. Log JSON verificado: TTS sintético Microsoft David 7.044 s, 112698 muestras mono float32 16 kHz, pipe 0.064 s, Faster-Whisper 1.2.1 tiny CPU int8, inferencia 0.549 s, 3 segmentos, texto correcto (ten→10). SHA-256 del modelo coincide con el fijado. Artefacto JSON 15351027832, digest SHA-256 exterior fb8a37582ab04bcccc100d115f0fce0d0ca816eb398302206299ab6a93d558d1, disponible; evidencia del log y metadatos, ZIP no abierto independientemente. No audio del propietario ni archivo WAV plaintext creado por el harness; no prueba de pagefile/crash, GPU, reuniones largas o integración productiva.
+
+El fallo anterior fue `ModuleNotFoundError: No module named 'qa'`, no HTTP 429; FFmpeg pasó. Corrección mediante `python -m` y preflight. Siguiente: PR de la corrección, CI requerido y fusionar solo si pasa, sin marcador de inferencia para no repetirla. Después inventario de rutas/checkpoints y diseño de recuperación/workspace seguro. `release_allowed=false`; versión instalada 1.0.2 intacta; 1.0.3 solo QA privada.
+
+---
+
 # Continuidad — corrección de diagnóstico y entrada QA — 30 nov. 2026
 
 El log de [46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011), job 141659357657, confirma FFmpeg LGPL listo con SHA-256 dbed3e64d68de76472bf2cd0b0f3250384fb96bac14b635a708e998f6e1d6996. El fallo real es `ModuleNotFoundError: No module named 'qa'` al ejecutar el script por ruta; el diagnóstico HTTP 429 anterior es incorrecto. No hubo TTS, descarga de modelo, inferencia ni JSON. No modificar el descargador ni repetir las pruebas aprobadas del PR #38/#39.

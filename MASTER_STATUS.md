@@ -1,3 +1,15 @@
+# ESTADO VIGENTE — 30 nov. 2026 — candidato privado 1.0.3
+
+La instalación del propietario 1.0.2 sigue intacta. El candidato 1.0.3 existe solo en ramas privadas de QA; no está autorizado para distribución. El MSIX real ya superó empaquetado, firma temporal, registro, activación, autodiagnóstico, UI de cinco pantallas y desinstalación en Windows CI; la entrega cifrada falló por normalización de la clave y se está reintentando. Run actual: [46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810). No declarar artefacto entregado hasta verificar los dos archivos cifrados.
+
+PR #32: mitigación WebGL desactivado antes de cargar UI; QA focalizada 3/3 aprobada. El primer CI completo falló por Chocolatey 504; se cambió a preparación LGPL FFmpeg/PyAV con hashes fijados. Nuevo CI [46346796472](https://github.com/kl4ne/meetingsplit/actions/runs/46346796472) en curso. No fusionar hasta CI completo verde.
+
+Seguridad/licencias: fuente/atribuciones exactas de PySide6-WebEngine 6.12.0.140/Chromium siguen sin resolverse; faltan revisión de runtime nativo y licencia de cuDNN/VC++ redist. Tokenizers/Cython Apache-2.0 y FFmpeg LGPLv3 añadidos a fuente, no incluidos en candidato 1.0.3 existente. Microsoft Store NO-GO por almacenamiento plaintext de audio/transcripciones y ausencia de cifrado de datos de usuario. Diseño cifrado en docs/ENCRYPTED_STORAGE_DESIGN_1_0_3.md; DPAPI/EFS/BitLocker/Home constraints investigadas, sin código ni migración implementados.
+
+Community-1 sigue NO-GO (2/4 criterios); editoriales Ollama NO-GO; Ollama sigue opcional. qa/release_gate.json conserva release_allowed=false. No generar instalador público, tag ni release. Ver HANDOFF.md y NEXT_ACTION.md para el próximo paso.
+
+---
+
 # ESTADO VIGENTE — MeetingSplit 1.0.2 privada consolidada (29 nov. 2026)
 
 La referencia funcional es **1.0.2**, fuente congelada ab3f9169a245af1d70050d79583104a9d1807aee, integrada mediante PR #30 en 8ec20a2a2b7aec38e7cda4bf9517b2da36045501. La comparación con main confirma únicamente documentación posterior, sin cambios del código entregado.

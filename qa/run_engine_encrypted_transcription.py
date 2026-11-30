@@ -75,7 +75,7 @@ def run(args):
         if len(final)!=2 or final[0]!=first[0]:
             raise RuntimeError("Checkpoint prefix changed")
         if run_internal(root,identity,args.model_dir,model="tiny",language="en",
-            cpu_only=True,model_identity=MODEL_BIN_SHA256,model_path=args.model_dir)!=rows:
+            cpu_only=True,model_identity=MODEL_BIN_SHA256,model_path=args.model_dir,worker_factory=worker_factory)!=rows:
             raise RuntimeError("Final encrypted recovery differs")
         transcript=" ".join(row["text"] for row in rows)
         if "meeting" not in transcript.lower() or "audio" not in transcript.lower():

@@ -86,7 +86,7 @@ jobs:
       - name: Confirm no binary distribution or release gate change
         shell: pwsh
         run: |
-          if (Test-Path -LiteralPath 'dist\MeetingSplit-v1.0.2-Windows-portable-candidate.zip') { throw 'QA-only build unexpectedly created a portable archive' }
+          if (Get-ChildItem -LiteralPath dist -Filter '*.zip' -ErrorAction SilentlyContinue) { throw 'QA-only build unexpectedly created a portable archive' }
           if (Get-ChildItem -LiteralPath dist -Filter 'MeetingSplit_Setup_*.exe' -ErrorAction SilentlyContinue) { throw 'QA-only build unexpectedly created an installer' }
           .\.venv\Scripts\python.exe qa\check_release_gate.py
           if ($LASTEXITCODE -ne 2) { throw 'Release gate was unexpectedly opened or failed open' }

@@ -94,6 +94,7 @@ if exist "%ISCC%" (
 ) else (
  echo NOTA: Inno Setup no esta instalado. Se creo un ZIP portable, no un Setup.
 )
+goto portable_complete
 :qa_frozen_complete
 echo EXITO: ejecutable congelado validado para QA; no se creo ZIP ni instalador.
 exit /b 0

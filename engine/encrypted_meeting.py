@@ -12,11 +12,13 @@ from .encrypted_objects import EncryptedObjects
 MANIFEST="manifest.json"
 CHECKPOINTS="checkpoints.json"
 REVISIONS="revisions.json"
+SPEAKER_SIDECARS="speaker_sidecars.json"
 DIGEST=re.compile(r"[0-9a-f]{64}")
 IDENTITY=re.compile(r"[0-9a-f]{32}")
 MAX_PARTS=256
 MAX_ROWS=10000
 MAX_REVISIONS=20
+MAX_SIDECARS=10
 MAX_BYTES=2*1024*1024
 STATUSES={"started","failed","cancelled","complete"}
 
@@ -114,12 +116,38 @@ def _revision(entry,index,previous_id,base_rows,base_hash,duration,part_count):
         raise ValueError("Encrypted revision digest mismatch")
 
 
+def _sidecar(entry,index,previous_id,base_rows,base_hash,duration,part_count):
+    keys={"id","created","parent_id","source_transcript_sha256","sidecar_sha256","sidecar"}
+    if not isinstance(entry,dict) or set(entry)!=keys or not isinstance(entry["id"],str) or not re.fullmatch(r"[0-9a-f]{24}",entry["id"]):
+        raise ValueError("Invalid encrypted speaker sidecar identity")
+    if entry["parent_id"]!=previous_id or entry["source_transcript_sha256"]!=base_hash or not _digest(entry["sidecar_sha256"]):
+        raise ValueError("Encrypted speaker sidecar chain or source changed")
+    if not isinstance(entry["created"],str) or len(entry["created"])>80:
+        raise ValueError("Invalid encrypted speaker sidecar timestamp")
+    try:
+        stamp=datetime.fromisoformat(entry["created"])
+        if stamp.tzinfo is None: raise ValueError()
+    except ValueError:
+        raise ValueError("Invalid encrypted speaker sidecar timestamp") from None
+    raw=_encode(entry["sidecar"])
+    digest=hashlib.sha256(raw).hexdigest()
+    if digest!=entry["sidecar_sha256"] or digest[:24]!=entry["id"]:
+        raise ValueError("Encrypted speaker sidecar digest mismatch")
+    from .speaker_sidecar import _validate_sidecar
+    snapshot={"source_transcript_sha256":base_hash,"segments":base_rows}
+    _validate_sidecar(entry["sidecar"],snapshot)
+    if float(entry["sidecar"]["duration"])<max((float(row["end"]) for row in base_rows),default=0):
+        raise ValueError("Speaker sidecar duration is shorter than the encrypted transcript")
+
+
 def _decode(objects,identity):
-    if set(objects)not in ({MANIFEST,CHECKPOINTS},{MANIFEST,CHECKPOINTS,REVISIONS}):
+    allowed={MANIFEST,CHECKPOINTS,REVISIONS,SPEAKER_SIDECARS}
+    if not {MANIFEST,CHECKPOINTS}.issubset(objects) or set(objects)-allowed:
         raise ValueError("Missing or unexpected meeting objects")
     manifest=json.loads(objects[MANIFEST])
     completed=json.loads(objects[CHECKPOINTS])
     revisions=json.loads(objects[REVISIONS]) if REVISIONS in objects else []
+    sidecars=json.loads(objects[SPEAKER_SIDECARS]) if SPEAKER_SIDECARS in objects else []
     _metadata(manifest,identity)
     if not isinstance(completed,list) or len(completed)>manifest["part_count"]:
         raise ValueError("Invalid checkpoint prefix")
@@ -139,7 +167,19 @@ def _decode(objects,identity):
             raise ValueError("Duplicate encrypted revision identifier")
         seen_revision_ids.add(entry["id"])
         previous=entry["id"]
-    return manifest,completed,revisions
+    if not isinstance(sidecars,list) or len(sidecars)>MAX_SIDECARS:
+        raise ValueError("Invalid encrypted speaker sidecar history")
+    if sidecars and (manifest["status"]!="complete" or len(completed)!=manifest["part_count"]):
+        raise ValueError("Speaker sidecars require a completed encrypted transcript")
+    previous=None
+    seen_sidecar_ids=set()
+    for index,entry in enumerate(sidecars,1):
+        _sidecar(entry,index,previous,rows,base_hash,manifest["duration_seconds"],manifest["part_count"])
+        if entry["id"] in seen_sidecar_ids:
+            raise ValueError("Duplicate encrypted speaker sidecar identifier")
+        seen_sidecar_ids.add(entry["id"])
+        previous=entry["id"]
+    return manifest,completed,revisions,sidecars
 
 
 class EncryptedMeeting:
@@ -170,19 +210,19 @@ class EncryptedMeeting:
 
     def _read_all(self):
         generation,objects=self._store.snapshot_versioned()
-        manifest,completed,revisions=_decode(objects,self.identity)
-        return generation,manifest,completed,revisions
+        manifest,completed,revisions,sidecars=_decode(objects,self.identity)
+        return generation,manifest,completed,revisions,sidecars
 
     def read(self):
-        generation,manifest,completed,_=self._read_all()
+        generation,manifest,completed,_,_=self._read_all()
         return generation,manifest,completed
 
     def transcript_sha256(self):
-        _,_,completed,_=self._read_all()
+        _,_,completed,_,_=self._read_all()
         return _rows_hash(_base_rows(completed))
 
     def list_revisions(self):
-        _,_,_,revisions=self._read_all()
+        _,_,_,revisions,_=self._read_all()
         return [{"id":r["id"],"created":r["created"],"parent_id":r["parent_id"],
                  "revision_sha256":r["revision_sha256"],"segment_count":len(r["rows"])}
                 for r in revisions]
@@ -190,26 +230,28 @@ class EncryptedMeeting:
     def load_revision(self,revision_id):
         if not isinstance(revision_id,str) or not IDENTITY.fullmatch(revision_id):
             raise ValueError("Invalid revision identifier")
-        _,_,_,revisions=self._read_all()
+        _,_,_,revisions,_=self._read_all()
         for revision in revisions:
             if revision["id"]==revision_id:
                 return json.loads(_encode(revision["rows"]))
         raise ValueError("Encrypted transcript revision not found")
 
-    def _save(self,generation,manifest,completed,revisions):
+    def _save(self,generation,manifest,completed,revisions,sidecars):
         objects={MANIFEST:_encode(manifest),CHECKPOINTS:_encode(completed)}
         if revisions:
             objects[REVISIONS]=_encode(revisions)
+        if sidecars:
+            objects[SPEAKER_SIDECARS]=_encode(sidecars)
         _decode(objects,self.identity)
         return self._store.commit(objects,expected_generation=generation)
 
     def append(self,entry,*,expected_generation):
-        generation,manifest,completed,revisions=self._read_all()
+        generation,manifest,completed,revisions,sidecars=self._read_all()
         if generation!=expected_generation: raise ValueError("Stale meeting generation")
         if manifest["status"]!="started" or len(completed)>=manifest["part_count"]:
             raise ValueError("Meeting cannot accept another checkpoint")
         _checkpoint(entry,len(completed)+1,manifest["duration_seconds"])
-        return self._save(generation,manifest,completed+[entry],revisions)
+        return self._save(generation,manifest,completed+[entry],revisions,sidecars)
 
     def set_status(self,status,*,expected_generation):
         generation,manifest,completed,revisions=self._read_all()
@@ -219,7 +261,7 @@ class EncryptedMeeting:
         if not isinstance(status,str) or status not in allowed[manifest["status"]]:
             raise ValueError("Invalid meeting state transition")
         manifest["status"]=status
-        return self._save(generation,manifest,completed,revisions)
+        return self._save(generation,manifest,completed,revisions,sidecars)
 
     def resume_prefix(self,*,source_sha256,settings_sha256,request_sha256s,pcm_sha256s):
         generation,manifest,completed,_=self._read_all()
@@ -231,6 +273,61 @@ class EncryptedMeeting:
             if entry["request_sha256"]!=request or entry["pcm_sha256"]!=pcm:
                 raise ValueError("Completed input changed")
         return generation,completed
+
+
+    def list_speaker_sidecars(self):
+        _,_,_,_,sidecars=self._read_all()
+        return [{"id":item["id"],"created":item["created"],"parent_id":item["parent_id"],
+                 "sidecar_sha256":item["sidecar_sha256"],"model":item["sidecar"]["model"],
+                 "model_revision":item["sidecar"]["model_revision"],
+                 "speaker_count":len(item["sidecar"]["speaker_ids"]),
+                 "segment_count":len(item["sidecar"]["segments"])}
+                for item in sidecars]
+
+    def load_speaker_sidecar(self,sidecar_id):
+        if not isinstance(sidecar_id,str) or not re.fullmatch(r"[0-9a-f]{24}",sidecar_id):
+            raise ValueError("Invalid encrypted speaker sidecar identifier")
+        _,_,_,_,sidecars=self._read_all()
+        for item in sidecars:
+            if item["id"]==sidecar_id:
+                return json.loads(_encode(item["sidecar"]))
+        raise ValueError("Encrypted speaker sidecar not found")
+
+    def save_speaker_sidecar(self,sidecar,*,expected_generation,expected_transcript_sha256,expected_parent_sidecar_id):
+        generation,manifest,completed,revisions,sidecars=self._read_all()
+        if generation!=expected_generation:
+            raise ValueError("Stale encrypted meeting generation")
+        if manifest["status"]!="complete" or len(completed)!=manifest["part_count"]:
+            raise ValueError("Speaker sidecars require a completed encrypted transcript")
+        rows=_base_rows(completed)
+        base_hash=_rows_hash(rows)
+        if expected_transcript_sha256!=base_hash:
+            raise ValueError("Original encrypted transcript changed")
+        parent=sidecars[-1]["id"] if sidecars else None
+        if expected_parent_sidecar_id!=parent:
+            raise ValueError("Encrypted speaker sidecar history changed; reload before saving")
+        from .speaker_sidecar import _validate_sidecar
+        snapshot={"source_transcript_sha256":base_hash,"segments":rows}
+        _validate_sidecar(sidecar,snapshot)
+        raw=_encode(sidecar)
+        digest=hashlib.sha256(raw).hexdigest()
+        sidecar_id=digest[:24]
+        for item in sidecars:
+            if item["id"]==sidecar_id:
+                if item["sidecar_sha256"]!=digest or item["sidecar"]!=sidecar:
+                    raise ValueError("Encrypted speaker sidecar identifier collision")
+                return {"sidecar_id":sidecar_id,"sidecar_sha256":digest,
+                        "generation":generation,"existing":True}
+        if len(sidecars)>=MAX_SIDECARS:
+            raise ValueError("Encrypted speaker sidecar history limit reached")
+        entry={"id":sidecar_id,"created":datetime.now(timezone.utc).isoformat(),
+               "parent_id":parent,"source_transcript_sha256":base_hash,
+               "sidecar_sha256":digest,"sidecar":json.loads(raw)}
+        updated=sidecars+[entry]
+        _sidecar(entry,len(updated),parent,rows,base_hash,manifest["duration_seconds"],manifest["part_count"])
+        new_generation=self._save(generation,manifest,completed,revisions,updated)
+        return {"sidecar_id":sidecar_id,"sidecar_sha256":digest,
+                "generation":new_generation,"existing":False}
 
     def save_revision(self,edited_rows,*,expected_generation,expected_transcript_sha256,expected_parent_revision_id):
         generation,manifest,completed,revisions=self._read_all()
@@ -261,6 +358,6 @@ class EncryptedMeeting:
             raise ValueError("Encrypted revision history limit reached")
         updated=revisions+[revision]
         _revision(revision,len(updated),parent,base_rows,base_hash,manifest["duration_seconds"],manifest["part_count"])
-        new_generation=self._save(generation,manifest,completed,updated)
+        new_generation=self._save(generation,manifest,completed,updated,sidecars)
         return {"revision_id":revision["id"],"revision_sha256":revision["revision_sha256"],
                 "generation":new_generation}

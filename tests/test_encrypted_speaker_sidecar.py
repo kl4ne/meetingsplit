@@ -76,15 +76,16 @@ def test_sidecar_is_idempotent_and_stale_writes_rejected(root,completed):
     identity,rows=completed
     meeting=EncryptedMeeting.open_internal(root,identity)
     digest=meeting.transcript_sha256()
+    initial_generation=meeting.read()[0]
     data=sidecar(rows,digest)
-    first=meeting.save_speaker_sidecar(data,expected_generation=meeting.read()[0],
+    first=meeting.save_speaker_sidecar(data,expected_generation=initial_generation,
         expected_transcript_sha256=digest,expected_parent_sidecar_id=None)
     current=EncryptedMeeting.open_internal(root,identity)
     duplicate=current.save_speaker_sidecar(data,expected_generation=current.read()[0],
         expected_transcript_sha256=digest,expected_parent_sidecar_id=first["sidecar_id"])
     assert duplicate["existing"] is True and duplicate["generation"]==first["generation"]
     with pytest.raises(ValueError,match="Stale"):
-        current.save_speaker_sidecar(data,expected_generation=first["generation"],
+        meeting.save_speaker_sidecar(data,expected_generation=initial_generation,
             expected_transcript_sha256=digest,expected_parent_sidecar_id=None)
     changed=sidecar(rows,digest,"different-model-revision")
     with pytest.raises(ValueError,match="history changed"):

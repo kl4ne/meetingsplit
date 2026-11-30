@@ -212,7 +212,7 @@ def update_entry(profile,identity,index,status,*,expected_generation,project_id=
     if type(index)is not int or not 1<=index<=len(queue["entries"]):
         raise ValueError("Invalid encrypted batch entry index")
     entry=queue["entries"][index-1]
-    allowed={"queued":{"running","cancelled"},"running":{"complete","failed","cancelled"},
+    allowed={"queued":{"running","failed","cancelled"},"running":{"complete","failed","cancelled"},
              "failed":{"queued"},"cancelled":{"queued"},"complete":set()}
     if status not in allowed[entry["status"]]:
         raise ValueError("Invalid encrypted batch entry state transition")
@@ -252,3 +252,93 @@ def verify_source(entry,task=None):
     if digest!=entry["source_sha256"] or before[0]!=entry["source_bytes"]:
         raise ValueError("Queued source content changed")
     return path
+
+
+def _safe_error_code(exc):
+    if isinstance(exc,FileNotFoundError):
+        return "source_missing"
+    if isinstance(exc,JobCancelled):
+        return "cancelled"
+    if isinstance(exc,OSError):
+        return "storage_error"
+    message=str(exc).lower()
+    if "source" in message or "recording" in message:
+        return "source_changed"
+    if isinstance(exc,ValueError):
+        return "input_rejected"
+    return "worker_failed"
+
+
+def run_queue(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
+              progress=lambda *_:None,on_status=lambda _:None,
+              model_path=None,worker_factory=None):
+    """Run one encrypted queue serially; queue state and project IDs survive restarts."""
+    from .encrypted_transcription import create_internal,open_existing_internal,run_internal
+    from .control import JobCancelled
+    task=cancel or Cancellation()
+    queue=load_queue(profile,identity)
+    for position,entry in enumerate(queue["entries"],1):
+        task.check()
+        project_id=entry["project_id"]
+        settings=queue["settings"]
+        if entry["status"]=="complete":
+            if not open_existing_internal(base,project_id,
+                    source_sha256=entry["source_sha256"],source_bytes=entry["source_bytes"],
+                    model=settings["model"],language=settings["language"],
+                    preserve_quality=settings["preserve_quality"],cpu_only=settings["cpu_only"],
+                    model_identity=settings.get("model_identity"),cancel=task):
+                raise ValueError("Completed encrypted queue project is missing or incomplete")
+            continue
+        try:
+            # A running entry may already have authenticated media and checkpoints;
+            # resume from that vault without requiring the original path to remain.
+            existing=False
+            if entry["status"]=="running":
+                existing=open_existing_internal(base,project_id,
+                    source_sha256=entry["source_sha256"],source_bytes=entry["source_bytes"],
+                    model=settings["model"],language=settings["language"],
+                    preserve_quality=settings["preserve_quality"],cpu_only=settings["cpu_only"],
+                    model_identity=settings.get("model_identity"),cancel=task)
+            else:
+                verify_source(entry,task)
+                if entry["status"] in ("failed","cancelled"):
+                    update_entry(profile,identity,position,"queued",
+                        expected_generation=profile.snapshot_versioned()[0])
+                update_entry(profile,identity,position,"running",
+                    expected_generation=profile.snapshot_versioned()[0])
+            if not existing:
+                source=verify_source(entry,task)
+                actual=create_internal(base,source,ffmpeg,model=settings["model"],
+                    language=settings["language"],preserve_quality=settings["preserve_quality"],
+                    cpu_only=settings["cpu_only"],model_identity=settings.get("model_identity"),
+                    project_id=project_id,cancel=task)
+                if actual!=project_id:
+                    raise ValueError("Encrypted meeting ID differs from reserved queue project")
+            progress(f"Encrypted batch {position}/{len(queue['entries'])}: transcribing")
+            kwargs={"model":settings["model"],"language":settings["language"],
+                "preserve_quality":settings["preserve_quality"],"cpu_only":settings["cpu_only"],
+                "model_identity":settings.get("model_identity"),"cancel":task,"on_status":on_status}
+            if model_path is not None:
+                kwargs["model_path"]=model_path
+            if worker_factory is not None:
+                kwargs["worker_factory"]=worker_factory
+            run_internal(base,project_id,model_cache,**kwargs)
+            update_entry(profile,identity,position,"complete",
+                expected_generation=profile.snapshot_versioned()[0],project_id=project_id)
+            progress(f"Encrypted batch {position}/{len(queue['entries'])}: complete")
+        except JobCancelled:
+            try:
+                update_entry(profile,identity,position,"cancelled",
+                    expected_generation=profile.snapshot_versioned()[0])
+            except Exception:
+                pass
+            raise
+        except Exception as exc:
+            code=_safe_error_code(exc)
+            try:
+                update_entry(profile,identity,position,"failed",
+                    expected_generation=profile.snapshot_versioned()[0],error_code=code)
+            except Exception:
+                raise
+            progress(f"Encrypted batch {position}/{len(queue['entries'])}: {code}")
+    return list_queues(profile)

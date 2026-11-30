@@ -1,0 +1,84 @@
+# MeetingSplit — encrypted personal-data storage design (technical gate)
+
+Status: design only. No encryption feature is implemented by this document; no existing data is migrated, rewritten or deleted. Store/public release remains blocked.
+
+## 1. Verified current data flow
+
+The Windows UI asks the owner to select an internal local folder. `desktop.storage.validate_local_folder` blocks cloud-synced roots, network paths and removable/unknown buses. The selected root is remembered in QSettings.
+
+The recording selected by the user remains at its original path; `engine.job._validate` resolves and reads it. MeetingSplit creates a per-meeting `MeetingSplit-...` folder beneath the selected root and writes:
+- audio clips / optional improved audio and reviewed listening copies;
+- per-part JSON checkpoints, full transcript TXT/SRT/JSON, minute/report/evidence files;
+- `manifest.json`, progress and resume metadata, and `RESULTADOS_COMPLETOS.zip`;
+- manual transcript revisions, document exports and immutable speaker sidecars.
+
+Other personal-data locations include:
+- `DICCIONARIO_PERSONAL.json` at the selected root;
+- batch queue ledgers and source paths under `MeetingSplitQueue-...`;
+- component/model install receipts and CUDA/Ollama validation reports;
+- optional component/model downloads under the selected data root.
+
+The ZIP is an additional plaintext copy: `engine.output.pack_result` copies selected output files into a stored ZIP. The transcript editor, history, playback, speaker sidecar, audio review and document export read the same ordinary filesystem paths. The current app uses atomic plaintext writes in `engine.job._write_text/_write_json`.
+
+## 2. Security objectives
+
+1. Encrypt audio-derived personal data at rest using authenticated modern cryptography.
+2. Bind encrypted data to the Windows user/device without storing a raw key.
+3. Support recovery and migration without silent loss.
+4. Preserve the original transcript/audio evidence and SHA-256 integrity model.
+5. Never place plaintext in cloud folders, public CI artifacts, logs or crash reports.
+6. Make backup/export behavior explicit; exports intentionally chosen by the user remain plaintext unless the user selects encrypted export.
+7. Fail closed if the key is unavailable or an authentication tag fails. Never overwrite an unreadable vault with an empty project.
+8. Keep optional models/components outside the personal-data vault unless a separate threat assessment requires protecting them.
+
+## 3. Candidate cryptographic envelope (subject to Windows feasibility proof)
+
+- Generate a fresh 256-bit data-encryption key (DEK) per meeting/project using the OS CSPRNG.
+- Encrypt files with AES-256-GCM using unique 96-bit nonces; bind schema, project ID, normalized relative path, file size and chunk index as AAD. Large media must use a reviewed chunked-AEAD format with independent nonces and an authenticated final manifest; never reuse a nonce under one DEK.
+- Wrap the DEK with Windows DPAPI CurrentUser and application/project entropy. DPAPI protects the key at rest; it is not itself file encryption.
+- Provide an owner-controlled recovery key/passphrase protected with a memory-hard KDF (Argon2id if its Windows native provenance can be cleared; otherwise a reviewed Scrypt/PBKDF2-HMAC-SHA-256 profile with explicit work factor). Recovery material must be displayed once, verified by re-entry and never transmitted.
+- Version the envelope and KDF parameters. Keep old envelopes readable during a migration window; use atomic temp + fsync + replace and verified rollback.
+
+## 4. Critical unresolved engineering issue: transient plaintext
+
+The current pipeline and PySide/FFmpeg/CTranslate2 APIs expect ordinary filesystem paths. Decrypting a whole meeting into a temporary folder would leave plaintext on disk during use and may leave remnants after power loss or process crash. A temp folder ACL alone is not encryption; DPAPI key wrapping alone does not encrypt files.
+
+Before implementation, prototype and threat-test a Windows-only transient workspace:
+- evaluate encrypted NTFS/EFS workspace availability and recovery behavior across supported Windows editions; do not assume EFS exists on Home;
+- evaluate a memory-backed workspace for temporary audio and media intermediates, with bounded RAM and disk-spill disabled;
+- identify every API that requires a path and whether it can safely consume a stream/pipe;
+- prove cleanup after normal exit, forced termination, crash and low disk/RAM conditions.
+
+If a secure transient workspace cannot be guaranteed on the supported Windows editions, do not claim full at-rest protection or Store compliance. Offer only an explicitly labeled encrypted archive export as a limited feature; it is not equivalent to encrypting the live working data.
+
+## 5. Migration and recovery requirements
+
+- New users: initialize encrypted project storage before the first recording; verify restore before accepting the vault.
+- Existing plaintext users: explicit opt-in migration with a full verified backup, free-space preflight, per-file hash comparison, journaled progress, resume, and rollback. Never auto-convert or delete plaintext after a failed verification.
+- Recovery: test on a clean Windows account/device with the recovery material; verify all files and hashes before exposing the restored project.
+- Export: label plaintext exports and ZIPs; provide encrypted export separately with recipient/key handling.
+- Uninstall: state exactly what encrypted vaults, keys and optional models remain; do not silently delete user data.
+
+## 6. Required implementation gates
+
+A. Windows cryptographic primitive and envelope review, nonce/chunk format tests, tamper/truncation/reorder tests, and independent review.
+B. Transient workspace proof on supported Windows editions, including crash/power-loss residue inspection.
+C. Integration inventory for history, batch queues, playback, manual revisions, sidecars, reviewed audio, document exports, ZIP, recovery and uninstall.
+D. Migration/recovery acceptance with interrupted migration and corrupted backup.
+E. Privacy policy updated to actual behavior; owner supplies legal publisher identity, contact and HTTPS URL; qualified legal review of recording consent and participant rights.
+F. Rebuild a new private candidate and repeat the relevant Windows regression, storage, installer and security checks. Never retrofit evidence onto an earlier binary.
+
+## 7. Explicit non-goals
+
+This design does not activate direct AI/API uploads, telemetry, automatic diarization or Ollama changes. It does not encrypt the user's original source recording outside MeetingSplit's selected storage folder. It does not authorize a Microsoft Store submission or public release.
+
+## References in current source
+
+- `desktop/storage.py`: local-folder validation and data-root selection.
+- `desktop/main.py`: selected output root in QSettings and UI access.
+- `engine/job.py`: project folder, plaintext writes, audio/transcript checkpoints and resume.
+- `engine/output.py`: plaintext ZIP packaging.
+- `engine/meeting_history.py`: plaintext manifest reads.
+- `engine/transcript_editor.py`, `engine/speaker_sidecar.py`, `engine/audio_review.py`, `engine/document_export.py`: direct project-file access.
+- `engine/custom_dictionary.py`, `engine/batch_processing.py`: root-level personal data/ledgers.
+

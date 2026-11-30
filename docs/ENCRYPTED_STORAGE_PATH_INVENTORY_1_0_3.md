@@ -1,0 +1,39 @@
+# Encrypted storage — production path and checkpoint inventory
+
+30 Nov 2026. Source audited at `b349408ed5263eb8be3e35732c48927b9a446875` (PR #40, QA-only changes over main). This is a design inventory, not an encryption implementation. The focused synthetic inference succeeded in run 46363164378; it does not establish production security. Installed 1.0.2 remains untouched; 1.0.3 is private QA; release_allowed=false.
+
+## Data paths and consumers
+
+| Source (line ranges at audited SHA) | Current persistent or temporary data | Required encrypted-mode boundary |
+|---|---|---|
+| engine/job.py:34–84, 190–223, 232–296 | Plaintext .write-*.partial, manifest, job lock, folder name includes recording stem/time, minutes blocks/evidence/report/diagnostic | Opaque project ID; authenticate manifest and checkpoints; ciphertext-only atomic stages; minimal lock metadata |
+| engine/job.py:310–444, 462–712 | Source name/hash/settings/errors, per-clip audio and transcript JSON/TXT, .temporal_XX.mp3, aggregate transcript TXT/SRT/JSON, AI instructions, archive_pending, quarantine/resume | Encrypted immutable generations; verified receipts, transaction and resume ordering; no plaintext temporary or quarantine copy |
+| engine/audio.py:29–60, 113–139 | Disk-backed FFmpeg stdout/stderr TemporaryFile in default temp; .audio-*/clip.partial; path-based probe/seek/export | Bounded drain of stderr; stream media into encrypted staging; seek/format/duration parity and crash tests; no logs containing private paths |
+| engine/audio_options.py:12–13, 67–108; engine/audio_listening.py:20–100 | Improved WAV, silence review plan; .listening-*/listening.wav, wave path IO | Authenticated stream processing and encrypted review metadata; exact timeline and audio quality preserved |
+| engine/transcription.py:96–111; engine/inference_worker.py:24–34, 71–180 | Path-based Whisper; .inference-*/request.json, response.json, .ipc-*.tmp, includes paths, rows, errors; normal cleanup is not crash-proof | Bounded private IPC (no plaintext disk messages); explicit framing, request IDs, cancellation, process-death handling, GPU fallback parity |
+| engine/output.py:49–94 | .zip-*.partial and RESULTADOS_COMPLETOS.zip contain plaintext copies | Encrypted internal archive or no default ZIP; explicit owner-chosen plaintext export only; streaming verification and atomic commit |
+| engine/meeting_history.py:24 onward; desktop/main.py:410–601 | Plain manifest read, file lists, shell open, result folder | Authenticated vault catalog and in-app view; no shell-open of decrypted temp files; deliberate export |
+| engine/transcript_editor.py:16–18, 72–123, 189 onward | .revision-* stage, immutable revision directory, transcript variants and REVISION_MANUAL.json | Encrypted generation with base hash and authenticated receipt; preserve immutable originals |
+| engine/speaker_sidecar.py:18–19, 212 onward | .speaker-sidecar-* stage, immutable DIARIZACION directory with alignment and receipt | Encrypted sidecar generation; keep separate provenance and source hash; do not enable diarization |
+| engine/audio_review.py:59–80; engine/playback_source.py:24–62; desktop/transcript_player.py:117–128 | .review-* stage, AUDIO_ESCUCHA.wav, MAPA_TIEMPO_ESCUCHA.json; wave path verification; QMediaPlayer QUrl.fromLocalFile | Evaluate seekable authenticated in-memory QIODevice / bounded range reads; retain integrity, seeking and playback timing; no plaintext path fallback |
+| engine/document_export.py:17, 133–152 | .document-* stage, DOCX/PDF, receipt | In-memory/stream or explicitly chosen plaintext export; never silently write an intermediate into vault |
+| engine/custom_dictionary.py:9, 55; engine/batch_processing.py:24–75, 121, 192–193 | Root dictionary; queue.json includes absolute source paths, SHA-256, sizes, signatures, settings, status/errors | Separate root-level protected objects, queue transaction/resume and authenticated links to project IDs |
+| desktop/storage.py:180–222; desktop/main.py:101, 160, 203 | Local root selection, QSettings stores path; empty write probe | Keep minimal root locator outside vault; no sensitive recording labels; local validation and no silent downgrade |
+| engine/ollama.py:84–123, 173–205, 247–294 | Loopback request bodies in memory, managed server log disk, model/cache, smoke report/receipt; external existing Ollama is reusable | Audit log/error privacy and service configuration; no assumption existing server avoids persistence; optional offline-only behavior unchanged |
+| engine/update_staging.py:14–88; update state/components/model cache | Installer staging and app/component metadata | Separate from project vault; audit receipts for personal paths; do not change approved updater or model storage unnecessarily |
+
+Original recording is user-owned outside the vault and remains untouched. Source path, filename, timestamp, transcript, participant names, raw errors, hashes and derived metadata are sensitive. Folder names, file sizes, counts and access times may leak even with ciphertext; document any unavoidable metadata explicitly. Distinguish application-managed data from deliberate plaintext exports and external OS/app caches. Root QSettings and installer/component data are not automatically project payload.
+
+## Proposed transaction contract (not implemented)
+
+1. Introduce a QA-only storage interface with opaque project/object IDs and explicit encrypted metadata, streaming read/write, verified digest, lock, and generation/commit operation. No path fallback for protected data.
+2. Stage ciphertext exclusively on the selected local volume using unique names. Flush/close, verify AEAD footer/identity/digest, then publish immutable objects before atomically replacing an authenticated generation pointer. Bind project, object path/role and generation; reject wrong IDs, truncation, reordering, invalid nonce or unexpected object. Define durability semantics for Windows separately; rename is not proof of power-loss durability.
+3. Preserve old generation until new manifest authenticates and referenced objects verify. A crash before pointer update leaves old generation authoritative; after update recover new generation only if fully valid. Fail closed on invalid pointer, wrong key, missing object, storage exhaustion or uncertain commit; no empty-vault reinitialization. Never delete user plaintext during QA. Orphan cleanup must not follow links or remove valid generations; document limits around rollback attacks.
+4. Test synthetic files on Windows first: cancellation, interrupted write, tampered chunk/footer, wrong key/project/path, forced termination, corrupt pointer, disk-full injection, lock contention, symlink/reparse rejection, restart and old-generation preservation. Validate actual filesystem and power-loss claims independently.
+5. After atomic publication proof, implement isolated IPC and media adapters with bounded memory, long audio, compressed inputs, FFmpeg seek/probe, CPU/GPU fallback, and seekable playback. Then clean-account recovery, migration, export, and UI/history/batch parity. Do not expose the feature until all gates pass.
+
+## Limits / open checks
+
+Static audit of named modules, not exhaustive filesystem or runtime tracing. Inspect remaining UI dialogs, PDF/DOCX internals, dependencies, Qt caches, pagefile/dumps, external Ollama, OS logging, uninstall and backup/restore with synthetic sentinel monitoring. No claim of secure deletion, forensic residue elimination, rollback resistance, recovery portability, production encrypted storage or release approval. EFS/BitLocker not assumed. No owner recording is used.
+
+Next concrete task: QA-only ciphertext atomic publication and recovery state machine; define fault injection before wiring production. PR #40 normal CI and merge remain separate from this inventory.

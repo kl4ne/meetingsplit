@@ -50,10 +50,10 @@ def test_history_dialog_lists_only_authenticated_projects(app,root):
 
 
 def test_encrypted_editor_saves_immutable_revision_and_locks_original(app,root,monkeypatch):
-    from PySide6.QtWidgets import QMessageBox
-    from desktop.encrypted_transcript_dialog import EncryptedTranscriptDialog
+    import desktop.encrypted_transcript_dialog as ui
+    EncryptedTranscriptDialog=ui.EncryptedTranscriptDialog
     meeting=completed_meeting(root)
-    monkeypatch.setattr(QMessageBox,"information",lambda *args,**kwargs:QMessageBox.StandardButton.Ok)
+    monkeypatch.setattr(ui,"_plain_message",lambda *args,**kwargs:None)
     dialog=EncryptedTranscriptDialog(root,meeting.identity,lambda en,es:en)
     assert dialog.rows.count()==2
     assert dialog.save_button.isEnabled() is False

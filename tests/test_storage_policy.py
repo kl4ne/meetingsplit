@@ -56,3 +56,33 @@ def test_reject_protected_data_root_before_writes(tmp_path,monkeypatch):
     with pytest.raises(StorageModeError):
         storage.configure_data_root(root)
     assert not list(root.iterdir())
+
+
+@pytest.mark.parametrize("field,value",[
+    ("local_summary",True),("local_summary",False),("ollama_model","qwen3.5:9b"),
+    ("provider","ollama"),("storage_mode","legacy"),("retry_minutes_folder","private"),
+])
+def test_protected_batch_rejects_legacy_ai_settings_before_io(field,value):
+    from engine.encrypted_batch import create_queue
+
+    class UntouchableProfile:
+        def snapshot_versioned(self):
+            pytest.fail("Unsupported protected settings must be rejected before vault access")
+
+    settings={"model":"tiny","language":"en","preserve_quality":False,"cpu_only":True}
+    settings[field]=value
+    with pytest.raises(ValueError,match="Invalid encrypted batch settings"):
+        create_queue(UntouchableProfile(),["unused-private.wav"],settings,expected_generation="unused")
+
+
+def test_legacy_minutes_retry_rejects_protected_folder_before_ai(tmp_path,monkeypatch):
+    folder=tmp_path/"MeetingSplit-private"
+    folder.mkdir()
+    (folder/"current.vault").write_bytes(b"synthetic-ciphertext")
+    monkeypatch.setattr(job,"validate_local_folder",lambda p:p)
+    def forbidden(*args,**kwargs):
+        pytest.fail("Protected project must not reach legacy minutes execution")
+    monkeypatch.setattr(job,"_retry_minutes_locked",forbidden)
+    with pytest.raises(StorageModeError):
+        job.retry_minutes(folder,tmp_path,lambda *_:None)
+    assert sorted(p.name for p in folder.iterdir())==["current.vault"]

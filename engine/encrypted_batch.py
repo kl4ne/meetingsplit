@@ -142,6 +142,9 @@ def _status(entries):
 
 
 def create_queue(profile,recordings,settings,*,expected_generation,cancel=None):
+    # Validate the transcription-only allowlist before touching the vault or source.
+    # In particular, never accept legacy local_summary/provider/Ollama settings.
+    clean_settings=_settings(settings)
     task=cancel or Cancellation()
     generation,objects=profile.snapshot_versioned()
     if generation!=expected_generation:
@@ -151,7 +154,6 @@ def create_queue(profile,recordings,settings,*,expected_generation,cancel=None):
         raise ValueError("Encrypted batch queue limit reached")
     if not isinstance(recordings,list) or not 1<=len(recordings)<=MAX_RECORDINGS:
         raise ValueError("Select 1–100 encrypted batch recordings")
-    clean_settings=_settings(settings)
     settings_hash=hashlib.sha256(_encode(clean_settings)).hexdigest()
     entries=[]
     seen=set()

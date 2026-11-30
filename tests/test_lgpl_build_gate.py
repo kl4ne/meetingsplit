@@ -44,7 +44,7 @@ def test_media_source_and_native_audit_are_pinned():
 def test_public_ci_uses_pinned_lgpl_ffmpeg_tools_without_building_or_packaging():
     workflow = (ROOT/'.github/workflows/windows-build.yml').read_text(encoding='utf-8')
     helper = (ROOT/'qa/prepare_lgpl_ffmpeg_tools.ps1').read_text(encoding='utf-8')
-    assert 'qa/prepare_lgpl_ffmpeg_tools.ps1' in workflow
+    assert 'qa/prepare_lgpl_ffmpeg_tools.ps1' in workflow.replace('\\\\', '/')
     assert 'prepare_lgpl_media.ps1' not in workflow
     assert 'autobuild-2026-11-24-12-41' in helper
     assert 'dbed3e64d68de76472bf2cd0b0f3250384fb96bac14b635a708e998f6e1d6996' in helper

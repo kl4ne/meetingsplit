@@ -37,6 +37,9 @@ def serve(owner):
                     raise ValueError("Model identity mismatch")
                 model = WhisperModel(str(directory), device="cpu", compute_type="int8", cpu_threads=2, num_workers=1)
                 result = b"ready"
+            elif op == b"P" and model is not None:
+                from qa.encrypted_window_contract import execute
+                result = json.dumps(execute(model,data), ensure_ascii=False).encode("utf-8")
             elif op == b"W" and model is not None:
                 waveform = pcm_s16le_to_float32(data)
                 if not 0 < waveform.size <= 60 * 16000:

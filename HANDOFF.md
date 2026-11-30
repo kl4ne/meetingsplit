@@ -1,3 +1,9 @@
+# Continuidad — perfil fusionado; recuperación de raíz y migración de diccionario en PR — 30 nov. 2026
+
+PR #61 fusionado en main 1dae3f52874783394ab568087cd4a0377a2a43c9; [CI 46464978824](https://github.com/kl4ne/meetingsplit/actions/runs/46464978824) Windows y auditoría SUCCESS. PR #62 [recuperación coordinada](https://github.com/kl4ne/meetingsplit/pull/62), rama feature/portable-root-recovery, head d9466bfe6810576cfcac70b810e0977e1b50494d; tres pruebas nuevas y CI pendiente. PR #63 [migración diccionario](https://github.com/kl4ne/meetingsplit/pull/63), rama feature/legacy-dictionary-migration, head 4821d27e86d3eb5bae56738d136b0693d3eb38e0; copia explícita de diccionario legado con hash, CAS, preservación de cola y fuente, sin overwrite; tres pruebas Windows nuevas, CI pendiente. Las reuniones y colas históricas NO están migradas: sus planes/recibos no equivalen a los protegidos. Siguiente: verificar ambos PR, después definir migración histórica sin reejecutar ni inventar recibos, dispatcher protegido, residuos y frozen/NVIDIA. Sin reabrir Ollama/diarización, 1.0.2 instalada intacta, release_allowed=false.
+
+---
+
 # Continuidad — reunión fusionada y recuperación coordinada de raíz preparada — 30 nov. 2026
 
 PR #60 fusionado en main 5179173190ec2cd91dedfabb954164a709240c29; [CI 46464416360](https://github.com/kl4ne/meetingsplit/actions/runs/46464416360) Windows y auditoría SUCCESS. PR #61 [CI 46464978824](https://github.com/kl4ne/meetingsplit/actions/runs/46464978824): auditoría SUCCESS, Windows todavía in_progress al consultar; no fusionar hasta verde.

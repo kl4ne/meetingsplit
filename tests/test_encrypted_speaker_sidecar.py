@@ -123,7 +123,7 @@ def test_invalid_or_wrong_transcript_sidecar_rejected(root,completed):
         meeting.save_speaker_sidecar(invalid,expected_generation=meeting.read()[0],
             expected_transcript_sha256=digest,expected_parent_sidecar_id=None)
     valid=sidecar(rows,digest)
-    with pytest.raises(ValueError,match="source changed"):
+    with pytest.raises(ValueError,match="transcript changed"):
         meeting.save_speaker_sidecar(valid,expected_generation=meeting.read()[0],
             expected_transcript_sha256="f"*64,expected_parent_sidecar_id=None)
 

@@ -169,13 +169,23 @@ def child(owner_pid):
         try:
             if operation==b"L" and model is None:
                 settings=json.loads(data)
-                if not isinstance(settings,dict) or set(settings)!={"model","cache","preserve_quality","cpu_only"}:
+                if not isinstance(settings,dict) or set(settings)!={"model","cache","model_path","preserve_quality","cpu_only"}:
                     raise ValueError("Invalid model request")
                 name=settings["model"]
                 if not isinstance(name,str) or name not in ("tiny","small","medium","large-v3"):
                     raise ValueError("Invalid model name")
                 cache=Path(settings["cache"])
-                if settings["cpu_only"] is True:
+                model_path=settings["model_path"]
+                if model_path is not None:
+                    if settings["cpu_only"] is not True or not isinstance(model_path,str):
+                        raise ValueError("Pinned model path is CPU-QA only")
+                    from faster_whisper import WhisperModel
+                    path=Path(model_path).resolve(strict=True)
+                    if not path.is_dir() or not (path/"model.bin").is_file():
+                        raise ValueError("Pinned model directory unavailable")
+                    model=WhisperModel(str(path),device="cpu",compute_type="int8",cpu_threads=2,num_workers=1)
+                    device="CPU"
+                elif settings["cpu_only"] is True:
                     from .transcription import load_cpu_whisper
                     model=load_cpu_whisper(name,model_cache=cache)
                     device="CPU"
@@ -297,8 +307,9 @@ class EncryptedInferenceWorker:
         finally:
             self._lock.release()
 
-    def load(self,model,cache,*,preserve_quality=False,cpu_only=False):
+    def load(self,model,cache,*,preserve_quality=False,cpu_only=False,model_path=None):
         payload=json.dumps({"model":model,"cache":str(Path(cache).resolve()),
+            "model_path":str(Path(model_path).resolve()) if model_path is not None else None,
             "preserve_quality":bool(preserve_quality),"cpu_only":bool(cpu_only)},
             separators=(",",":")).encode("utf-8")
         result=json.loads(self.exchange(b"L",payload,timeout=3600))

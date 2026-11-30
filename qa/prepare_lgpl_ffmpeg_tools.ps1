@@ -30,7 +30,7 @@ try {
   foreach ($name in @('ffmpeg.exe','ffprobe.exe')) {
     Copy-Item -LiteralPath (Join-Path $binaryDir $name) -Destination (Join-Path $bin $name) -Force
   }
-  Copy-Item -LiteralPath (Join-Path $binaryDir '*.dll') -Destination $bin -Force
+  Copy-Item -Path (Join-Path $binaryDir '*.dll') -Destination $bin -Force
   foreach ($name in @('ffmpeg.exe','ffprobe.exe')) {
     $output = & (Join-Path $bin $name) -version 2>&1
     if ($LASTEXITCODE -ne 0) { throw "$name failed to start" }

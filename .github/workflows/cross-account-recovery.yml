@@ -1,0 +1,43 @@
+name: Windows cross-account portable recovery QA
+on:
+  push:
+    branches: [feature/cross-account-recovery-qa]
+    paths: ['qa/run_cross_account_recovery.py','qa/run_cross_account_target.ps1','.github/workflows/cross-account-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  source:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m qa.run_cross_account_recovery export qa-transfer
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-cross-account-recovery-fixture
+          path: qa-transfer/
+          if-no-files-found: error
+          retention-days: 1
+  target:
+    needs: source
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - uses: actions/download-artifact@v4
+        with:
+          name: synthetic-cross-account-recovery-fixture
+          path: qa-transfer
+      - name: Restore as newly created local Windows account
+        shell: pwsh
+        run: .\qa\run_cross_account_target.ps1

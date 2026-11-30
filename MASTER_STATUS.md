@@ -1,3 +1,15 @@
+# Continuidad — integración interna de almacenamiento cifrado, etapas 1 y 2 — 30 nov. 2026
+
+PR #47 fusionado en `b1a788f52a7ff77e844a0eb0411e140ffcdac932` tras CI 46367517980 SUCCESS. Admisión fail-closed [46367767626](https://github.com/kl4ne/meetingsplit/actions/runs/46367767626): 14 passed. Motor interno [46367980093](https://github.com/kl4ne/meetingsplit/actions/runs/46367980093), commit `2132a3ba8c4856ba17b1b4d1a0aa5081a4e8f0be`: 4 passed in 0.21s. Formato compatible con QA; objetos autenticados y commits acotados, sin fallback ni rutas plaintext. Consolidar etapas 1 y 2 en un PR; cifrado no disponible a usuarios. Próximo: metadatos y checkpoints transaccionales internos, historial protegido, reconciliación de implementaciones duplicadas, después media/IPC y consumidores. Sin migración real ni activación; 1.0.2 intacta, release_allowed=false.
+
+---
+
+# Continuidad — recuperación portable y migración no destructiva aprobadas en QA — 30 nov. 2026
+
+PR #46 fusionado en `a5363527afd7b962be01495761cf1168c8b2b4b6` tras CI 46366738289 SUCCESS. Recuperación portable [46366643822](https://github.com/kl4ne/meetingsplit/actions/runs/46366643822): 14 passed. Prueba cruzada inicial 46366938494 falló por SID idéntico; corregida con cuenta local desechable en [46367157378](https://github.com/kl4ne/meetingsplit/actions/runs/46367157378), SUCCESS, SID distinto, DPAPI origen rechazado, restauración de tres objetos y DPAPI destino verificados. Migración/restauración atómica [46367366840](https://github.com/kl4ne/meetingsplit/actions/runs/46367366840), commit `74f72c6cc5ebb16805edbe9afc6dc9fcdfe1f7fe`: 13 passed in 0.99s, fuente conservada, interrupciones y rechazo de corrupción. Consolidar las tres ramas en un PR. Son prototipos acotados con datos sintéticos, sin migración productiva, sin prueba de apagón físico ni dispositivo del propietario. Siguiente: CI del PR, diseñar integración de almacenamiento productivo y eliminar rutas plaintext por fases; no habilitar hasta completar las puertas de seguridad. 1.0.2 intacta, release_allowed=false.
+
+---
+
 # Continuidad — reanudación real cifrada aprobada — 30 nov. 2026
 
 PR #45 fusionado `7a116fc5667c0a4aa5491d9e3b219de651944d61` tras CI 46366205214 SUCCESS. Run [46366405313](https://github.com/kl4ne/meetingsplit/actions/runs/46366405313), `4535028277d99a9f79fe643fa2a6782ca5eb4b84`: 65 s sintéticos, 1040000 muestras, dos ventanas solapadas, Tiny CPU real mediante IPC P. Primera inferencia [1], segunda sesión [2]; prefijo preservado, recuperación final idéntica sin reinferencia; texto completo de tres repeticiones; 12.615 s totales. Workspace ciphertext excepto lock. Artefacto JSON 15352203470; log y metadatos verificados, ZIP no abierto independientemente. Interrupción controlada, no apagón real ni precisión general/GPU/producción. En paralelo recuperación portable mediante clave aleatoria de 256 bits, rama `feature/portable-recovery-envelope-qa`, `7c1b164bf390b66c1d3c143b35b7201f6afa417f`, run 46366643822 pendiente. Próximo: CI del PR real resume, verificar recuperación portable y prueba en otra cuenta Windows. `release_allowed=false`; instalación 1.0.2 intacta.

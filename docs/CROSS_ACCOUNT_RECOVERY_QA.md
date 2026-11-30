@@ -1,0 +1,9 @@
+## Correction — 30 Nov 2026
+
+Run 46366938494: source succeeded, target failed before restore because the hosted runner accounts had identical SID hashes. This is not a cryptographic or restore failure and is not evidence of cross-account recovery. New target step explicitly creates a disposable local account, loads its profile and executes the same verifier under its credentials. The existing distinct-SID and source-DPAPI-rejection checks remain mandatory. Synthetic-only key and fixture; account created only on hosted test runner and removed in finally. No change to owner machine or release gate.
+
+# Cross-account portable restore — QA only
+
+Portable envelope focused run 46366643822: 14 passed in 0.15s, commit 7c1b164bf390b66c1d3c143b35b7201f6afa417f. New independent Windows runner proof is pending. Two jobs establish distinct hashed Windows account SIDs and a source DPAPI self-check; target must reject source DPAPI blob while recovering all three synthetic objects from portable backup and wrapping them with target local DPAPI. Wrong key and corrupted backup must fail before destination creation. Transfer artifact contains only synthetic backup, synthetic DPAPI probe, and hashed identity/integrity receipts. Deliberately PUBLIC deterministic fixture key in source code is used solely for cross-runner transport; never for owner data, never a production recovery key. Prior random-key generator tested separately. This is a clean hosted Windows identity/runner test, not physical owner-device validation, key distribution, large media recovery, or interrupted restore proof. No owner data, no production changes. Release gate false.
+
+Next: verify both jobs, consolidate portable recovery and cross-account proof; test interrupted restoration and fail-closed migration. PR #46 independently pending.

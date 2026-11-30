@@ -1,0 +1,20 @@
+name: Windows atomic restore and migration QA
+on:
+  push:
+    branches: [feature/atomic-restore-migration-qa]
+    paths: ['qa/atomic_restore_migration.py','tests/test_atomic_restore_migration.py','.github/workflows/atomic-restore-migration.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q tests/test_atomic_restore_migration.py

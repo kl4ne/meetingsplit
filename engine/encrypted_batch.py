@@ -278,9 +278,18 @@ def run_queue(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
     task=cancel or Cancellation()
     queue=load_queue(profile,identity)
     for position,entry in enumerate(queue["entries"],1):
-        task.check()
         project_id=entry["project_id"]
         settings=queue["settings"]
+        try:
+            task.check()
+        except JobCancelled:
+            if entry["status"] in ("queued","running"):
+                try:
+                    update_entry(profile,identity,position,"cancelled",
+                        expected_generation=profile.snapshot_versioned()[0])
+                except Exception:
+                    pass
+            raise
         if entry["status"]=="complete":
             if not open_existing_internal(base,project_id,
                     source_sha256=entry["source_sha256"],source_bytes=entry["source_bytes"],

@@ -1,3 +1,4 @@
+from pathlib import Path
 import copy
 
 import pytest
@@ -95,3 +96,37 @@ def test_display_does_not_infer_names_or_split_text():
     rows = build_display_rows(source(), sidecar(), tr)
     assert all("Roberto" not in row["speaker"] for row in rows)
     assert rows[0]["text"] == source()["segments"][0]["text"]
+
+
+
+def test_native_dialog_is_read_only_and_shows_uncertain_segments():
+    from PySide6.QtWidgets import QApplication, QTableWidget
+    from desktop.speaker_dialog import SpeakerAnalysisDialog
+    import os
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    app = QApplication.instance() or QApplication([])
+    dlg = SpeakerAnalysisDialog(source(), [{
+        "id": "DIARIZACION-" + "a" * 24,
+        "model": "pyannote/speaker-diarization-community-1",
+        "model_revision": "3533c8cf8e369892e6b79ff1bf80f7b0286a54ee",
+        "sidecar_sha256": "b" * 64,
+        "sidecar": sidecar(),
+    }], tr)
+    assert dlg.table.rowCount() == 3
+    assert dlg.table.columnCount() == 4
+    assert dlg.table.item(1, 2).text() == "Multiple speakers in this segment"
+    assert dlg.table.item(2, 2).text() == "Overlapping speech"
+    assert dlg.table.editTriggers() == QTableWidget.EditTrigger.NoEditTriggers
+    dlg.close()
+    app.processEvents()
+
+
+def test_results_button_and_bridge_are_gated_by_verified_sidecars():
+    root = Path(__file__).resolve().parents[1]
+    html = (root / "ui" / "index.html").read_text(encoding="utf-8")
+    js = (root / "ui" / "app.js").read_text(encoding="utf-8")
+    bridge = (root / "desktop" / "main.py").read_text(encoding="utf-8")
+    assert 'id="speaker-analysis"' in html and "hidden" in html.split('id="speaker-analysis"', 1)[1].split(">", 1)[0]
+    assert "analyses.length>0" in js
+    assert "load_speaker_sidecar(folder,name)" in bridge
+    assert "def openSpeakerAnalysis(self)" in bridge

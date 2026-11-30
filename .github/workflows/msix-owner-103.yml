@@ -67,7 +67,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Native inventory failed' }
           & $py qa/native_provenance.py dist/MeetingSplit --bin bin --output build/native-provenance.json
           if ($LASTEXITCODE -ne 0) { throw 'Native provenance failed' }
-          & $py -m qa.reconcile_native_receipts build/native-inventory.json build/native-provenance.json
+          & $py -m qa.reconcile_native_receipts build/native-inventory.json build/native-provenance.json | Set-Content -LiteralPath 'build/native-reconciliation.json' -Encoding UTF8
           if ($LASTEXITCODE -ne 0) { throw 'Native receipt reconciliation failed' }
           $inv = Get-Content build/native-inventory.json -Raw | ConvertFrom-Json
           $prov = Get-Content build/native-provenance.json -Raw | ConvertFrom-Json
@@ -175,7 +175,7 @@ jobs:
               Remove-Item -LiteralPath "Cert:\LocalMachine\TrustedPeople\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
               Remove-Item -LiteralPath "Cert:\CurrentUser\My\$($cert.Thumbprint)" -Force -ErrorAction SilentlyContinue
             }
-            foreach ($path in @($stage,$msix,$certFile,$activation,$qaRoot)) {
+            foreach ($path in @($stage,$certFile,$activation,$qaRoot)) {
               Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction SilentlyContinue
             }
           }
@@ -187,6 +187,10 @@ jobs:
           $bundle = Join-Path $env:GITHUB_WORKSPACE 'qa-bundle\qa\owner-103'
           $key = Join-Path $bundle 'recipient-public.pem'
           if ((Get-FileHash -LiteralPath $key -Algorithm SHA256).Hash.ToLowerInvariant() -ne '01e9fb36f0f8009a8872262ae2c2a9e7f7d252312fa3174358e75f746a3dd8af') { throw 'Unexpected owner recipient key' }
+          $msix = Join-Path $env:RUNNER_TEMP 'MeetingSplit-1.0.3-private-qa.msix'
+          if (!(Test-Path -LiteralPath $msix -PathType Leaf)) { throw 'Validated MSIX missing before encryption' }
+          $expected = (Get-Content -LiteralPath 'build/msix-103-receipt.json' -Raw | ConvertFrom-Json).msix_sha256
+          if ((Get-FileHash -LiteralPath $msix -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) { throw 'MSIX bytes changed after validation' }
           $receipts = Join-Path $env:RUNNER_TEMP 'MeetingSplit-103-msix-receipts.zip'
           $required = @('build/native-inventory.json','build/native-provenance.json','build/native-reconciliation.json','build/portable-receipt.json','build/msix-103-receipt.json','build/msix-103-self-check.json','build/msix-103-ui-qa.json')
           foreach ($file in $required) { if (!(Test-Path -LiteralPath $file)) { throw "Missing MSIX receipt: $file" } }
@@ -199,6 +203,14 @@ jobs:
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $sealedMsix)) { throw 'Encrypted MSIX artifact missing' }
           node (Join-Path $bundle 'seal-owner-artifact.mjs') $key $receipts $sealedReceipts
           if ($LASTEXITCODE -ne 0 -or !(Test-Path $sealedReceipts)) { throw 'Encrypted MSIX receipts missing' }
+      - name: Delete unencrypted MSIX and receipt archive
+        if: always()
+        shell: powershell
+        run: |
+          foreach ($file in @('MeetingSplit-1.0.3-private-qa.msix','MeetingSplit-103-msix-receipts.zip')) {
+            $path = Join-Path $env:RUNNER_TEMP $file
+            if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Force -ErrorAction Stop }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: MeetingSplit-103-sealed-msix

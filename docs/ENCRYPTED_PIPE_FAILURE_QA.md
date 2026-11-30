@@ -7,7 +7,7 @@ Status: focused QA and full PR CI passed; PR #38 merged. Post-merge main CI is r
 - Full PR Windows CI [46359483740](https://github.com/kl4ne/meetingsplit/actions/runs/46359483740): **832 passed, 17 skipped**; browser UI regression **17 passed**.
 - Dependency audit: no known vulnerabilities; 0 distinct package/version/advisory rows.
 - Synthetic mono 16 kHz WAV decoded through pinned LGPL FFmpeg/ffprobe stdin/stdout pipes; PCM matched exactly; float32 adapter produced finite shape `(16000,)`.
-- Main post-merge CI [46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) is in progress.
+- Main post-merge CI [46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) passed: **832 passed, 17 skipped**.
 
 ## Limits
 

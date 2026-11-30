@@ -1,3 +1,9 @@
+# Continuidad — sidecar de diarización almacenado dentro del vault cifrado — 30 nov. 2026
+
+PR #53 fusionado en main `3335917cf9b83b1b1e090ccb8992d61eef79cb7c`. QA enfocado [46374605234](https://github.com/kl4ne/meetingsplit/actions/runs/46374605234): 13 passed in 1.76s. CI PR [46374688520](https://github.com/kl4ne/meetingsplit/actions/runs/46374688520): 1004 passed, 17 skipped in 83.05s; browser 17 passed in 26.75s; dependency audit SUCCESS. Sidecar opcional e inmutable dentro del objeto autenticado de la reunión, ligado al hash del transcript original y duración, CAS/parent IDs, idempotencia; convive con revisiones manuales y no escribe transcript, etiquetas de speaker ni sidecar en archivos plaintext. 10 sidecars, límite agregado 2 MiB. Solo persistencia/alineación; no pyannote inference, DER, UI ni activación. Post-merge main CI [46375138107](https://github.com/kl4ne/meetingsplit/actions/runs/46375138107) en curso. Próximo: vault cifrado de perfil para diccionario personal y ledger de colas; paths/errores de cola cifrados; Ollama permanece bloqueado en modo cifrado hasta garantizar que proceso/logs/cache no persistan prompts. 1.0.2 intacta; `release_allowed=false`.
+
+---
+
 # Encrypted storage — production path and checkpoint inventory
 
 30 Nov 2026. Source audited at `b349408ed5263eb8be3e35732c48927b9a446875` (PR #40, QA-only changes over main). This is a design inventory, not an encryption implementation. The focused synthetic inference succeeded in run 46363164378; it does not establish production security. Installed 1.0.2 remains untouched; 1.0.3 is private QA; release_allowed=false.

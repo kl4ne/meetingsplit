@@ -154,7 +154,7 @@ def _encrypt_stream(source, target, project_id, relative_path, *,
     project, path = _metadata(project_id, relative_path)
     key, wrapped = material(project, path)
     if len(key) != 32 or not wrapped or len(wrapped) > MAX_WRAPPED_KEY:
-        raise ValueError("Key material outside format bounds")
+        raise ValueError("DPAPI wrapped key outside format bounds" if magic == MAGIC else "Key material outside format bounds")
     nonce_prefix = secrets.token_bytes(4)
     file_id = secrets.token_bytes(16)
     header_len = _HEADER.size + len(project) + len(path) + len(wrapped)
@@ -289,7 +289,7 @@ def _iter_decrypt_stream(source, expected_project_id, expected_relative_path, *,
     try:
         key = resolve_key(project, path, wrapped)
     except OSError as exc:
-        raise StreamingContainerError("Stream key recovery failed") from exc
+        raise StreamingContainerError("DPAPI key unwrap failed" if magic == MAGIC else "Stream key recovery failed") from exc
     if len(key) != 32:
         raise StreamingContainerError("Unwrapped data key has invalid size")
 

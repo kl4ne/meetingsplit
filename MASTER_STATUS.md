@@ -1,3 +1,15 @@
+# Continuidad — IPC privado aprobado en QA — 30 nov. 2026
+
+PR #41 fusionado en `main` como `95b46f8b3908898a7d64269d2ade4c33f42322cc` tras Windows CI 46364135678 SUCCESS. Publicación atómica: 16 pruebas aprobadas. IPC privado: [46364376045](https://github.com/kl4ne/meetingsplit/actions/runs/46364376045), commit `d015e4f271071ab0bded8c79e1f097eef4580d68`, 18 passed in 1.45s. Transporte sintético por pipes heredados, frames acotados, persistencia, muerte del hijo, timeout, cancelación, rechazo de errores y sin archivos IPC en temp de prueba. No demuestra protección contra inspección de memoria, apagón físico, ejecución congelada o inferencia productiva. Próximo: PR/CI del IPC y después fragmentación multimedia acotada y paridad de worker. `release_allowed=false`; 1.0.2 intacta.
+
+---
+
+# Continuidad — publicación atómica cifrada aprobada en QA — 30 nov. 2026
+
+Windows [46364027523](https://github.com/kl4ne/meetingsplit/actions/runs/46364027523), job 141665418871, commit `f707bd3b1fa69893f1000a800fcbcba331193b2e`: 16 passed in 1.26s. Roundtrip y sentinel sintético, inyección de errores antes/después del reemplazo, os._exit y reinicio, corrupción/ausencia de pointer y objetos, identidad incorrecta, inicialización exclusiva, lock cooperativo, hardlink y límites validados. Sin afirmación de resistencia a apagón físico, disco lleno real, ataques concurrentes o rollback, ni recuperación portable. Prototipo acotado, QA-only. Próximo: PR y CI requerido; después IPC privado con frames acotados, cancelación y muerte del worker, sin request/response plaintext. Mantener 1.0.2 instalada y `release_allowed=false`.
+
+---
+
 # Continuidad — inventario de almacenamiento y publicación atómica — 30 nov. 2026
 
 PR #40 fusionado en `main` como `ad9fdd1a184c79ca4cd6e734117e6efdee1d02cd`; Windows CI PR [46363454295](https://github.com/kl4ne/meetingsplit/actions/runs/46363454295) SUCCESS. Inferencia real sintética ya aprobada en 46363164378; no repetirla. Inventario de rutas/checkpoints/IPC/playback/exportación en [docs/ENCRYPTED_STORAGE_PATH_INVENTORY_1_0_3.md](https://github.com/kl4ne/meetingsplit/blob/main/docs/ENCRYPTED_STORAGE_PATH_INVENTORY_1_0_3.md), auditoría estática (no exhaustive runtime trace). Siguiente: QA-only publicación atómica de ciphertext y recuperación mediante generaciones autenticadas, con pruebas de fallos y reinicio. Después IPC y adaptadores de media. Sin migración real ni integración productiva. Mantener 1.0.2 instalada y `release_allowed=false`.

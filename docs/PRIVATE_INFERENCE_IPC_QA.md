@@ -1,3 +1,9 @@
+# Continuidad — IPC privado aprobado en QA — 30 nov. 2026
+
+PR #41 fusionado en `main` como `95b46f8b3908898a7d64269d2ade4c33f42322cc` tras Windows CI 46364135678 SUCCESS. Publicación atómica: 16 pruebas aprobadas. IPC privado: [46364376045](https://github.com/kl4ne/meetingsplit/actions/runs/46364376045), commit `d015e4f271071ab0bded8c79e1f097eef4580d68`, 18 passed in 1.45s. Transporte sintético por pipes heredados, frames acotados, persistencia, muerte del hijo, timeout, cancelación, rechazo de errores y sin archivos IPC en temp de prueba. No demuestra protección contra inspección de memoria, apagón físico, ejecución congelada o inferencia productiva. Próximo: PR/CI del IPC y después fragmentación multimedia acotada y paridad de worker. `release_allowed=false`; 1.0.2 intacta.
+
+---
+
 # Private inference IPC — synthetic QA
 
 Candidate only; no production integration. Existing engine/inference_worker.py uses plaintext request/response files and path-based inference. This prototype replaces only the transport in an isolated harness with private inherited stdio pipes, binary framed messages with monotonically increasing request IDs and max 4 MiB payload, one exchange at a time, bounded deadlines, cancellation, direct-worker teardown and fail-closed protocol errors. Stderr goes to DEVNULL; no payload in command-line arguments, filenames, network or diagnostic logs. Worker watches actual owner PID on Windows (process handle). A trusted direct base Python interpreter is used; packaged/frozen invocation, descendants, unexpected parent termination, actual inference and GPU fallback are not yet tested. IPC is plaintext in process memory/pipes, not a cryptographic channel; it does not protect against privileged process inspection, pagefile, dumps or hostile local code. No claims of OS-wide filesystem residue absence. Temp-environment sentinel test is limited to the specified directory.

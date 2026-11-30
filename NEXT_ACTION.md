@@ -1,6 +1,18 @@
-# Continuidad — transporte IPC privado QA — 30 nov. 2026
+# Continuidad — IPC privado aprobado en QA — 30 nov. 2026
 
-Rama `feature/private-inference-ipc-qa`: transporte stdio acotado sintético, sin request/response plaintext en disco; frames, IDs, timeouts, cancelación, muerte del worker, stderr descartado. Validación Windows pendiente. PR #41 publicación atómica continúa con CI independiente. Ver `docs/PRIVATE_INFERENCE_IPC_QA.md`. No inferencia real repetida ni integración productiva; `release_allowed=false`.
+PR #41 fusionado en `main` como `95b46f8b3908898a7d64269d2ade4c33f42322cc` tras Windows CI 46364135678 SUCCESS. Publicación atómica: 16 pruebas aprobadas. IPC privado: [46364376045](https://github.com/kl4ne/meetingsplit/actions/runs/46364376045), commit `d015e4f271071ab0bded8c79e1f097eef4580d68`, 18 passed in 1.45s. Transporte sintético por pipes heredados, frames acotados, persistencia, muerte del hijo, timeout, cancelación, rechazo de errores y sin archivos IPC en temp de prueba. No demuestra protección contra inspección de memoria, apagón físico, ejecución congelada o inferencia productiva. Próximo: PR/CI del IPC y después fragmentación multimedia acotada y paridad de worker. `release_allowed=false`; 1.0.2 intacta.
+
+---
+
+# Continuidad — publicación atómica cifrada aprobada en QA — 30 nov. 2026
+
+Windows [46364027523](https://github.com/kl4ne/meetingsplit/actions/runs/46364027523), job 141665418871, commit `f707bd3b1fa69893f1000a800fcbcba331193b2e`: 16 passed in 1.26s. Roundtrip y sentinel sintético, inyección de errores antes/después del reemplazo, os._exit y reinicio, corrupción/ausencia de pointer y objetos, identidad incorrecta, inicialización exclusiva, lock cooperativo, hardlink y límites validados. Sin afirmación de resistencia a apagón físico, disco lleno real, ataques concurrentes o rollback, ni recuperación portable. Prototipo acotado, QA-only. Próximo: PR y CI requerido; después IPC privado con frames acotados, cancelación y muerte del worker, sin request/response plaintext. Mantener 1.0.2 instalada y `release_allowed=false`.
+
+---
+
+# Continuidad — QA de publicación atómica cifrada — 30 nov. 2026
+
+Rama `feature/encrypted-atomic-publication-qa`: prototipo Windows QA-only, objetos acotados y pointer cifrado, lock cooperativo, staging ciphertext, verificación y recuperación fail-closed. Pruebas sintéticas de interrupción y reinicio pendientes de resultado. Ver `docs/ENCRYPTED_ATOMIC_PUBLICATION_QA.md`. No integrar ni migrar datos, no repetir inferencia aprobada. `release_allowed=false`.
 
 ---
 

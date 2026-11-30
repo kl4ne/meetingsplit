@@ -1,3 +1,9 @@
+# Fase 5 — 1.0.3 privada: preflight MSIX del payload exacto aprobado
+
+Build 46340673420; portable autenticado y cotejado con recibo SHA-256 479cfcd2c32dd2890fb372306d15304e4874f13f9dc499f8989e98c74c11ce66. 837/837 archivos verificados, CRC y hashes correctos, 239 nativos; staging independiente conserva todos los bytes y añade únicamente manifest QA 1.0.3.0 y tres imágenes sintéticas. Helper y registro en feature/msix-feasibility: d6bd1057254401f6e05085a842d373708e2bfbce. No se creó, firmó ni instaló MSIX: falta entorno Windows SDK desechable con acceso privado al payload exacto; no subir payload descifrado ni claves a CI público. Próximo: MakeAppx, firma temporal, activación y pruebas de datos en ese entorno. No repetir compilación ni preflight. Seguridad/licencias pendientes, release_allowed=false, 1.0.2 instalada intacta.
+
+---
+
 # Fase 5 — 1.0.3 privada compilada; recibos recuperados y reconciliados
 
 [Run 46340673420](https://github.com/kl4ne/meetingsplit/actions/runs/46340673420), job 141591322381, success; fuente d137540b505a21f1820c6fc369df14b5b1123924, workflow ad6e3a2e58364910a328527e31e5f9399a1e977f. 790 pruebas aprobadas, 2 omitidas; 837 archivos/239 binarios nativos, inventario ZIP coincide con frozen; clean install, self-check, UI EN render/teardown, reinstalación, uninstall y datos externos preservados. No aceptación física GPU, upgrade desde 1.0.2, cancelación interactiva ni firma.

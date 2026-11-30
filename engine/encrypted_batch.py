@@ -7,7 +7,7 @@ import re
 import uuid
 from datetime import datetime,timezone
 
-from .control import Cancellation
+from .control import Cancellation,JobCancelled
 from .encrypted_media import MAX_SOURCE
 from . import job
 from .encrypted_profile import EncryptedProfile
@@ -274,7 +274,6 @@ def run_queue(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
               model_path=None,worker_factory=None):
     """Run one encrypted queue serially; queue state and project IDs survive restarts."""
     from .encrypted_transcription import create_internal,open_existing_internal,run_internal
-    from .control import JobCancelled
     task=cancel or Cancellation()
     queue=load_queue(profile,identity)
     for position,entry in enumerate(queue["entries"],1):

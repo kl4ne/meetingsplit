@@ -51,7 +51,7 @@ def test_queue_roundtrip_and_no_plaintext_metadata(root,profile):
 
 
 def test_queue_lifecycle_and_safe_error_codes(root,profile):
-    from engine.encrypted_batch import create_queue,update_entry,list_queues
+    from engine.encrypted_batch import create_queue,update_entry,list_queues,load_queue
     a,b=sources(root)
     created=create_queue(profile,[a,b],settings(),expected_generation=profile.snapshot_versioned()[0])
     gen=profile.snapshot_versioned()[0]

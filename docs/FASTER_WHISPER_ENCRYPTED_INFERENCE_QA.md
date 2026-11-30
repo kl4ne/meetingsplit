@@ -1,6 +1,6 @@
 # Encrypted audio to real Faster-Whisper inference — QA only
 
-Status: implementation queued on `feature/faster-whisper-inference-qa`; no production integration.
+Status: draft PR [#39](https://github.com/kl4ne/meetingsplit/pull/39) open; full PR CI [#46361334550](https://github.com/kl4ne/meetingsplit/actions/runs/46361334550) is in progress. No production integration.
 
 ## Bounded proof
 

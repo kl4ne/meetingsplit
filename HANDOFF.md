@@ -1,3 +1,11 @@
+# Fase 3 — visor de hablantes integrado en main (30 nov. 2026)
+
+PR #31 fusionado: fe0a98738c512f9831d3888ae7c3a24123dc9383. Incluye contrato de alineación conservadora, almacenamiento inmutable de sidecars ligados por SHA-256 a la transcripción, visor nativo bilingüe de solo lectura y módulos QA Community-1 que faltaban para las pruebas existentes. El botón de hablantes solo aparece si hay sidecar válido; muestra etiquetas anónimas y conserva mixed/overlap/uncertain/unassigned. No identifica personas, no ejecuta inferencia, no descarga modelos, no toca Ollama, no modifica audios/transcripciones ni añade sidecars al ZIP. CI completo del PR en Windows / Python 3.14.10: 790 pruebas aprobadas, 2 omitidas; browser UI 17 aprobadas; auditoría de dependencias aprobada. El bloqueo previo de lxml se corrigió construyendo lxml 6.2.1 con dependencias XML estáticas, conservando el runtime aprobado 3.14.10. El push CI de main está ejecutándose tras el merge. Docs técnicas: SPEAKER_ALIGNMENT_CONTRACT.md, SPEAKER_SIDECAR_STORAGE.md y SPEAKER_VIEWER_UI.md.
+
+Pendiente crítico de Fase 3: ejecutar inferencia Community-1 real en ASUS con fixture AMI y revisar DER, RTF y RAM. La integración automática sigue desactivada. Fase 5: recibos originales 1.0.2 y ensayo MSIX privado siguen pendientes. Instalación 1.0.2 intacta, Ollama opcional, release_allowed=false.
+
+---
+
 Fase 3 — visor de hablantes de solo lectura preparado en rama aislada feature/speaker-viewer-ui. Muestra etiquetas anónimas junto a la transcripción original solo cuando existe un sidecar que pasa validación SHA-256 y coincide con la transcripción actual. Acción bilingüe oculta por defecto; no ejecuta Community-1, no solicita tokens, no altera el audio/transcripción ni modifica el ZIP. Ollama permanece independiente. Windows 2022 / Python 3.13 / Qt offscreen run 46334021204 success: 74 pruebas aprobadas; node --check de ui/app.js y ui/locales.js aprobados. No se ha fusionado a main ni generado instalador. Falta inferencia real Community-1 en ASUS y DER/rendimiento AMI; solo entonces integrar ejecución opcional. 1.0.2 intacta, release_allowed=false.
 
 ---

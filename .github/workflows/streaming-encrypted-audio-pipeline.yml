@@ -1,0 +1,26 @@
+name: Windows streaming encrypted audio and FFmpeg pipe QA
+on:
+  push:
+    branches: [feature/streaming-encrypted-audio-pipeline]
+    paths: ['qa/streaming_encrypted_container.py','qa/windows_cng_storage_probe.py','qa/prepare_lgpl_ffmpeg_tools.ps1','tests/test_streaming_encrypted_container.py','tests/test_streaming_ffmpeg_pipe.py','.github/workflows/streaming-encrypted-audio-pipeline.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - run: python -m pip install "pytest>=8,<10"
+      - name: Prepare pinned LGPL FFmpeg test tools
+        shell: pwsh
+        run: .\qa\prepare_lgpl_ffmpeg_tools.ps1
+      - name: Streaming crypto and real FFmpeg pipe tests
+        shell: pwsh
+        run: python -m pytest -q tests/test_windows_cng_storage_probe.py tests/test_streaming_encrypted_container.py tests/test_streaming_ffmpeg_pipe.py

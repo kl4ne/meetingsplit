@@ -66,8 +66,10 @@ def run(args):
         source = inputs / SOURCE_NAME
         source.write_bytes(recording(wav))
         original = sha256_file(source)
-        os.environ.update(TEMP=str(transient),TMP=str(transient),HF_HUB_OFFLINE="1",
-                          HF_HUB_DISABLE_TELEMETRY="1")
+        overrides={"TEMP":str(transient),"TMP":str(transient),"HF_HUB_OFFLINE":"1",
+                   "HF_HUB_DISABLE_TELEMETRY":"1"}
+        previous={name:os.environ.get(name) for name in overrides}
+        os.environ.update(overrides)
         old_temp = tempfile.tempdir
         tempfile.tempdir = str(transient)
         try:
@@ -124,6 +126,11 @@ def run(args):
                 "release_gate_changed":False,"seconds":round(time.monotonic()-started,3)}
         finally:
             tempfile.tempdir=old_temp
+            for name,value in previous.items():
+                if value is None:
+                    os.environ.pop(name,None)
+                else:
+                    os.environ[name]=value
 
 
 def main():

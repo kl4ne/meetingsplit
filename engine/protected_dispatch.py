@@ -60,7 +60,9 @@ def dispatch_protected_queue(base, request, *, qa_enabled=False, cancel=None,
     task.check()
     progress("Protected queue admitted",0)
     def safe_status(message):
-        if isinstance(message,str) and re.fullmatch(r"Encrypted window [1-9][0-9]*/[1-9][0-9]* committed",message):
+        if isinstance(message,str) and (message in (
+                "Encrypted inference worker ready: NVIDIA GPU","Encrypted inference worker ready: CPU")
+                or re.fullmatch(r"Encrypted window [1-9][0-9]*/[1-9][0-9]* committed",message)):
             progress(message,0)
     summaries = run_queue(profile,queue_id,root,ffmpeg,cache,cancel=task,
         progress=lambda message:progress(message,0),on_status=safe_status)

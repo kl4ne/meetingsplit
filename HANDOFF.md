@@ -1,3 +1,11 @@
+# Continuidad — dispatcher fusionado, prueba real de cancelación/residuos en curso — 30 nov. 2026
+
+PR #64 fusionado en main c26ed9c2dcceeaeebebeeb3391c3e7524c1e8c74; CI 46466412742 Windows y auditoría SUCCESS. PR #65 fusionado en 41d4781ec217743e08c12eec347137b4d11a967a; CI 46466961495 Windows y auditoría SUCCESS. No repetir.
+
+[PR #66](https://github.com/kl4ne/meetingsplit/pull/66), rama qa/protected-dispatch-residue, head 96f2deec92b5d5e50190826b799071c58405650f, [CI 46467694921](https://github.com/kl4ne/meetingsplit/actions/runs/46467694921) in_progress. [QA real 46467560101](https://github.com/kl4ne/meetingsplit/actions/runs/46467560101) in_progress, SHA 19b7d32b4869f1579986c32ac3c551ea90b75ffe (solo documentación posterior). Tiny CPU fijado, TTS 65 s sintético, dispatcher real, cancelación tras ventana 1, mover fuente sintética, reanudar solo ventana 2, verificar hash y residuos de raíz protegida y TEMP/TMP dedicado. Se eliminó probe protegido con archivos temporales de diagnóstico y lista PCM acumulada, progreso filtrado. Próximo: verificar ambos runs y reporte, corregir únicamente fallos demostrados, no repetir sin cambio. Después frozen/NVIDIA y cierre de gates. No es prueba forense, pagefile/dumps, trazado de archivos transitorios, producción ni GPU. 1.0.2 intacta; release_allowed=false.
+
+---
+
 # Continuidad — dispatcher protegido conectado en PR #65 — 30 nov. 2026
 
 PR #62 fusionado en main 1550575e6b2cb654a3198a8629517bdf41f12796; CI 46465745895 Windows y auditoría SUCCESS. PR #63 fusionado en main 9b79a276e122bc26747a3989169c7c5bced48767; CI 46465952100 Windows y auditoría SUCCESS. PR #64 [CI 46466412742](https://github.com/kl4ne/meetingsplit/actions/runs/46466412742): auditoría SUCCESS; Windows in_progress (browser UI). No repetir.

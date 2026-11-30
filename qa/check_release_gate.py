@@ -13,6 +13,11 @@ MANDATORY = frozenset({
     'third_party_license_and_security_review',
     'resume_and_isolated_worker_acceptance',
     'installed_component_integrity_and_resume',
+    'encrypted_storage_production',
+    'secure_transient_workspace',
+    'recovery_and_restore',
+    'qt_webengine_corresponding_source_and_notices',
+    'publisher_signature',
 })
 
 

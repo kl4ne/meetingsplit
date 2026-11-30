@@ -112,3 +112,12 @@ These results validate primitives, a bounded memory container and status detecti
 
 Branch `feature/streaming-encrypted-audio-pipeline`, commit `598cfe7fbcbd4ca650b175366381509c3c3506bc`, run [46350730840](https://github.com/kl4ne/meetingsplit/actions/runs/46350730840) in progress. It prototypes a v2 unknown-length chunked container and feeds authenticated plaintext chunks directly to FFmpeg stdin; ffprobe/ffmpeg output is captured through pipes. This is intended to avoid path-based temporary plaintext, but must pass authentication/teardown tests and later be evaluated against Faster-Whisper and the full MeetingSplit pipeline. It is not merged or integrated yet.
 
+
+
+## 12. Streaming media proof merged — FFmpeg stdin/stdout works without plaintext temp paths
+
+PR #36 merged after full Windows CI [46351090668](https://github.com/kl4ne/meetingsplit/actions/runs/46351090668) passed. Focused Windows run [46351072480](https://github.com/kl4ne/meetingsplit/actions/runs/46351072480): 16 passed. The QA-only v2 container supports unknown-length streams, authenticates each chunk, and verifies a final count/size/SHA-256 manifest. Real pinned LGPL FFmpeg and ffprobe read decrypted WAV bytes from stdin (`pipe:0`); FFmpeg emitted decoded PCM through stdout (`pipe:1`). No plaintext intermediate file was created in this proof.
+
+Important contract: authenticated chunks may be consumed by the downstream process before the final manifest is verified. If any later chunk/footer verification fails, the caller must terminate the process and discard every downstream output; never commit partial results. The prototype does not yet use Faster-Whisper, MeetingSplit's real audio timeline, clip export, playback, checkpoints, ZIP packaging, or the complete job runner. It is not production integration or Store approval.
+
+Next engineering proof: decode pipe output into the float32 16 kHz NumPy array accepted by Faster-Whisper 1.2.1, then test cancellation/failure cleanup and only afterward map the real pipeline's path-based calls. Secure recovery, atomic encrypted publication, metadata confidentiality and whole-app migration remain open.

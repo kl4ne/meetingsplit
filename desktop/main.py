@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 import sys
-from desktop.web_rendering import configure_web_rendering
+from desktop.web_rendering import configure_web_rendering, harden_page_settings
 
 configure_web_rendering()
 
@@ -608,6 +608,7 @@ class MainWindow(QMainWindow):
         self.setMinimumSize(920,670)
         self.web=QWebEngineView(self)
         self.setCentralWidget(self.web)
+        harden_page_settings(self.page().settings())
         self.page().setBackgroundColor(QColor("#f3f1ec"))
         self._interceptor=BlockNetwork(self)
         self.page().profile().setUrlRequestInterceptor(self._interceptor)

@@ -10,3 +10,13 @@ def configure_web_rendering():
             if flag not in flags.split():
                 flags=(flags+' '+flag).strip()
         os.environ['QTWEBENGINE_CHROMIUM_FLAGS']=flags
+
+
+def harden_page_settings(settings):
+    """Disable unused WebGL for MeetingSplit's local HTML UI.
+
+    Does not alter the Chromium sandbox or transcription GPU configuration.
+    This is defense in depth, not a substitute for patched WebEngine binaries.
+    """
+    from PySide6.QtWebEngineCore import QWebEngineSettings
+    settings.setAttribute(QWebEngineSettings.WebAttribute.WebGLEnabled, False)

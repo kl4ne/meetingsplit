@@ -98,3 +98,17 @@ Decision: do not build a solution that silently assumes EFS or BitLocker availab
 
 The QA-only branch `feature/windows-cng-storage-prototype` implements a small CNG AES-256-GCM and DPAPI CurrentUser probe; [focused Windows run 46347183724](https://github.com/kl4ne/meetingsplit/actions/runs/46347183724) passed 4 tests. Details: [WINDOWS_CNG_PROTOTYPE_1_0_3.md](WINDOWS_CNG_PROTOTYPE_1_0_3.md), PR #33. This validates only the Windows primitives and tamper rejection. It is not a production file format, does not yet implement chunked file encryption, a recovery key, a secure transient workspace, or application integration. Do not use it to migrate or encrypt user data.
 
+
+
+## 10. QA-only encryption milestones merged into main (30 Nov 2026)
+
+- PR #33 merged: Windows CNG AES-256-GCM and DPAPI CurrentUser primitive probe. Focused run 46347183724: 4 passed. No production integration.
+- PR #34 merged: v1 authenticated chunked container, one DEK per container, DPAPI wrapping, per-chunk nonce counter, AAD binding, final authenticated SHA-256 manifest. Full PR CI 46349705789 passed; focused run 46349700402: 20 passed. This implementation is bounded to 64 MiB and operates on in-memory bytes only; it writes no files.
+- PR #35 merged: read-only BitLocker/Device Encryption volume-status probe via Win32_EncryptableVolume. Focused run 46349908085: 11 passed. GitHub Windows Server 2022 runner C: was fully decrypted, protection off, method none. Microsoft documents that the WMI methods require administrator privileges. Therefore an unelevated desktop app may only get `unknown`; never treat that as protected and do not silently elevate/change the volume.
+
+These results validate primitives, a bounded memory container and status detection only. They do not encrypt MeetingSplit files, provide a portable recovery key, protect temporary files, migrate existing plaintext, or satisfy Store privacy.
+
+## 11. Next proof: streaming encrypted media to FFmpeg pipes
+
+Branch `feature/streaming-encrypted-audio-pipeline`, commit `598cfe7fbcbd4ca650b175366381509c3c3506bc`, run [46350730840](https://github.com/kl4ne/meetingsplit/actions/runs/46350730840) in progress. It prototypes a v2 unknown-length chunked container and feeds authenticated plaintext chunks directly to FFmpeg stdin; ffprobe/ffmpeg output is captured through pipes. This is intended to avoid path-based temporary plaintext, but must pass authentication/teardown tests and later be evaluated against Faster-Whisper and the full MeetingSplit pipeline. It is not merged or integrated yet.
+

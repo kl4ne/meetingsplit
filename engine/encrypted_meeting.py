@@ -189,18 +189,52 @@ class EncryptedMeeting:
         self.identity=store.identity
 
     @classmethod
-    def create_internal(cls,base,*,source_name,source_sha256,source_bytes,settings_sha256,duration_seconds,part_count):
-        m={"schema":1,"project_id":"0"*32,"source_name":source_name,"source_sha256":source_sha256,
+    def create_internal(cls,base,*,source_name,source_sha256,source_bytes,settings_sha256,duration_seconds,part_count,project_id=None):
+        identity=project_id or uuid.uuid4().hex
+        if not isinstance(identity,str) or not IDENTITY.fullmatch(identity):
+            raise ValueError("Invalid reserved encrypted project ID")
+        m={"schema":1,"project_id":identity,"source_name":source_name,"source_sha256":source_sha256,
            "source_bytes":source_bytes,"settings_sha256":settings_sha256,
            "created":datetime.now(timezone.utc).isoformat(),"duration_seconds":duration_seconds,
            "part_count":part_count,"status":"started"}
-        _metadata(m,m["project_id"])
-        store=EncryptedObjects.create_internal(base)
-        m["project_id"]=store.identity
+        _metadata(m,identity)
+        store=EncryptedObjects.create_internal(base,identity=identity)
         generation,empty=store.snapshot_versioned()
         if empty: raise ValueError("New store unexpectedly populated")
         store.commit({MANIFEST:_encode(m),CHECKPOINTS:_encode([])},expected_generation=generation)
         return cls(store)
+
+    @classmethod
+    def create_or_open_internal(cls,base,*,project_id,source_name,source_sha256,source_bytes,
+                                settings_sha256,duration_seconds,part_count):
+        """Idempotently initialize a preallocated queue project or reopen authenticated state."""
+        from .encrypted_objects import NAMESPACE,_root
+        if not isinstance(project_id,str) or not IDENTITY.fullmatch(project_id):
+            raise ValueError("Invalid reserved encrypted project ID")
+        root=_root(base)
+        folder=root/(NAMESPACE+project_id)
+        if not folder.exists() and not folder.is_symlink():
+            return cls.create_internal(root,source_name=source_name,source_sha256=source_sha256,
+                source_bytes=source_bytes,settings_sha256=settings_sha256,
+                duration_seconds=duration_seconds,part_count=part_count,project_id=project_id)
+        store=EncryptedObjects.open_internal(root,project_id)
+        generation,objects=store.snapshot_versioned()
+        if not objects:
+            manifest={"schema":1,"project_id":project_id,"source_name":source_name,
+                "source_sha256":source_sha256,"source_bytes":source_bytes,
+                "settings_sha256":settings_sha256,"created":datetime.now(timezone.utc).isoformat(),
+                "duration_seconds":duration_seconds,"part_count":part_count,"status":"started"}
+            _metadata(manifest,project_id)
+            store.commit({MANIFEST:_encode(manifest),CHECKPOINTS:_encode([])},expected_generation=generation)
+            return cls(store)
+        meeting=cls(store)
+        _,saved,_=meeting.read()
+        expected=(source_name,source_sha256,source_bytes,settings_sha256,part_count)
+        actual=(saved["source_name"],saved["source_sha256"],saved["source_bytes"],
+                saved["settings_sha256"],saved["part_count"])
+        if actual!=expected or abs(float(saved["duration_seconds"])-float(duration_seconds))>0.25:
+            raise ValueError("Reserved encrypted project belongs to different source or settings")
+        return meeting
 
     @classmethod
     def open_internal(cls,base,identity):

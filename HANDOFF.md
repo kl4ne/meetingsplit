@@ -1,3 +1,9 @@
+# Fase 5 — reintento MSIX 1.0.3 con clave de entrega correcta
+
+Nuevo run [46345508880](https://github.com/kl4ne/meetingsplit/actions/runs/46345508880), rama `qa/msix-1.0.3-retry`, commit `91a5a47db76b2ebefd590223f5e3b6a4aecf64c5`. Añadido checkout independiente de `qa/owner-1.0.3`, que contiene la clave pública y el helper de cifrado ya usados en la entrega privada 1.0.3. Checkouts y setup Python completados; build exact source candidate/native receipts en curso. La primera prueba MSIX real ya pasó en run 46344276355; solo falló la localización de la clave en el sellado. No hay nuevo resultado todavía. Mantener release_allowed=false.
+
+---
+
 # Fase 5 — MSIX real 1.0.3: prueba de aplicación aprobada; entrega cifrada pendiente
 
 Run 46344276355, etapa build/recibos SUCCESS; etapa MSIX también SUCCESS: MakeAppx creó el paquete real, certificado temporal de QA firmado y verificado, Appx registrado, activado con identidad de paquete; self-check de la aplicación y UI QA de cinco pantallas pasaron; el paquete se desinstaló. Evidencia literal del runner: “PASS: actual MeetingSplit MSIX signed, registered, activated, self-check and five-screen UI QA passed, then uninstalled.” Esto es aceptación técnica privada en Windows Server 2022, no certificación Store, firma publisher, prueba GPU física ni aceptación legal.

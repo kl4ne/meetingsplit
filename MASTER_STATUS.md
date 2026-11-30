@@ -1,3 +1,23 @@
+# ESTADO VIGENTE — 30 nov. 2026 — MeetingSplit 1.0.3 private QA
+
+**Instalación del propietario:** 1.0.2 intacta. 1.0.3 es solo candidato de QA privado; no instalar ni distribuir. El MSIX real pasó MakeAppx, firma temporal de QA, registro/activación, self-check, UI QA de cinco pantallas y desinstalación. Los artefactos MSIX y recibos cifrados fueron recuperados y cotejados; hash del MSIX descifrado coincide con el recibo. La firma self-signed temporal no es publisher signature.
+
+**PRs fusionados:**
+- #32 WebGL innecesario desactivado; sandbox y GPU de transcripción conservados. Full CI passed.
+- #33 CNG AES-256-GCM + DPAPI CurrentUser, 4 pruebas focalizadas.
+- #34 contenedor chunked autenticado v1, memory-only, 20 pruebas focalizadas.
+- #35 detección read-only BitLocker, 11 pruebas; C: del runner estaba sin cifrar/protección apagada. WMI exige privilegios administrativos.
+
+**CI:** main tras #34 [46350072267](https://github.com/kl4ne/meetingsplit/actions/runs/46350072267) SUCCESS, 810 passed / 17 skipped. Main tras #35 [46350452592](https://github.com/kl4ne/meetingsplit/actions/runs/46350452592) SUCCESS; su job principal finalizó sin errores.
+
+**En curso:** rama `feature/streaming-encrypted-audio-pipeline`, run [46350730840](https://github.com/kl4ne/meetingsplit/actions/runs/46350730840), prototipo de contenedor de longitud desconocida que descifra chunks autenticados directamente a FFmpeg stdin y captura salida por pipe. Debe aprobar pruebas y luego evaluarse con Faster-Whisper; aún no integrado.
+
+**Bloqueos de distribución:** Qt WebEngine 6.12.0.140 source/Chromium/PDFium exactos y notices siguen sin resolverse; revisión de FFmpeg/nativos/cuDNN/VC++ runtime sigue abierta; política de privacidad no publicada; datos personales en la app actual siguen plaintext. Los prototipos de cifrado no son implementación de producción, no migran datos ni resuelven workspace temporal/recovery. `qa/release_gate.json` conserva `release_allowed=false`.
+
+**Siguiente:** terminar streaming FFmpeg QA; probar entrada a Faster-Whisper desde memoria/arrays; inventariar salidas y checkpoints del pipeline antes de cualquier integración. Después diseñar workspace transitorio seguro, recovery key y migración verificable. No generar otro instalador hasta cerrar esos gates. Ver HANDOFF.md, NEXT_ACTION.md y docs/ENCRYPTED_STORAGE_DESIGN_1_0_3.md.
+
+---
+
 # ESTADO VIGENTE — 30 nov. 2026
 
 # Fase 5 — MSIX 1.0.3 privado validado y entregado cifrado

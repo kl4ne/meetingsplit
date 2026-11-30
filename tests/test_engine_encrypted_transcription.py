@@ -58,7 +58,7 @@ def test_internal_transcription_checkpoint_resume(project,tmp_path):
     assert FakeWorker.calls==[2]
     assert [r["part"] for r in rows]==[1,2]
     FakeWorker.calls=[]
-    assert run_internal(root,identity,tmp_path/"models",worker_factory=FakeWorker)==rows
+    assert run_internal(root,identity,tmp_path/"models",cpu_only=True,worker_factory=FakeWorker)==rows
     assert FakeWorker.calls==[]
     from engine.encrypted_meeting import EncryptedMeeting
     _,manifest,completed=EncryptedMeeting.open_internal(root,identity).read()

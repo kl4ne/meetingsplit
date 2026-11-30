@@ -25,3 +25,8 @@ Windows 2022 / Python 3.13 CI run 46332945390: 63 tests passed, including existi
 ## Remaining gates
 
 This is persistence and alignment plumbing, not proof of speaker-detection accuracy. The owner-side Community-1 CPU inference on the fixed AMI benchmark remains unrun in this environment. No main merge, UI activation, archive inclusion, installer build or public release until DER/performance and native security/licensing gates pass.
+
+
+## Hardened validation — 30 November 2026
+
+Schema validation now rejects unhashable/malformed speaker IDs and statuses, speaker first-seen times inconsistent with model turns, durations shorter than the source transcript, and inconsistent coverage thresholds. Latest Windows 2022 / Python 3.13 run 46333261130 succeeded: 67 tests passed, including the existing transcript editor regression suite. One initial focused test used an invalid short-duration fixture (speaker turn itself exceeded duration); the fixture was corrected to isolate the transcript-duration guard, then the full suite passed.

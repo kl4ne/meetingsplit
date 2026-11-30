@@ -1,3 +1,11 @@
+# Continuidad — recovery de diccionario/media fusionado; reunión integral en PR — 30 nov. 2026
+
+PR #58 fusionado en main 321ab75e27de7300a2e9b5e27b16063b5744632d; CI [46463076144](https://github.com/kl4ne/meetingsplit/actions/runs/46463076144) Windows y auditoría SUCCESS. PR #59 fusionado en c97cc0d84340663b54d6c76a3d0993fb51540fa1; CI [46463714697](https://github.com/kl4ne/meetingsplit/actions/runs/46463714697) Windows y auditoría SUCCESS. No repetir pruebas sin cambios.
+
+[PR #60](https://github.com/kl4ne/meetingsplit/pull/60), rama feature/portable-meeting-recovery, head 34141a9cae82adcde78f6be7a4c7c717aca6abbc. Snapshot de una reunión bajo lock de generación; metadata y media original/PCM, inventario autenticado, staging cifrado, restore sin sobrescritura; tres tests sintéticos nuevos sin inferencia ni FFmpeg. CI pendiente; no fusionar hasta verde. No full-profile/queue ni migración real, GUI, cruce de cuenta de esta integración o aceptación frozen. Siguiente: revisar CI #60, luego coherencia de perfil/cola y migración no destructiva, dispatcher y residuos/frozen/NVIDIA. Sin ampliar alcance, sin reabrir IA/diarización. 1.0.2 instalada intacta, release_allowed=false.
+
+---
+
 # Continuidad — recuperación portable de media en PR — 30 nov. 2026
 
 PR #58 (diccionario) [46463076144](https://github.com/kl4ne/meetingsplit/actions/runs/46463076144): dependency-audit SUCCESS; Windows aún in_progress al verificar, no fusionar hasta verde. PR #59 [streaming recovery](https://github.com/kl4ne/meetingsplit/pull/59), rama feature/portable-stream-recovery, head 1a49e2dcf61cb4ec43363b93c9d2f998518b0631. Reutiliza framing AES-GCM autenticado con formato DPAPI MSVLT002 conservado y portable MSREC002 separado, HKDF-SHA256 con salt aleatorio por archivo, transferencia acotada a 256 MiB/archivo, ciphertext-only staging, verificación independiente y publicación sin overwrite. Cuatro pruebas Windows nuevas; CI aún no visible. No fusionar antes de CI completo. No backup integral ni pruebas de escala/cruce de cuenta en esta integración. Próximo: verificar ambos PR; integrar snapshot coordinado de metadata+media+perfil, restore de directorio y migración no destructiva; después dispatcher, residuos y frozen/NVIDIA. 1.0.2 intacta; release_allowed=false; sin reabrir Ollama ni diarización.

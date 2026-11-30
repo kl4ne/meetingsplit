@@ -1,6 +1,6 @@
-# Continuidad — prueba real de interrupción/reanudación cifrada — 30 nov. 2026
+# Continuidad — reanudación real cifrada aprobada — 30 nov. 2026
 
-Rama `feature/real-encrypted-resume-qa`: grabación sintética 65 s, dos ventanas solapadas, modelo Tiny por IPC P, primer checkpoint confirmado, interrupción controlada, reapertura de vault/batch y worker nuevo; solo segunda ventana se infiere. Verificación final de resultados persistidos sin inferencia adicional. Resultado Windows pendiente. PR #45 CI independiente. Sin datos del propietario, producción, GPU ni apagón físico demostrados. `release_allowed=false`.
+PR #45 fusionado `7a116fc5667c0a4aa5491d9e3b219de651944d61` tras CI 46366205214 SUCCESS. Run [46366405313](https://github.com/kl4ne/meetingsplit/actions/runs/46366405313), `4535028277d99a9f79fe643fa2a6782ca5eb4b84`: 65 s sintéticos, 1040000 muestras, dos ventanas solapadas, Tiny CPU real mediante IPC P. Primera inferencia [1], segunda sesión [2]; prefijo preservado, recuperación final idéntica sin reinferencia; texto completo de tres repeticiones; 12.615 s totales. Workspace ciphertext excepto lock. Artefacto JSON 15352203470; log y metadatos verificados, ZIP no abierto independientemente. Interrupción controlada, no apagón real ni precisión general/GPU/producción. En paralelo recuperación portable mediante clave aleatoria de 256 bits, rama `feature/portable-recovery-envelope-qa`, `7c1b164bf390b66c1d3c143b35b7201f6afa417f`, run 46366643822 pendiente. Próximo: CI del PR real resume, verificar recuperación portable y prueba en otra cuenta Windows. `release_allowed=false`; instalación 1.0.2 intacta.
 
 ---
 

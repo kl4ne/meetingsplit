@@ -8,3 +8,29 @@ SHA256 del portable declarado por recibo: 479cfcd2c32dd2890fb372306d15304e4874f1
 
 ---
 
+
+## Microsoft Visual C++ runtime — exact source and redistribution gate
+
+The private 1.0.3 receipt identifies these three unmatched files and SHA-256 values:
+- `_internal/msvcp140.dll` — 652,136 bytes, `59d325227321d52b9a523ea401ce6787a5d59f78229a0ff3a6f124e5d3445685`
+- `_internal/vcruntime140.dll` — 176,488 bytes, `eb1ee979bf02324712346e5bdbfc59c785388bc50d18cc2688aae4b0734915a0`
+- `_internal/vcruntime140_1.dll` — 50,544 bytes, `a14b4a42a2c6df04d6d53a8340816023d953406f7f3d94996c7cab30c414ff63`
+All have PE file/product version 14.52.37029.0. This version is listed in the Windows 2022 runner image inventory for its Microsoft Visual C++ runtime, which makes the runner's installed redist a plausible source, but version equality is not byte provenance. Exact hash matching to files under the licensed Visual Studio `VC\\Redist\\MSVC\\...\\x64\\Microsoft.VC143.CRT` path is still required.
+
+Microsoft's official redistribution guidance says distribution of individual Visual C++ runtime binaries is limited to licensed Visual Studio users and subject to the applicable license terms. It permits certain files from the Visual Studio `VC\\Redist` tree to be copied unmodified, subject to those terms; this is not blanket permission for arbitrary copies or files from debug/nonredistributable directories. Verify the precise path, file hashes, signer and the applicable licensed toolchain before treating these three files as redistributable.
+
+Sources:
+- Microsoft, Redistribute Visual C++ Files: https://learn.microsoft.com/cpp/windows/redistributing-visual-cpp-files
+- Microsoft, Visual Studio 2026 redistribution list: https://learn.microsoft.com/en-us/visualstudio/releases/2026/redistribution
+- GitHub Actions Windows 2022 image inventory (runtime version only): https://github.com/actions/runner-images/blob/main/images/windows/Windows2022-Readme.md
+
+## NVIDIA / CTranslate2 note
+
+The receipt's cuDNN 9.1.0.70 binary hash matches the CTranslate2 4.6.2 build input recorded by the workflow. That proves a local input match, not that CTranslate2's license grants redistribution of NVIDIA's proprietary library. CTranslate2's installation documentation states that its Windows wheels support GPU execution and describes CUDA/cuDNN prerequisites; the exact included DLL and NVIDIA's applicable redistribution terms must be reviewed independently. Do not remove or replace the DLL on a speculative basis; no production GPU gate is accepted here.
+
+Sources:
+- CTranslate2 installation: https://github.com/OpenNMT/CTranslate2/blob/master/docs/installation.md
+- CTranslate2 4.6.2 Windows wheel metadata: https://pypi.org/project/ctranslate2/4.6.2/
+- NVIDIA cuDNN 9.1.1 acknowledgements: https://docs.nvidia.com/deeplearning/cudnn/backend/v9.1.1/reference/acknowledgements.html
+
+Disposition unchanged: license/security gates remain open; no public distribution or Store submission.

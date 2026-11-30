@@ -42,3 +42,19 @@ Rechecked exact private build 46264198481 job 141350375915: frozen Python 3.14.1
 - [Qt WebEngine release information](https://doc.qt.io/qt-6.12/whatsnew611.html) confirms Chromium 140 baseline; security backports must be evaluated separately using actual Qt patch records rather than treating the Chromium base number as complete exposure evidence.
 
 Disposition: native security gate remains open; next concrete work is applicability review and supported runtime remediation feasibility, followed by exact private receipt reconciliation. Searched accessible conversation/library for original receipt filenames; no matches returned. Existing sealed artifact was not downloaded; original receipt access and MSIX real test remain blocked. No rebuild, new version, dependency change, repeat CI, installation change or public release. Community-1 and editorial inference remain NO-GO.
+
+
+## 2026-11-30 UTC — applicability and Windows runtime remediation decision
+
+Reviewed application source at exact private 1.0.2 commit ab3f9169a245af1d70050d79583104a9d1807aee and the current build guard. The direct SQLite references found by repository code search were runtime/version reporting in desktop/self_check.py and qa/check_build_runtime.py; no direct application SQL execution was identified. This does not exclude indirect use by dependencies or a separate native copy. Review exact native receipts before claiming non-applicability.
+
+The frozen source uses urllib HTTPS downloads for pinned NVIDIA/Ollama components (desktop/components.py, HTTPSHandler, restricted redirects and no proxy), loopback HTTP for Ollama (engine/ollama.py), and a disabled update prototype using http.client HTTPS and TLS >=1.2 (engine/update_transport.py). The Qt WebEngine interceptor blocks HTTP(S), WS(S) and FTP requests from the UI (desktop/main.py); PayPal opens externally. No direct application QUIC, DANE, CRL-checking or CMS-verification path was identified in those inspected sources. The native Qt/third-party runtimes and download dependencies require separate review; this is source-level applicability triage, not proof of absence of exposure.
+
+Official references rechecked:
+- https://www.python.org/doc/versions/ : 3.14.10 (25 Oct 2026) remains the latest listed 3.14 release; no supported newer 3.14 Windows runtime containing both fixes has been verified.
+- https://raw.githubusercontent.com/python/cpython/v3.14.10/PCbuild/get_externals.bat : exact upstream Windows source-dependency pins include OpenSSL 3.5.9 and SQLite 3.50.4.0.
+- https://openssl-library.org/news/vulnerabilities-3.5/ and https://www.sqlite.org/cves.html : target fixes 3.5.10 and 3.54.0 respectively. These are targets for this set of findings, not blanket security clearance.
+
+Decision: preserve the approved Python 3.14.10 runtime in current private 1.0.2; no DLL transplant or unvalidated 3.15 ABI migration. Do not claim a patched runtime or lower the build floor. When a supported candidate exists, verify official Windows provenance and embedded library versions, then targeted import/HTTPS/SQLite and native package compatibility before considering an explicitly authorized new private build. The current runtime checker measures compatibility floors only, not security clearance. No new CI necessary without a code/runtime change. The failed Community-1 gate and editorial pause remain unchanged.
+
+Next separate dependency: recover original private receipts for exact native review and authorized MSIX acceptance. Production signing/update activation and public distribution remain blocked. No new installer, package, code change or publication.

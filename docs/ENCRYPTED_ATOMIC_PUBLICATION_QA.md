@@ -1,0 +1,13 @@
+# Continuidad — publicación atómica cifrada aprobada en QA — 30 nov. 2026
+
+Windows [46364027523](https://github.com/kl4ne/meetingsplit/actions/runs/46364027523), job 141665418871, commit `f707bd3b1fa69893f1000a800fcbcba331193b2e`: 16 passed in 1.26s. Roundtrip y sentinel sintético, inyección de errores antes/después del reemplazo, os._exit y reinicio, corrupción/ausencia de pointer y objetos, identidad incorrecta, inicialización exclusiva, lock cooperativo, hardlink y límites validados. Sin afirmación de resistencia a apagón físico, disco lleno real, ataques concurrentes o rollback, ni recuperación portable. Prototipo acotado, QA-only. Próximo: PR y CI requerido; después IPC privado con frames acotados, cancelación y muerte del worker, sin request/response plaintext. Mantener 1.0.2 instalada y `release_allowed=false`.
+
+---
+
+# Windows atomic ciphertext publication — isolated QA
+
+Candidate, not validated yet. Bounded 2 MiB per object, 8 MiB per generation, 32 objects; synthetic only. Reuses v2 AES-GCM/CNG and DPAPI CurrentUser, fresh key per container. Opaque generation IDs and numeric object slots in clear authenticated container headers; logical names are encrypted in the generation pointer. Each new object is written only as ciphertext in exclusive random staging, flushed with fsync, fully authenticated and verified, then renamed without overwriting. A single encrypted pointer is replaced after all objects are published. Readers and writers share a nonblocking Windows byte lock. Initialization is exclusive; missing/corrupt pointer or referenced object fails closed. Older objects and crash orphans remain intentionally; no automatic cleanup or rollback. An exception after replacement is an uncertain commit until recovery; recover verifies all objects before exposing any result.
+
+Test planned: normal roundtrip, no synthetic sentinel on disk, fault injection before and after pointer replacement, forced process exit and restart, missing/corrupt pointer/object, wrong project, existing root, cooperative lock contention, hardlink rejection, path/size limits. No use of owner data. Not an actual power-loss test, hostile filesystem race proof, disk-full device test, anti-rollback mechanism, recovery-key solution or production code. Trusted local private root required; reparse/hardlink checks are not race-proof, ancestors are not fully validated. File flush plus Windows rename does not prove durable directory metadata on power loss. No arbitrary large audio or RAM/pagefile guarantee. Release gate unchanged.
+
+Next: verify focused Windows run and document outcomes before PR; address unsupported recovery and integration separately.

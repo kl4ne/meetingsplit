@@ -32,7 +32,7 @@ def require_legacy_location(folder):
     """
     path=Path(folder)
     for parent in (path,*path.parents):
-        if parent.name.casefold().startswith(("meetingsplitvault-",".restore-cipher-",".media-cipher-")):
+        if parent.name.casefold().startswith(("meetingsplitvault-","meetingsplitprofile-",".restore-cipher-",".media-cipher-")):
             raise StorageModeError("Encrypted location cannot be used by legacy processing")
         for name in ("current.vault","manifest.vault"):
             marker=parent/name

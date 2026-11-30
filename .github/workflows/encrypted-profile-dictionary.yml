@@ -1,0 +1,20 @@
+name: Windows encrypted profile dictionary and queue QA
+on:
+  push:
+    branches: [feature/encrypted-profile-data-vault]
+    paths: ['engine/encrypted_profile.py','engine/encrypted_dictionary.py','engine/encrypted_batch.py','engine/storage_policy.py','tests/test_encrypted_profile_dictionary.py','tests/test_encrypted_batch_queue.py','.github/workflows/encrypted-profile-dictionary.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q tests/test_encrypted_profile_dictionary.py tests/test_encrypted_batch_queue.py tests/test_engine_encrypted_objects.py

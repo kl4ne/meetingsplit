@@ -1,3 +1,9 @@
+# Fase 5 — recibos locales eliminados; bloqueo de MSIX
+
+El propietario confirma que eliminó todos los archivos y carpetas anteriores, incluidos los recibos locales de 1.0.2. No volver a solicitarlos ni enviar instrucciones que dependan de ellos. El artefacto original cifrado 15312005778 seguía disponible en la última consulta (827096265 bytes, supera el límite del conector); no se ha recuperado ni descifrado. No reconstruir 1.0.2 para simular evidencia original. La alternativa, si el propietario autoriza expresamente un nuevo candidato privado, será generar evidencia nueva y verificable para esa versión, no atribuirla a la anterior. El ensayo MSIX exacto, revisión nativa y publicación siguen bloqueados; release_allowed=false. Mantener la instalación actual intacta.
+
+---
+
 # Fase 5 — aplicabilidad y compatibilidad de runtime revisadas (30 nov. 2026 UTC)
 
 Registro 989d6c01642d3f90d5141e47af255e795dbf95e7 en docs/NATIVE_SECURITY_REVIEW_1_0_2.md. Inspección de fuente congelada 1.0.2: no se identificaron rutas directas QUIC/DANE/CMS ni SQL de aplicación en el alcance revisado; dependencias nativas e indirectas pendientes. CPython 3.14.10 sigue siendo la última versión oficial 3.14 listada y sus pins Windows son OpenSSL 3.5.9 y SQLite 3.50.4.0. No se verificó una actualización oficial compatible con ambas correcciones. Conservar runtime, no sustituir DLL ni migrar ABI sin QA. Próximo: recuperar recibos originales y avanzar ensayo MSIX autorizado; si no están accesibles, informar bloqueo y no repetir pruebas. release_allowed=false, 1.0.2 intacta.

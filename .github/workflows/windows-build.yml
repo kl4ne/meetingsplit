@@ -45,7 +45,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: '3.14.10'
           architecture: 'x64'
           cache: 'pip'
           cache-dependency-path: requirements.txt
@@ -68,6 +68,13 @@ jobs:
           Copy-Item -LiteralPath $ffprobe -Destination 'bin\ffprobe.exe' -Force
           .\bin\ffmpeg.exe -version | Select-Object -First 1
           .\bin\ffprobe.exe -version | Select-Object -First 1
+      - name: Build pinned lxml QA dependency with static XML libraries
+        shell: pwsh
+        run: |
+          $env:STATIC_DEPS = 'true'
+          .\.venv\Scripts\python.exe -m pip install "lxml==6.2.1"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item Env:STATIC_DEPS
       - name: Install independent document and signature QA tools only
         run: .\.venv\Scripts\python.exe -m pip install "python-docx==1.2.0" "pypdf==7.2.0" "pypdfium2==5.15.2" "cryptography==50.0.2"
       - name: Python engine and integration tests
@@ -93,7 +100,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.13'
+          python-version: '3.14.10'
       - name: Install dependencies in separate environment
         shell: pwsh
         run: |

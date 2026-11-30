@@ -51,7 +51,8 @@ def save_dictionary(profile,rules,*,expected_generation,expected_hash):
     updated=dict(objects)
     updated[OBJECT]=raw
     new_generation=profile.commit(updated,expected_generation=generation)
-    return load_dictionary(profile)
+    return {"rules":clean,"sha256":hashlib.sha256(raw).hexdigest(),
+            "generation":new_generation}
 
 
 def suggestions(text,profile):

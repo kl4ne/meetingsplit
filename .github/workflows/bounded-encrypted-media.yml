@@ -1,0 +1,24 @@
+name: Windows bounded encrypted media QA
+on:
+  push:
+    branches: [feature/bounded-encrypted-media-qa]
+    paths: ['qa/bounded_encrypted_media.py','tests/test_bounded_encrypted_media.py','.github/workflows/bounded-encrypted-media.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install "pytest>=8,<10"
+      - name: Prepare pinned LGPL FFmpeg
+        shell: pwsh
+        run: .\qa\prepare_lgpl_ffmpeg_tools.ps1
+      - name: Test real compressed media fragments
+        run: python -m pytest -q tests/test_bounded_encrypted_media.py

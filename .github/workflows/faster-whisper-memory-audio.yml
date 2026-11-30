@@ -1,0 +1,26 @@
+name: Windows Faster-Whisper memory waveform QA
+on:
+  push:
+    branches: [feature/faster-whisper-memory-audio]
+    paths: ['qa/faster_whisper_memory_audio.py','qa/streaming_encrypted_container.py','qa/windows_cng_storage_probe.py','qa/prepare_lgpl_ffmpeg_tools.ps1','tests/test_faster_whisper_memory_audio.py','.github/workflows/faster-whisper-memory-audio.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - run: python -m pip install "pytest>=8,<10" "faster-whisper==1.2.1" "numpy==2.5.5"
+      - name: Prepare pinned LGPL FFmpeg test tools
+        shell: pwsh
+        run: .\qa\prepare_lgpl_ffmpeg_tools.ps1
+      - name: Encrypted audio to Faster-Whisper ndarray tests
+        shell: pwsh
+        run: python -m pytest -q tests/test_faster_whisper_memory_audio.py

@@ -1,3 +1,17 @@
+# Continuidad — supervisor de pipe de audio cifrado — 30 nov. 2026
+
+PR #37 está integrado en main (`78b72c8`); su CI post-merge [#46352949352](https://github.com/kl4ne/meetingsplit/actions/runs/46352949352) terminó SUCCESS. Esa integración valida la conversión PCM 16 kHz mono → NumPy float32 y la interfaz Faster-Whisper 1.2.1, pero no ejecuta inferencia real.
+
+El supervisor QA está en `feature/encrypted-pipe-failure-safety`, commit `ffa5a64213f605a6069a330de969220622be0728`. Su ejecución Windows [#46353063954](https://github.com/kl4ne/meetingsplit/actions/runs/46353063954) terminó SUCCESS: **5 passed en 1.08 s**, Python 3.14.10 y FFmpeg/ffprobe LGPL fijados por SHA-256. Cubre drenaje concurrente stdout/stderr, footer alterado sin devolver PCM parcial, límites de salida, exit code no cero, timeout/cancelación y decodificación WAV sintética real por pipes.
+
+PR [#38](https://github.com/kl4ne/meetingsplit/pull/38) abierto en borrador hacia `main`; pendiente CI completo de PR y auditoría de dependencias. El código es QA-only: 64 MiB máximos para entrada/salida en memoria; no se probó inferencia real del modelo, audio del propietario, memoria/pagefile zeroization ni procesos descendientes arbitrarios.
+
+**Estado de entrega:** MeetingSplit 1.0.3 sigue siendo candidato privado de QA; 1.0.2 instalada por el propietario permanece intacta. `qa/release_gate.json` sigue `release_allowed=false`. No integrar cifrado de producción, migrar datos, instalar ni distribuir este candidato.
+
+**Siguiente:** completar CI/revisión del PR #38 y fusionar solo si todos los checks requeridos pasan. Después ejecutar una sola prueba acotada de inferencia Faster-Whisper con fixture sintético y modelo QA fijado; no usar grabaciones del propietario. Luego inventariar rutas de archivos/checkpoints y resolver workspace transitorio seguro, recuperación, publicación atómica y migración antes de cualquier integración.
+
+---
+
 # ESTADO VIGENTE — 30 nov. 2026 — MeetingSplit 1.0.3 private QA
 
 **Instalación del propietario:** 1.0.2 intacta. 1.0.3 solo candidato de QA privado; no instalar ni distribuir. MSIX real pasó MakeAppx, firma temporal QA, registro/activación, self-check, UI QA cinco pantallas y desinstalación. MSIX y recibos cifrados recuperados y cotejados; firma self-signed no es publisher signature.

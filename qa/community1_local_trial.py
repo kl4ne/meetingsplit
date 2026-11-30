@@ -23,6 +23,13 @@ from .community1_evaluation import evaluate
 MAX_SECONDS = 300
 MAX_JSON = 4 * 1024 * 1024
 SHA = re.compile(r'[0-9a-f]{64}')
+BLOCKED_SOCKET_EVENTS = {'socket.connect', 'socket.sendto', 'socket.sendmsg'}
+
+
+def deny_outbound_socket(event, unused):
+    """Block socket egress while allowing non-network address resolution."""
+    if event in BLOCKED_SOCKET_EVENTS:
+        raise RuntimeError('Python outbound socket operation prohibited: ' + event)
 
 
 def safe_file(path):
@@ -165,10 +172,6 @@ def main():
     # Block actual socket egress operations, not harmless getaddrinfo/name
     # resolution events that libraries may call while loading local metadata.
     # The temporary Windows Firewall rules remain the OS-level outbound deny.
-    blocked_socket_events = {'socket.connect', 'socket.sendto', 'socket.sendmsg'}
-    def deny_outbound_socket(event, unused):
-        if event in blocked_socket_events:
-            raise RuntimeError('Python outbound socket operation prohibited: ' + event)
     sys.addaudithook(deny_outbound_socket)
     started=time.perf_counter()
     pipeline=Pipeline.from_pretrained(str(root))

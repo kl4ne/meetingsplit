@@ -1,3 +1,15 @@
+# Continuidad — desbloquear inferencia real Faster-Whisper — 30 nov. 2026
+
+PR #38 y PR #39 están fusionados en `main`. CI completo de PR #39 [#46361458787](https://github.com/kl4ne/meetingsplit/actions/runs/46361458787): **832 passed / 17 skipped**, UI **17 passed**, auditoría **0 vulnerabilidades conocidas**. CI post-merge de `main` [#46361884934](https://github.com/kl4ne/meetingsplit/actions/runs/46361884934) terminó SUCCESS.
+
+El primer workflow de inferencia real [#46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011) falló en el paso de descarga de FFmpeg: HTTP **429 Too Many Requests** desde el release asset de GitHub. No llegó a generar TTS, descargar/cargar el modelo ni ejecutar `WhisperModel.transcribe`; no existe resultado de inferencia ni artefacto JSON. Esto no demuestra un fallo de Faster-Whisper.
+
+**Siguiente:** endurecer `qa/prepare_lgpl_ffmpeg_tools.ps1` con descarga curl y reintentos para 429/5xx, conservar el archivo ZIP fijado por SHA-256 en runner temp y añadir caché de Actions. Después fusionar el fix con el marcador `[encrypted-inference-qa]` para volver a disparar una única prueba real. No cambiar el hash/versión del FFmpeg.
+
+**Estado de entrega:** 1.0.3 continúa como candidato privado de QA; instalación 1.0.2 intacta; `qa/release_gate.json` sigue `release_allowed=false`. Sin audio del propietario, sin plaintext audio file y sin integración de almacenamiento cifrado en producción.
+
+---
+
 # Continuidad — prueba real Faster-Whisper pendiente — 30 nov. 2026
 
 PR #38 está integrado en `main` como `2dde27a6183fae3b594b1b45aae26ffbb223e6d5`; su CI post-merge [#46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) terminó SUCCESS (**832 passed / 17 skipped**). El supervisor cifrado continúa siendo QA-only.

@@ -213,7 +213,7 @@ def child(owner_pid):
 
 
 class EncryptedInferenceWorker:
-    def __init__(self,model_cache,cancel=None):
+    def __init__(self,model_cache,cancel=None,*,executable=None):
         self.cancel=cancel
         self.process=None
         self._stdin=None
@@ -221,9 +221,15 @@ class EncryptedInferenceWorker:
         self._next=1
         self._closed=False
         self._lock=threading.Lock()
-        command=[sys.executable]
-        if not getattr(sys,"frozen",False):
-            command.append(str(Path(__file__).resolve().parents[1]/"run.py"))
+        if executable is None:
+            command=[sys.executable]
+            if not getattr(sys,"frozen",False):
+                command.append(str(Path(__file__).resolve().parents[1]/"run.py"))
+        else:
+            worker_executable=Path(executable).expanduser().resolve(strict=True)
+            if not worker_executable.is_file():
+                raise ValueError("Encrypted worker executable must be a regular file")
+            command=[str(worker_executable)]
         command.extend(["--encrypted-inference-worker",str(os.getpid())])
         try:
             self.process=subprocess.Popen(command,stdin=subprocess.PIPE,stdout=subprocess.PIPE,

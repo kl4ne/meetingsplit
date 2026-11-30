@@ -16,6 +16,7 @@ from qa.run_encrypted_faster_whisper_inference import (
 )
 from engine.encrypted_transcription import create_internal,run_internal,SimulatedInterruption
 from engine.encrypted_meeting import EncryptedMeeting
+from engine.encrypted_inference import EncryptedInferenceWorker
 
 
 def recording(tts):
@@ -36,6 +37,13 @@ def recording(tts):
 
 def run(args):
     started=time.monotonic()
+    worker_factory=EncryptedInferenceWorker
+    if args.worker_executable is not None:
+        executable=args.worker_executable.resolve(strict=True)
+        class FrozenWorker(EncryptedInferenceWorker):
+            def __init__(self,model_cache,cancel):
+                super().__init__(model_cache,cancel,executable=executable)
+        worker_factory=FrozenWorker
     args.model_dir.mkdir(parents=True,exist_ok=True)
     snapshot_download(repo_id=MODEL_ID,revision=MODEL_REVISION,local_dir=str(args.model_dir),
         allow_patterns=["config.json","model.bin","tokenizer.json","vocabulary.txt"])
@@ -53,7 +61,7 @@ def run(args):
         try:
             run_internal(root,identity,args.model_dir,model="tiny",language="en",
                 cpu_only=True,model_identity=MODEL_BIN_SHA256,model_path=args.model_dir,
-                interrupt_after=1)
+                interrupt_after=1,worker_factory=worker_factory)
         except SimulatedInterruption:
             pass
         else:
@@ -62,7 +70,7 @@ def run(args):
         if len(first)!=1 or not first[0]["rows"]:
             raise RuntimeError("First encrypted checkpoint missing")
         rows=run_internal(root,identity,args.model_dir,model="tiny",language="en",
-            cpu_only=True,model_identity=MODEL_BIN_SHA256,model_path=args.model_dir)
+            cpu_only=True,model_identity=MODEL_BIN_SHA256,model_path=args.model_dir,worker_factory=worker_factory)
         final=EncryptedMeeting.open_internal(root,identity).read()[2]
         if len(final)!=2 or final[0]!=first[0]:
             raise RuntimeError("Checkpoint prefix changed")
@@ -93,6 +101,7 @@ def main():
     parser.add_argument("--tts-script",type=Path,required=True)
     parser.add_argument("--model-dir",type=Path,required=True)
     parser.add_argument("--report",type=Path,required=True)
+    parser.add_argument("--worker-executable",type=Path)
     args=parser.parse_args()
     try:
         result=run(args)

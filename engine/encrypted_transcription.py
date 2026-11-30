@@ -32,12 +32,14 @@ class SimulatedInterruption(RuntimeError):
     pass
 
 
-def _settings(model,language,preserve,cpu_only):
+def _settings(model,language,preserve,cpu_only,model_identity=None):
     if model not in ("tiny","small","medium","large-v3") or language not in ("auto","en","es"):
         raise ValueError("Invalid encrypted transcription settings")
     if type(preserve)is not bool or type(cpu_only)is not bool:
         raise ValueError("Invalid encrypted transcription flags")
-    return {"model":model,"language":language,"preserve_quality":preserve,
+    if model_identity is not None and (not isinstance(model_identity,str) or len(model_identity)!=64 or any(ch not in "0123456789abcdef" for ch in model_identity)):
+        raise ValueError("Invalid pinned model identity")
+    return {"model":model,"model_identity":model_identity,"language":language,"preserve_quality":preserve,
             "cpu_only":cpu_only,"core_seconds":CORE_SECONDS,"overlap_seconds":OVERLAP_SECONDS}
 
 
@@ -110,14 +112,14 @@ def _validate_response(response,clip,pcm):
     return rows
 
 
-def create_internal(base,source,ffmpeg,*,model="tiny",language="en",preserve_quality=False,cpu_only=False,cancel=None):
+def create_internal(base,source,ffmpeg,*,model="tiny",language="en",preserve_quality=False,cpu_only=False,model_identity=None,cancel=None):
     """Create an opaque project and admit the original recording read-only as ciphertext."""
     from .encrypted_media import MAX_SOURCE,_regular
     source=Path(source).resolve(strict=True)
     before=_regular(source)
     if not 0<before.st_size<=MAX_SOURCE:
         raise ValueError("Original recording exceeds encrypted admission bound")
-    settings=_settings(model,language,preserve_quality,cpu_only)
+    settings=_settings(model,language,preserve_quality,cpu_only,model_identity)
     digest=_file_digest(source)
     after=_regular(source)
     if (before.st_size,before.st_mtime_ns,before.st_ino,before.st_dev)!=(after.st_size,after.st_mtime_ns,after.st_ino,after.st_dev):
@@ -141,10 +143,11 @@ def create_internal(base,source,ffmpeg,*,model="tiny",language="en",preserve_qua
 
 
 def run_internal(base,identity,model_cache,*,model="tiny",language="en",
-                 preserve_quality=False,cpu_only=False,cancel=None,on_status=lambda _:None,
-                 interrupt_after=None,worker_factory=EncryptedInferenceWorker):
+                 preserve_quality=False,cpu_only=False,model_identity=None,model_path=None,
+                 cancel=None,on_status=lambda _:None,interrupt_after=None,
+                 worker_factory=EncryptedInferenceWorker):
     """Resume verified windows and persist each result only in the encrypted ledger."""
-    settings=_settings(model,language,preserve_quality,cpu_only)
+    settings=_settings(model,language,preserve_quality,cpu_only,model_identity)
     settings_sha=_settings_hash(settings)
     meeting=EncryptedMeeting.open_internal(base,identity)
     generation,manifest,completed=meeting.read()
@@ -178,7 +181,7 @@ def run_internal(base,identity,model_cache,*,model="tiny",language="en",
     try:
         if len(completed)<len(windows):
             worker=worker_factory(model_cache,cancel)
-            device=worker.load(model,model_cache,preserve_quality=preserve_quality,cpu_only=cpu_only)
+            device=worker.load(model,model_cache,preserve_quality=preserve_quality,cpu_only=cpu_only,model_path=model_path)
             on_status(f"Encrypted inference worker ready: {device}")
             for index in range(len(completed),len(windows)):
                 if cancel: cancel.check()

@@ -226,7 +226,8 @@ def test_sidecar_duration_must_cover_original_timeline(completed_job):
     folder, _ = completed_job
     snapshot = transcript_editor.load_editor_snapshot(folder)
     sidecar = make_sidecar(folder)
-    sidecar["duration"] = 2.0
+    sidecar["duration"] = 3.0
+    sidecar["speaker_turns"][1]["end"] = 3.0
     with pytest.raises(ValueError, match="shorter"):
         speaker_sidecar.save_speaker_sidecar(folder, sidecar, snapshot["source_transcript_sha256"])
 

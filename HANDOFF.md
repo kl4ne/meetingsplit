@@ -1,3 +1,9 @@
+# Fase 5 — textos de licencias faltantes incorporados
+
+Commit 06c3179fdc4bfa33e87898c28062ab842eeb7b8b en main: textos íntegros de Tokenizers 0.23.3 (Apache-2.0), Cython 3.3.2 (Apache-2.0) y FFmpeg LGPLv3 del commit exacto a8029b6528fecbcb5d99b331cfc76e6467b9bc77. Versiones cotejadas con los recibos 1.0.3; sources.json contiene hashes SHA-256 y URLs fijadas por commit. Lectura posterior confirmó igualdad con los textos upstream 3/3. NOTICE raíz de Tokenizers/Cython no localizado en esos commits; atribuciones transitivas, Qt WebEngine/Chromium y revisión legal siguen pendientes. Los textos nuevos están en fuente y no en los candidatos ya compilados; no recompilar solo para este cambio mientras MSIX siga activo. Run 46345508880 continúa en etapa build, sin artefactos. Siguiente: revisar resultado MSIX y resolver provenance/privacidad; release_allowed=false.
+
+---
+
 # Fase 5 — reintento MSIX 1.0.3 con clave de entrega correcta
 
 Nuevo run [46345508880](https://github.com/kl4ne/meetingsplit/actions/runs/46345508880), rama `qa/msix-1.0.3-retry`, commit `91a5a47db76b2ebefd590223f5e3b6a4aecf64c5`. Añadido checkout independiente de `qa/owner-1.0.3`, que contiene la clave pública y el helper de cifrado ya usados en la entrega privada 1.0.3. Checkouts y setup Python completados; build exact source candidate/native receipts en curso. La primera prueba MSIX real ya pasó en run 46344276355; solo falló la localización de la clave en el sellado. No hay nuevo resultado todavía. Mantener release_allowed=false.

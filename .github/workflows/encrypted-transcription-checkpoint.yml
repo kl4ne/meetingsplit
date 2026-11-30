@@ -1,0 +1,20 @@
+name: Windows encrypted transcription checkpoint QA
+on:
+  push:
+    branches: [feature/encrypted-transcription-checkpoint-qa]
+    paths: ['qa/encrypted_transcription_checkpoint.py','tests/test_encrypted_transcription_checkpoint.py','.github/workflows/encrypted-transcription-checkpoint.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+      - run: python -m pip install "pytest>=8,<10" "numpy==2.5.5"
+      - run: python -m pytest -q tests/test_encrypted_transcription_checkpoint.py

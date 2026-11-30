@@ -1,3 +1,15 @@
+# Fase 5 — MSIX real 1.0.3: prueba de aplicación aprobada; entrega cifrada pendiente
+
+Run 46344276355, etapa build/recibos SUCCESS; etapa MSIX también SUCCESS: MakeAppx creó el paquete real, certificado temporal de QA firmado y verificado, Appx registrado, activado con identidad de paquete; self-check de la aplicación y UI QA de cinco pantallas pasaron; el paquete se desinstaló. Evidencia literal del runner: “PASS: actual MeetingSplit MSIX signed, registered, activated, self-check and five-screen UI QA passed, then uninstalled.” Esto es aceptación técnica privada en Windows Server 2022, no certificación Store, firma publisher, prueba GPU física ni aceptación legal.
+
+El único fallo fue el paso de sellado: el checkout de la rama de prueba no incluía `qa/owner-103/recipient-public.pem`; el script terminó con “Unexpected owner recipient key”. No se subió MSIX ni recibos y no se publicó ningún binario. La limpieza del runner se completó.
+
+Corregido: la nueva rama `qa/msix-1.0.3-retry` incorpora checkout separado de `qa/owner-1.0.3` para la clave pública y helper de cifrado, commit `91a5a47db76b2ebefd590223f5e3b6a4aecf64c5`. Nuevo run [46345508880](https://github.com/kl4ne/meetingsplit/actions/runs/46345508880) en cola. Es necesario reconstruir el paquete porque el MSIX sin cifrar solo existió en el runner efímero y fue limpiado; el run anterior no conservó el archivo. Revisar nuevo run y validar ambos artefactos cifrados antes de declarar entrega.
+
+Persisten bloqueos independientes: Qt WebEngine 6.12.0.140 carece de source/notice exactos identificados; Store privacy requiere cifrado de datos personales y política URL; licencias y seguridad nativa sin aprobar. `release_allowed=false`; instalación 1.0.2 intacta.
+
+---
+
 # Fase 5 — privacidad Microsoft Store: NO-GO confirmado
 
 Microsoft Store Policies 7.20 (vigente desde 22 oct. 2026), sección 10.5.1/10.5.4, exige política pública para Win32 y cifrado moderno cuando se almacena información personal. MeetingSplit guarda audio, voces, transcripciones y resultados en carpeta local sin cifrado demostrado; la política bilingüe lo revela, pero la divulgación no satisface 10.5.4. Faltan identidad/contacto del editor y URL pública. Documento de evaluación: docs/STORE_PRIVACY_REVIEW_1_0_3.md, commit 6a95db83c522b3d4d059c31ad8eee1ee205fac43. Antes de Store: diseñar cifrado con migración/recuperación y revisar consentimiento de participantes. Exportación manual no transmite por sí misma; API directa futura requiere evaluación de consentimiento. No activar Store ni release.

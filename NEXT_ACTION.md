@@ -1,3 +1,11 @@
+# Fase 5 — privacidad Microsoft Store: NO-GO confirmado
+
+Microsoft Store Policies 7.20 (vigente desde 22 oct. 2026), sección 10.5.1/10.5.4, exige política pública para Win32 y cifrado moderno cuando se almacena información personal. MeetingSplit guarda audio, voces, transcripciones y resultados en carpeta local sin cifrado demostrado; la política bilingüe lo revela, pero la divulgación no satisface 10.5.4. Faltan identidad/contacto del editor y URL pública. Documento de evaluación: docs/STORE_PRIVACY_REVIEW_1_0_3.md, commit 6a95db83c522b3d4d059c31ad8eee1ee205fac43. Antes de Store: diseñar cifrado con migración/recuperación y revisar consentimiento de participantes. Exportación manual no transmite por sí misma; API directa futura requiere evaluación de consentimiento. No activar Store ni release.
+
+Run MSIX 46344276355: etapa de build terminó success; la etapa de empaquetado/instalación/activación real sigue in_progress. Aún sin resultado ni artefactos. Continuar revisando; no repetir build. release_allowed=false, 1.0.2 intacta.
+
+---
+
 # Fase 5 — blocker de redistribución Qt WebEngine confirmado
 
 La revisión del recibo 1.0.3 y de fuentes oficiales confirma que PySide6_WebEngine 6.12.0.140 es un pre-release accidental dentro de PySide6 6.12.0. El hilo oficial de Qt está marcado Unsolved; el moderador reconoce que Qt for Python 6.12.0 incluyó WebEngine/PDF prerelease y no identifica el commit exacto. No hay correspondencia de source/Chromium/PDFium ni atribuciones completas verificadas. No se puede aprobar MSIX/distribución pública con ese WebEngine. No sustituirlo por otra versión sin QA.

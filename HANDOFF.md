@@ -1,3 +1,9 @@
+# Fase 5 — revisión de avisos de seguridad nativa (29 nov. 2026 Eastern)
+
+Revisión de versiones exactas de 1.0.2 y avisos upstream registrada en [NATIVE_SECURITY_REVIEW_1_0_2.md](docs/NATIVE_SECURITY_REVIEW_1_0_2.md), commit 026e338319281b4c41c7bcb97736b2e87ff447b6. OpenSSL 3.5.9 y SQLite 3.50.4 tienen avisos de versiones posteriores; falta determinar aplicabilidad real y una actualización Windows compatible. No confundir versión afectada con vulnerabilidad explotable en MeetingSplit. Búsqueda de recibos originales en archivos accesibles sin resultados; MSIX sigue bloqueado. Próximo: revisar uso de bibliotecas y viabilidad de runtime corregido; no recompilar, repetir CI, alterar instalación 1.0.2 ni abrir release gate. Respuestas al propietario mínimas; avances concretos, con evidencia y bloqueos.
+
+---
+
 # Community-1 — ensayo CPU real completado, NO-GO provisional (30 nov. 2026 UTC)
 
 El propietario ejecutó el paquete DESDE CERO en ASUS y aportó el JSON agregado. Modelo revisión 3533c8cf8e369892e6b79ff1bf80f7b0286a54ee; los hashes de modelo/manifiesto, audio y referencia reportados coinciden con el plan fijado. CPU, 120 s audio, carga 8.731 s, RTF 0.605717 (72.686 s inferencia), pico working set 2438111232 bytes (2.271 GiB). DER 8.5771% (5.754875 s omitidos, 0.26925 s falsa alarma, 0 s confusión); 1 hablante detectado de 3 de referencia. Criterios preestablecidos: DER <=20% PASS; RTF <=1 PASS; conteo exacto FAIL; RAM <=2147483648 bytes FAIL. 2/4; provisional_gate_pass=false, legal_clearance=false, release_allowed=false.

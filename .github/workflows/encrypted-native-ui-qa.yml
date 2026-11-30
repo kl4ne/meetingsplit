@@ -2,7 +2,7 @@ name: Windows encrypted native history and editor QA
 on:
   push:
     branches: [feature/encrypted-native-ui-qa]
-    paths: ['desktop/encrypted_transcript_dialog.py','desktop/encrypted_dictionary_dialog.py','desktop/transcript_player.py','engine/encrypted_meeting.py','tests/test_encrypted_transcript_dialog.py','.github/workflows/encrypted-native-ui-qa.yml']
+    paths: ['desktop/encrypted_transcript_dialog.py','desktop/encrypted_dictionary_dialog.py','desktop/transcript_player.py','desktop/main.py','engine/encrypted_meeting.py','ui/index.html','ui/app.js','ui/locales.js','tests/test_encrypted_transcript_dialog.py','.github/workflows/encrypted-native-ui-qa.yml']
 permissions:
   contents: read
 jobs:

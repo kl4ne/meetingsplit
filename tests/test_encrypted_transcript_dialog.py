@@ -112,3 +112,13 @@ def test_encrypted_player_uses_authenticated_device_without_file_picker(app,root
     assert dialog.player_panel.choose.isEnabled() is False
     dialog.player_panel.shutdown()
     dialog.deleteLater();app.processEvents()
+
+
+def test_encrypted_history_bridge_is_disabled_by_default(app):
+    from desktop.main import DesktopBridge
+    bridge=DesktopBridge()
+    assert bridge.getEncryptedStorageQAEnabled() is False
+    messages=[]
+    bridge.failed.connect(messages.append)
+    bridge.openEncryptedMeetingHistory()
+    assert len(messages)==1 and "disabled" in messages[0].lower()

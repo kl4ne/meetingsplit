@@ -121,3 +121,12 @@ PR #36 merged after full Windows CI [46351090668](https://github.com/kl4ne/meeti
 Important contract: authenticated chunks may be consumed by the downstream process before the final manifest is verified. If any later chunk/footer verification fails, the caller must terminate the process and discard every downstream output; never commit partial results. The prototype does not yet use Faster-Whisper, MeetingSplit's real audio timeline, clip export, playback, checkpoints, ZIP packaging, or the complete job runner. It is not production integration or Store approval.
 
 Next engineering proof: decode pipe output into the float32 16 kHz NumPy array accepted by Faster-Whisper 1.2.1, then test cancellation/failure cleanup and only afterward map the real pipeline's path-based calls. Secure recovery, atomic encrypted publication, metadata confidentiality and whole-app migration remain open.
+
+
+## 13. Failure-safe encrypted pipe supervisor QA (30 Nov 2026)
+
+The isolated QA supervisor in `qa/verified_audio_pipe.py` drains stdout/stderr concurrently, enforces a 64 MiB in-memory input/output bound and a maximum 120-second deadline, observes cancellation, and returns decoded PCM only after the encrypted stream footer authenticates and the direct child exits successfully. It suppresses child stderr contents and does not write plaintext temporary files.
+
+Windows run [46353063954](https://github.com/kl4ne/meetingsplit/actions/runs/46353063954) passed **5/5 in 1.08 seconds** on Windows Server 2022 / Python 3.14.10. Pinned LGPL FFmpeg/ffprobe decoded a synthetic mono 16 kHz WAV through stdin/stdout pipes; PCM bytes matched exactly and the float32 adapter returned a finite array of shape `(16000,)`. Tampered footer, output limit, nonzero exit, timeout, cancellation and stderr backpressure controls passed.
+
+This is QA-only and does not execute Faster-Whisper inference. It does not promise RAM/pagefile zeroization, kill arbitrary descendant processes, create a secure transient workspace, implement recovery, atomically publish encrypted files, migrate existing plaintext or integrate with the production job pipeline. Keep `qa/release_gate.json` false. Next gate is full PR #38 CI/review, then one bounded synthetic model-inference proof before mapping any production path dependencies.

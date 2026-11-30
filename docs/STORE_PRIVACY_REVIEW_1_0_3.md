@@ -44,3 +44,9 @@ A second QA branch is testing an unknown-length encrypted stream into FFmpeg std
 ## Streaming-media proof update (30 Nov 2026)
 
 PR #36 adds a QA-only unknown-length encrypted stream container and confirms real FFmpeg/ffprobe can consume authenticated plaintext chunks from stdin and emit PCM through stdout without a plaintext intermediate file (16 focused tests; full PR CI passed). The decoder can emit earlier authenticated chunks before the final manifest is checked, so any authentication failure requires killing the downstream process and discarding all output. This has not been integrated with Faster-Whisper or MeetingSplit's full job/audio pipeline. The app's current personal-data files and ZIPs remain plaintext; Store NO-GO remains.
+
+## 30 Nov 2026 — current source versus private package
+
+PRs #57–66 integrate protected queue admission, separate dictionary/profile/meeting/root recovery, copy-only legacy preservation, native QA dispatch, and source CPU cancellation/recovery. The focused run 46467560101 confirmed a two-window synthetic job resumed only the missing window and reported no remaining files in its dedicated temporary directory. This evidence does not cover pagefile/crash dumps, forensic deletion, general filesystem tracing, frozen NVIDIA, or public activation. PR #67 is merged (CI 46468699671 successful) but supplies a frozen-only acceptance entry point, not an executed GPU test.
+
+The old private 1.0.3 package predates these changes. Ordinary installed 1.0.2 output is still unencrypted. Historical source files intentionally remain untouched; unadmitted recordings are not inside portable protected-root backup. Protected mode remains QA-only, and Ollama is excluded from that mode. The Store privacy, exact Qt source/notice, publisher identity/contact, HTTPS policy and signature requirements remain open. Do not promote any release gate solely on the basis of source-only tests.

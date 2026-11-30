@@ -248,7 +248,7 @@ class EncryptedMeeting:
                 raise ValueError("Invalid edited transcript row")
             if (edited["part"]!=original["part"] or edited["start"]!=original["start"] or edited["end"]!=original["end"]
                     or not isinstance(edited["text"],str) or not edited["text"].strip() or len(edited["text"])>20000):
-                raise ValueError("Manual revision may change text only")
+                raise ValueError("Manual revision may change text only; timestamps and part ownership are immutable")
             normalized.append(dict(edited))
         revision={"id":uuid.uuid4().hex,"created":datetime.now(timezone.utc).isoformat(),
             "parent_id":parent,"source_transcript_sha256":base_hash,

@@ -293,14 +293,15 @@ def run_queue(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
             # A running entry may already have authenticated media and checkpoints;
             # resume from that vault without requiring the original path to remain.
             existing=False
-            if entry["status"]=="running":
+            if entry["status"] in ("running","failed","cancelled"):
                 existing=open_existing_internal(base,project_id,
                     source_sha256=entry["source_sha256"],source_bytes=entry["source_bytes"],
                     model=settings["model"],language=settings["language"],
                     preserve_quality=settings["preserve_quality"],cpu_only=settings["cpu_only"],
                     model_identity=settings.get("model_identity"),cancel=task)
-            else:
-                verify_source(entry,task)
+            if entry["status"]!="running":
+                if not existing:
+                    verify_source(entry,task)
                 if entry["status"] in ("failed","cancelled"):
                     update_entry(profile,identity,position,"queued",
                         expected_generation=profile.snapshot_versioned()[0])

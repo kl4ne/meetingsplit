@@ -118,6 +118,15 @@ def _write_all(target, data: bytes) -> None:
         view = view[written:]
 
 
+def _dpapi_material(project, path):
+    key = secrets.token_bytes(32)
+    return key, dpapi_protect(key, _entropy(project))
+
+
+def _dpapi_key(project, path, wrapped):
+    return dpapi_unprotect(wrapped, _entropy(project))
+
+
 def encrypt_stream(
     source,
     target,
@@ -127,6 +136,13 @@ def encrypt_stream(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
 ) -> dict:
     """Encrypt an unknown-length source incrementally into a binary target."""
+    return _encrypt_stream(source, target, project_id, relative_path,
+                           chunk_size=chunk_size, magic=MAGIC, material=_dpapi_material)
+
+
+def _encrypt_stream(source, target, project_id, relative_path, *,
+                    chunk_size=DEFAULT_CHUNK_SIZE, magic, material):
+    """Shared private framing; public DPAPI format remains unchanged."""
     if (
         not isinstance(chunk_size, int)
         or chunk_size < MIN_CHUNK_SIZE
@@ -136,10 +152,9 @@ def encrypt_stream(
         raise ValueError("Chunk size must be a power of two from 4 KiB to 1 MiB")
 
     project, path = _metadata(project_id, relative_path)
-    key = secrets.token_bytes(32)
-    wrapped = dpapi_protect(key, _entropy(project))
-    if not wrapped or len(wrapped) > MAX_WRAPPED_KEY:
-        raise ValueError("DPAPI wrapped key outside format bounds")
+    key, wrapped = material(project, path)
+    if len(key) != 32 or not wrapped or len(wrapped) > MAX_WRAPPED_KEY:
+        raise ValueError("DPAPI wrapped key outside format bounds" if magic == MAGIC else "Key material outside format bounds")
     nonce_prefix = secrets.token_bytes(4)
     file_id = secrets.token_bytes(16)
     header_len = _HEADER.size + len(project) + len(path) + len(wrapped)
@@ -147,7 +162,7 @@ def encrypt_stream(
         raise ValueError("Container header too large")
 
     fixed = _HEADER.pack(
-        MAGIC, header_len, len(project), len(path), len(wrapped),
+        magic, header_len, len(project), len(path), len(wrapped),
         chunk_size, nonce_prefix, file_id,
     )
     header = fixed + project + path + wrapped
@@ -205,6 +220,29 @@ def decrypt_stream(
     For subprocess pipes this is acceptable only if the caller kills/discards the
     subprocess output on any exception and never commits partial results.
     """
+    chunks = _iter_decrypt_stream(source, expected_project_id, expected_relative_path,
+                                  max_total_bytes=max_total_bytes, magic=MAGIC,
+                                  resolve_key=_dpapi_key)
+    try:
+        while True:
+            try:
+                chunk = next(chunks)
+            except StopIteration as done:
+                flush = getattr(target, "flush", None)
+                if callable(flush):
+                    flush()
+                return done.value
+            _write_all(target, chunk)
+    finally:
+        chunks.close()
+
+
+def _iter_decrypt_stream(source, expected_project_id, expected_relative_path, *,
+                         max_total_bytes, magic, resolve_key):
+    """Yield authenticated chunks; StopIteration.value is the verified receipt.
+
+    A consumer must exhaust the generator before committing any result.
+    """
     project_expected, path_expected = _metadata(
         expected_project_id, expected_relative_path
     )
@@ -213,12 +251,12 @@ def decrypt_stream(
     fixed = _read_exact(source, _HEADER.size)
     try:
         (
-            magic, header_len, project_len, path_len, wrapped_len,
+            actual_magic, header_len, project_len, path_len, wrapped_len,
             chunk_size, nonce_prefix, _file_id,
         ) = _HEADER.unpack(fixed)
     except struct.error as exc:
         raise StreamingContainerError("Invalid fixed header") from exc
-    if magic != MAGIC:
+    if actual_magic != magic:
         raise StreamingContainerError("Unsupported stream container magic/version")
     if header_len < _HEADER.size or header_len > MAX_HEADER:
         raise StreamingContainerError("Invalid header length")
@@ -249,9 +287,9 @@ def decrypt_stream(
     except (UnicodeError, ValueError) as exc:
         raise StreamingContainerError("Invalid metadata encoding") from exc
     try:
-        key = dpapi_unprotect(wrapped, _entropy(project))
+        key = resolve_key(project, path, wrapped)
     except OSError as exc:
-        raise StreamingContainerError("DPAPI key unwrap failed") from exc
+        raise StreamingContainerError("DPAPI key unwrap failed" if magic == MAGIC else "Stream key recovery failed") from exc
     if len(key) != 32:
         raise StreamingContainerError("Unwrapped data key has invalid size")
 
@@ -282,7 +320,7 @@ def decrypt_stream(
                 raise StreamingContainerError(f"Chunk {index} authentication failed") from exc
             if len(plaintext) != length:
                 raise StreamingContainerError("Decrypted chunk length mismatch")
-            _write_all(target, plaintext)
+            yield plaintext
             digest.update(plaintext)
             total += length
             index += 1
@@ -315,7 +353,4 @@ def decrypt_stream(
             raise StreamingContainerError("Final manifest does not match decrypted stream")
         if source.read(1):
             raise StreamingContainerError("Trailing bytes after final manifest")
-        flush = getattr(target, "flush", None)
-        if callable(flush):
-            flush()
         return {"chunks": index, "plaintext_bytes": total, "sha256": digest.hexdigest()}

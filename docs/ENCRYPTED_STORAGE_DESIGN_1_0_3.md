@@ -92,3 +92,9 @@ This design does not activate direct AI/API uploads, telemetry, automatic diariz
 - Page-file-backed memory sections are not permanently written to disk, according to Microsoft, but they are memory mappings, not ordinary filesystem paths. They cannot be handed directly to current path-based FFmpeg/CTranslate2 APIs without a new adapter or filesystem driver. Source: https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/file-backed-and-page-file-backed-sections
 
 Decision: do not build a solution that silently assumes EFS or BitLocker availability. A Windows feasibility prototype must detect the actual edition and encryption state of the selected volume, test crash/power-loss residue, and fail closed where the chosen protection cannot be guaranteed. DPAPI-protected DEKs need an independent recovery option and clean-account/device restore test before migration is considered safe.
+
+
+## 9. Primitive prototype result (30 Nov 2026)
+
+The QA-only branch `feature/windows-cng-storage-prototype` implements a small CNG AES-256-GCM and DPAPI CurrentUser probe; [focused Windows run 46347183724](https://github.com/kl4ne/meetingsplit/actions/runs/46347183724) passed 4 tests. Details: [WINDOWS_CNG_PROTOTYPE_1_0_3.md](WINDOWS_CNG_PROTOTYPE_1_0_3.md), PR #33. This validates only the Windows primitives and tamper rejection. It is not a production file format, does not yet implement chunked file encryption, a recovery key, a secure transient workspace, or application integration. Do not use it to migrate or encrypt user data.
+

@@ -214,6 +214,10 @@ class TranscriptPlayer(QWidget):
                 self.status.setText(str(exc))
 
     def position_changed(self,position):
+        if self.encrypted_device is not None and self.encrypted_device.failure is not None:
+            self.player.stop()
+            self.verification_failed(str(self.encrypted_device.failure))
+            return
         from desktop.transcript_dialog import stamp
         if not self.slider.isSliderDown():
             self.slider.setValue(position)

@@ -166,6 +166,7 @@ def export_plaintext_transcript(base,identity,destination,*,format="txt",
         raise PermissionError("Explicit plaintext transcript export confirmation required")
     folder,manifest,target,parent=_export_target(base,identity,destination,
         {"txt":".txt","srt":".srt","json":".json"}.get(format,""))
+    open_internal(base,identity)  # Reauthenticate the retained source and every PCM fragment before export.
     meeting=EncryptedMeeting.open_internal(base,identity)
     _,manifest,completed=meeting.read()
     rows=[row for entry in completed for row in entry["rows"]]

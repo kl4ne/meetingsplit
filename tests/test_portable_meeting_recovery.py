@@ -105,3 +105,89 @@ def test_meeting_archive_interruption_and_cancel(meeting):
     with pytest.raises(RuntimeError, match="synthetic interruption"):
         restore_meeting(target, m.identity, archive, key, explicit=True, fault=interrupted)
     assert list(target.iterdir()) == []
+
+
+def _root_profile(root):
+    from engine.encrypted_profile import EncryptedProfile
+    from engine.encrypted_dictionary import load_dictionary, save_dictionary
+    from engine.encrypted_batch import create_queue
+    profile = EncryptedProfile.create_internal(root)
+    current = load_dictionary(profile)
+    save_dictionary(profile, [{"from":"PRIVATE-ROOT-TERM","to":"CORRECTED-TERM"}],
+        expected_generation=current["generation"], expected_hash=None)
+    source = root / "PRIVATE-UNADMITTED.wav"
+    source.write_bytes(b"unadmitted source remains external to backup")
+    create_queue(profile, [source], {"model":"tiny","language":"en",
+        "preserve_quality":False,"cpu_only":True},
+        expected_generation=profile.snapshot_versioned()[0])
+    return profile, source
+
+
+def test_protected_root_roundtrip(meeting):
+    from engine.portable_root_recovery import backup_root, restore_root
+    from engine.encrypted_profile import EncryptedProfile
+    from engine.encrypted_meeting import EncryptedMeeting
+    from engine.encrypted_media import open_internal
+    root, target, m, pcm, archive = meeting
+    profile, source = _root_profile(root)
+    original = source.read_bytes()
+    key = os.urandom(32)
+    result = backup_root(root, profile.identity, archive, key, quiescent=True)
+    assert result["meetings"] == 1
+    restored_root = target / "restored"
+    assert restore_root(restored_root, profile.identity, archive, key,
+                        explicit=True) == result
+    restored_profile = EncryptedProfile.open_internal(restored_root, profile.identity)
+    restored_meeting = EncryptedMeeting.open_internal(restored_root, m.identity)
+    assert restored_profile.snapshot() == profile.snapshot()
+    assert restored_meeting._store.snapshot() == m._store.snapshot()
+    assert open_internal(restored_root, m.identity).read_samples(0,16000) == pcm
+    assert source.read_bytes() == original
+    assert not (restored_root / source.name).exists()
+    for folder in (archive, restored_root):
+        for path in folder.rglob("*"):
+            if path.is_file():
+                raw = path.read_bytes()
+                assert b"PRIVATE-ROOT-TERM" not in raw
+                assert b"PRIVATE-UNADMITTED" not in raw
+                assert b"PRIVATE-TRANSCRIPT-SENTINEL" not in raw
+    with pytest.raises(FileExistsError):
+        restore_root(restored_root, profile.identity, archive, key, explicit=True)
+
+
+def test_root_requires_quiescence_and_rejects_tampered_members(meeting):
+    from engine.portable_root_recovery import backup_root, restore_root
+    root, target, m, _, archive = meeting
+    profile, _ = _root_profile(root)
+    key = os.urandom(32)
+    with pytest.raises(ValueError, match="Stop all"):
+        backup_root(root, profile.identity, archive, key)
+    with pytest.raises(ValueError, match="outside"):
+        backup_root(root, profile.identity, root / "archive", key, quiescent=True)
+    backup_root(root, profile.identity, archive, key, quiescent=True)
+    dest = target / "restored"
+    with pytest.raises(ValueError, match="authorization"):
+        restore_root(dest, profile.identity, archive, key)
+    with pytest.raises(ValueError):
+        restore_root(dest, profile.identity, archive, os.urandom(32), explicit=True)
+    member = archive / "meetings" / m.identity / "inventory.enc"
+    data = member.read_bytes()
+    member.write_bytes(data[:-1] + bytes([data[-1] ^ 1]))
+    with pytest.raises(ValueError, match="receipt mismatch"):
+        restore_root(dest, profile.identity, archive, key, explicit=True)
+    assert list(target.iterdir()) == []
+
+
+def test_root_restore_interruption_cleans_owned_stage(meeting):
+    from engine.portable_root_recovery import backup_root, restore_root
+    root, target, _, _, archive = meeting
+    profile, _ = _root_profile(root)
+    key = os.urandom(32)
+    backup_root(root, profile.identity, archive, key, quiescent=True)
+    def interrupted(step):
+        if step == "verified":
+            raise RuntimeError("synthetic interruption")
+    with pytest.raises(RuntimeError, match="interruption"):
+        restore_root(target / "restored", profile.identity, archive, key,
+                     explicit=True, fault=interrupted)
+    assert list(target.iterdir()) == []

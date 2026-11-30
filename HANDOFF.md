@@ -1,3 +1,16 @@
+# Estado inmediato — 30 nov. 2026
+
+MSIX privado 1.0.3: [run 46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810) SUCCESS; MSIX y recibos cifrados se descargaron y verificaron con la clave privada; hash y tamaño coinciden con recibo; temporales descifrados eliminados. Artefactos cifrados retenidos hasta 14 dic. No usar para instalar: certificado self-signed temporal de QA, no publisher signature.
+
+Main Windows CI [46347804467](https://github.com/kl4ne/meetingsplit/actions/runs/46347804467): SUCCESS, 776 passed / 17 skipped; FFmpeg LGPL pinned test helper validado.
+
+PR #32 [46348386152](https://github.com/kl4ne/meetingsplit/actions/runs/46348386152): tests de engine/version y dependency audit SUCCESS; browser UI QA aún in_progress.
+PR #33 [46348396997](https://github.com/kl4ne/meetingsplit/actions/runs/46348396997): tests de engine/version y dependency audit SUCCESS; browser UI QA aún in_progress. CNG focused 4/4 ya SUCCESS.
+
+Próximo: esperar browser UI QA de ambos PRs; si ambos verdes, fusionar #32 y #33 y crear el siguiente prototipo de formato de archivo cifrado por chunks. No integrar cifrado en producción ni migrar datos hasta resolver workspace temporal/recovery. Qt WebEngine source/notices y Store privacy siguen NO-GO; release_allowed=false. 1.0.2 instalada intacta.
+
+---
+
 # Última verificación CI — 30 nov. 2026
 
 Main Windows CI [46347804467](https://github.com/kl4ne/meetingsplit/actions/runs/46347804467) SUCCESS: 776 pruebas aprobadas, 17 omitidas; helper QA de FFmpeg LGPL descargó el asset fijado (SHA-256 dbed3e64d68de76472bf2cd0b0f3250384fb96bac14b635a708e998f6e1d6996) sin Chocolatey ni empaquetar binarios. PR #32, nuevo full run 46348386152 aún en instalación de dependencias; focused WebEngine 3/3 y tests generales de engine/version/browser preliminares pasan, auditoría de dependencias en curso. PR #33, focused CNG/DPAPI 4/4 pasa en 46348390706; full PR CI aún pendiente. No fusionar hasta los dos full checks verdes.

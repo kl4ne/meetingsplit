@@ -1,3 +1,9 @@
+# Fase 5 — aplicabilidad y compatibilidad de runtime revisadas (30 nov. 2026 UTC)
+
+Registro 989d6c01642d3f90d5141e47af255e795dbf95e7 en docs/NATIVE_SECURITY_REVIEW_1_0_2.md. Inspección de fuente congelada 1.0.2: no se identificaron rutas directas QUIC/DANE/CMS ni SQL de aplicación en el alcance revisado; dependencias nativas e indirectas pendientes. CPython 3.14.10 sigue siendo la última versión oficial 3.14 listada y sus pins Windows son OpenSSL 3.5.9 y SQLite 3.50.4.0. No se verificó una actualización oficial compatible con ambas correcciones. Conservar runtime, no sustituir DLL ni migrar ABI sin QA. Próximo: recuperar recibos originales y avanzar ensayo MSIX autorizado; si no están accesibles, informar bloqueo y no repetir pruebas. release_allowed=false, 1.0.2 intacta.
+
+---
+
 # Fase 5 — revisión de avisos de seguridad nativa (29 nov. 2026 Eastern)
 
 Revisión de versiones exactas de 1.0.2 y avisos upstream registrada en [NATIVE_SECURITY_REVIEW_1_0_2.md](docs/NATIVE_SECURITY_REVIEW_1_0_2.md), commit 026e338319281b4c41c7bcb97736b2e87ff447b6. OpenSSL 3.5.9 y SQLite 3.50.4 tienen avisos de versiones posteriores; falta determinar aplicabilidad real y una actualización Windows compatible. No confundir versión afectada con vulnerabilidad explotable en MeetingSplit. Búsqueda de recibos originales en archivos accesibles sin resultados; MSIX sigue bloqueado. Próximo: revisar uso de bibliotecas y viabilidad de runtime corregido; no recompilar, repetir CI, alterar instalación 1.0.2 ni abrir release gate. Respuestas al propietario mínimas; avances concretos, con evidencia y bloqueos.

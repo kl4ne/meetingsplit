@@ -1,3 +1,13 @@
+# Continuidad — pruebas de cifrado y corrección CI (30 nov. 2026)
+
+Prototipo QA aislado Windows CNG AES-256-GCM + DPAPI CurrentUser: [run 46347183724](https://github.com/kl4ne/meetingsplit/actions/runs/46347183724), 4/4 aprobadas. PR #33, no fusionado; solo valida primitives/tamper, no formato de archivos, recuperación, workspace temporal ni integración. Diseño ampliado en docs/ENCRYPTED_STORAGE_DESIGN_1_0_3.md y docs/WINDOWS_CNG_PROTOTYPE_1_0_3.md.
+
+PR #32 WebGL: CI nuevo cancelado por actualización de rama; el reintento usa helper QA de FFmpeg LGPL fijado por hash, sin compilar ni empaquetar. Run [46347256775](https://github.com/kl4ne/meetingsplit/actions/runs/46347256775) (PR #33) en progreso, run [46347363812](https://github.com/kl4ne/meetingsplit/actions/runs/46347363812) cancelado al actualizar PR #32, nuevo run posterior pendiente. Main Windows CI anterior falló por Chocolatey 503; el workflow main ahora usa qa/prepare_lgpl_ffmpeg_tools.ps1, descarga pinned LGPL FFmpeg y no empaqueta binarios. Run [46347382705](https://github.com/kl4ne/meetingsplit/actions/runs/46347382705) en progreso. MSIX retry [46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810) en build exact source; ya pasó autocrlf=false, aún no ha llegado al sellado. No declarar entrega hasta verificar artefactos.
+
+SBOM de Python: 66 componentes, cero advisories reportados por pip-audit; alcance no incluye nativos/Chromium, detalle docs/DEPENDENCY_AUDIT_1_0_3.md. release_allowed=false. Instalación 1.0.2 intacta. Próximo: esperar estado terminal de MSIX, main CI y PR #32/#33; fusionar únicamente tras CI verde, mantener prototipo CNG aislado y no migrar datos.
+
+---
+
 # Fase 5 — fallos de CI diagnosticados; reintentos corregidos
 
 Run 46345508880 completó build y prueba real MSIX (MakeAppx, firma temporal, registro, activación, self-check y UI QA 5 pantallas, uninstall SUCCESS) pero falló sellado dos veces por el hash de clave PEM en Windows. Causa probable confirmada por configuración: checkout de Windows normalizó LF a CRLF; el workflow privado owner ya evitaba esto con core.autocrlf=false. Nuevo workflow en qa/msix-1.0.3-retry commit 66f8c43392d7eec889f896aabe86f572af82467f añade esa configuración antes de los tres checkouts y elimina la instalación redundante de Chocolatey. Run 46346779810 en progreso; pasos de checkout y setup correctos, build en curso. Debe verificarse que el sellado/upload termine y se recuperen ambos artefactos.

@@ -1,3 +1,9 @@
+# Continuidad — prueba real de interrupción/reanudación cifrada — 30 nov. 2026
+
+Rama `feature/real-encrypted-resume-qa`: grabación sintética 65 s, dos ventanas solapadas, modelo Tiny por IPC P, primer checkpoint confirmado, interrupción controlada, reapertura de vault/batch y worker nuevo; solo segunda ventana se infiere. Verificación final de resultados persistidos sin inferencia adicional. Resultado Windows pendiente. PR #45 CI independiente. Sin datos del propietario, producción, GPU ni apagón físico demostrados. `release_allowed=false`.
+
+---
+
 # Continuidad — reanudación cifrada y contrato de ventanas aprobados — 30 nov. 2026
 
 PR #44 fusionado en main `1ff35b0e67c711cd04f88296bea74fc99726f654` tras CI 46365463194 SUCCESS. Ventanas [46365367050](https://github.com/kl4ne/meetingsplit/actions/runs/46365367050): 17 passed; contrato [46365710381](https://github.com/kl4ne/meetingsplit/actions/runs/46365710381): 19 passed; checkpoints [46365955040](https://github.com/kl4ne/meetingsplit/actions/runs/46365955040), `e8f658fed6e6237dbb95e841dc5bfc143141cf3f`: 13 passed in 0.99s. Pruebas simuladas: ventanas/solapamiento, opciones del motor, recibos PCM, reanudación del prefijo válido, rechazo de cambios/resultados inválidos, cancelación e interrupción antes/después del pointer. Consolidar tres ramas en un PR. Siguiente: prueba real de varias ventanas solapadas, interrupción/reinicio y comparación de resultados recuperados. No producción, no GPU real ni precisión general demostrada. `release_allowed=false`; 1.0.2 instalada intacta.

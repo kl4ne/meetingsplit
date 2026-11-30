@@ -1,0 +1,21 @@
+name: Speaker alignment contract QA
+on:
+  push:
+    branches: [feature/speaker-alignment-contract]
+    paths: ['engine/speaker_alignment.py','tests/test_speaker_alignment.py','.github/workflows/speaker-alignment-qa.yml']
+permissions:
+  contents: read
+jobs:
+  alignment:
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - run: python -m pip install "pytest>=8,<10"
+      - run: python -m pytest -q -rs tests/test_speaker_alignment.py

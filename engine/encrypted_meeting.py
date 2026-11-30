@@ -254,7 +254,7 @@ class EncryptedMeeting:
         return self._save(generation,manifest,completed+[entry],revisions,sidecars)
 
     def set_status(self,status,*,expected_generation):
-        generation,manifest,completed,revisions=self._read_all()
+        generation,manifest,completed,revisions,sidecars=self._read_all()
         if generation!=expected_generation: raise ValueError("Stale meeting generation")
         allowed={"started":{"failed","cancelled","complete"},"failed":{"started"},
                  "cancelled":{"started"},"complete":set()}
@@ -264,7 +264,7 @@ class EncryptedMeeting:
         return self._save(generation,manifest,completed,revisions,sidecars)
 
     def resume_prefix(self,*,source_sha256,settings_sha256,request_sha256s,pcm_sha256s):
-        generation,manifest,completed,_=self._read_all()
+        generation,manifest,completed,_,_=self._read_all()
         if source_sha256!=manifest["source_sha256"] or settings_sha256!=manifest["settings_sha256"]:
             raise ValueError("Recording or settings changed")
         if len(request_sha256s)!=len(completed) or len(pcm_sha256s)!=len(completed):
@@ -330,7 +330,7 @@ class EncryptedMeeting:
                 "generation":new_generation,"existing":False}
 
     def save_revision(self,edited_rows,*,expected_generation,expected_transcript_sha256,expected_parent_revision_id):
-        generation,manifest,completed,revisions=self._read_all()
+        generation,manifest,completed,revisions,sidecars=self._read_all()
         if generation!=expected_generation: raise ValueError("Stale encrypted meeting generation")
         if manifest["status"]!="complete" or len(completed)!=manifest["part_count"]:
             raise ValueError("Only a completed encrypted transcript can be revised")

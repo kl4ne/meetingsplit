@@ -1,0 +1,5 @@
+# Native encrypted meeting history and transcript editor — QA only
+
+The desktop now has native dialog classes for selecting authenticated encrypted meetings and editing the latest encrypted transcript revision. Historical revisions are read-only; only the latest revision can be edited, and saves append an immutable encrypted revision using the original transcript digest and generation compare-and-swap. The audio player is wired to the authenticated in-memory PCM QIODevice; its original-file picker is disabled for encrypted projects. TXT/SRT/JSON transcript and WAV audio export require a user-selected destination and an explicit plaintext confirmation. No automatic plaintext staging is written inside the vault. An optional encrypted dictionary dialog uses the separate encrypted profile object and exact suggestion preview.
+
+The bridge/UI dispatcher is not connected yet; the encrypted history dialog is not exposed to normal users. No encrypted processing toggle is added. Word/PDF export, speaker sidecar viewer, migration, frozen app and hardware playback acceptance remain open. Focused Windows/Qt tests pending. Protected mode and release gate remain disabled.

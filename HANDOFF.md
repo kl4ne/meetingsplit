@@ -1,3 +1,9 @@
+# Community-1 — preparación desde cero solicitada por el propietario
+
+El propietario informa que eliminó todas las carpetas, pesos y entornos QA anteriores. El paquete anterior se detuvo al solicitar una carpeta con config.yaml; no se registraron reglas QA y no hubo inferencia. Se entrega un ZIP autónomo nuevo, MeetingSplit_Community1_DESDE_CERO.zip (18 archivos, SHA-256 b5b30610d1edee6b2ed78cb821a389d03dd29790ada0a848bc51b57e56aa49cf), derivado del paquete QA verificado: descarga los cinco archivos oficiales de revisión 3533c8c mediante token de lectura introducido localmente sin guardarlo, valida los hashes originales, prepara Python 3.13 x64 aislado con el lock existente y ejecuta el mismo ensayo CPU. No selecciona ni busca carpetas anteriores. Guarda el estado propio en QA_LOCAL y permite reintentar el mismo CMD. CRC, 17 hashes internos, compilación de los siete módulos Python y cinco pruebas sintéticas de descarga/redirección/digest comprobadas localmente; el nuevo PowerShell y la descarga autenticada real no se han ejecutado en Windows ni se declara éxito de inferencia. No enviar credenciales, pesos o grabaciones. Próxima evidencia: resultado-community1.json bajo QA_LOCAL. Preservar 1.0.2 y release_allowed=false. No se cambió código de producción.
+
+---
+
 # CHECKPOINT VIGENTE — 30 nov. 2026 UTC — Community-1 bundle verificado
 
 La rama solicitada `fix/minutes-editorial-diagnostics` conserva PR #7 abierto en borrador y su propio HANDOFF remite a esta continuidad de `main`. No reabrir la reparación editorial: su aceptación sigue NO-GO. Main actual antes de este checkpoint: `84391a0d2f892a84a000e65f8c6ebf711e1d504f` (documentación posterior al merge).

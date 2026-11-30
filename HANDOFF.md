@@ -1,3 +1,10 @@
+# Última verificación CI — 30 nov. 2026
+
+Main Windows CI [46347804467](https://github.com/kl4ne/meetingsplit/actions/runs/46347804467) SUCCESS: 776 pruebas aprobadas, 17 omitidas; helper QA de FFmpeg LGPL descargó el asset fijado (SHA-256 dbed3e64d68de76472bf2cd0b0f3250384fb96bac14b635a708e998f6e1d6996) sin Chocolatey ni empaquetar binarios. PR #32, nuevo full run 46348386152 aún en instalación de dependencias; focused WebEngine 3/3 y tests generales de engine/version/browser preliminares pasan, auditoría de dependencias en curso. PR #33, focused CNG/DPAPI 4/4 pasa en 46348390706; full PR CI aún pendiente. No fusionar hasta los dos full checks verdes.
+MSIX privado 1.0.3 ya SUCCESS y ambos artefactos cifrados descargados/verificados: el MSIX se descifró autenticadamente, hash/tamaño coinciden exactamente con el recibo, ZIP CRC limpio, 845 entradas, identidad 1.0.3.0. Los archivos descifrados temporales se eliminaron tras cotejo; se conservan solo los artefactos cifrados y la clave de recuperación local. Firma temporal QA no es publisher signature. Store/license/security gate sigue false.
+
+---
+
 # Fase 5 — MSIX 1.0.3 privado validado y entregado cifrado
 
 [Run 46346779810](https://github.com/kl4ne/meetingsplit/actions/runs/46346779810) SUCCESS. Build/native receipts SUCCESS; MakeAppx, firma temporal, SignTool verify (0 warnings/errors), registro Appx 1.0.3.0, activación real, self-check requerido, UI QA 5 pantallas y uninstall SUCCESS. El runner retiró paquete/certificado temporal y cifró ambos artefactos antes de subirlos.

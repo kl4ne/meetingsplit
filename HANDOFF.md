@@ -1,3 +1,9 @@
+# Continuidad — checkpoints de transcripción cifrados QA — 30 nov. 2026
+
+Contrato de ventanas [46365710381](https://github.com/kl4ne/meetingsplit/actions/runs/46365710381): 19 passed in 0.22s, `b95c1bee5f21c1afe58333720b113a0dd110295d`. Nueva rama `feature/encrypted-transcription-checkpoint-qa`: estado autenticado, identidad/plan/recibos, reanudación sin repetir ventanas válidas, pruebas de cancelación y fallo antes/después de commit. Resultado pendiente. Coordinador único y datos sintéticos; no integración productiva. Ver `docs/ENCRYPTED_TRANSCRIPTION_CHECKPOINT_QA.md`. PR #44 CI independiente; después reconciliar ramas y prueba real de varias ventanas. `release_allowed=false`.
+
+---
+
 # Continuidad — reloj de muestras y solapamiento QA aprobado — 30 nov. 2026
 
 [46365367050](https://github.com/kl4ne/meetingsplit/actions/runs/46365367050), commit `a4cadc0c3ffb41043d9215c08f70c19a290fd9bd`: 17 passed in 0.12s. Cobertura exacta de muestras, ventanas de hasta 60 s, silencios, solapamiento y asignación por punto medio equivalente al motor existente con segmentos simulados. No es equivalencia de precisión real ni de ventanas productivas de 600/840 s. PR #44 pendiente de CI; integrar esta rama después de su fusión. Siguiente: adaptar la inferencia de ventanas autenticadas al contrato real de `transcribe_clip` (palabras, idiomas y parámetros existentes), con tests simulados y sin repetir inferencia anterior. Mantener `release_allowed=false` y 1.0.2 intacta.

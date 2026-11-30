@@ -1,0 +1,98 @@
+name: Windows encrypted frozen executable QA (no distribution)
+on:
+  push:
+    branches: [feature/encrypted-frozen-qa]
+    paths:
+      - '.github/workflows/encrypted-frozen-qa.yml'
+      - 'scripts/compilar_windows.bat'
+      - 'engine/encrypted_inference.py'
+      - 'qa/run_engine_encrypted_transcription.py'
+      - 'desktop/**'
+      - 'engine/**'
+      - 'ui/**'
+      - 'qa/**'
+      - 'tests/**'
+      - 'requirements.txt'
+      - 'run.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  frozen:
+    runs-on: windows-2022
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14.10'
+          architecture: x64
+      - name: Prepare isolated build environment
+        shell: pwsh
+        run: |
+          python -m venv .venv
+          .\.venv\Scripts\python.exe -m pip install --upgrade 'pip==26.3'
+          .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Build dependency installation failed' }
+      - name: Prepare pinned LGPL FFmpeg
+        shell: pwsh
+        run: .\qa\prepare_lgpl_ffmpeg_tools.ps1
+      - name: Build static lxml QA dependency
+        shell: pwsh
+        run: |
+          $env:STATIC_DEPS = 'true'
+          .\.venv\Scripts\python.exe -m pip install "lxml==6.2.1"
+          if ($LASTEXITCODE -ne 0) { throw 'Static lxml build failed' }
+          Remove-Item Env:STATIC_DEPS
+      - name: Install independent document and signature QA tools
+        shell: pwsh
+        run: .\.venv\Scripts\python.exe -m pip install "python-docx==1.2.0" "pypdf==7.2.0" "pypdfium2==5.15.2" "cryptography==50.0.2"
+      - name: Build frozen executable without ZIP or installer
+        shell: pwsh
+        run: .\scripts\compilar_windows.bat --qa-frozen-only
+      - name: Repeat frozen self-check with retained report
+        shell: pwsh
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP 'MeetingSplit-frozen-self-check.json'
+          & .\dist\MeetingSplit\MeetingSplit.exe --self-check $report
+          if ($LASTEXITCODE -ne 0) { throw 'Frozen self-check failed' }
+          $check = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (-not $check.packaged -or $check.version -ne '1.0.2') { throw 'Frozen version/package identity mismatch' }
+          if (-not $check.checks.qt_multimedia.ok) { throw 'Qt Multimedia missing from frozen build' }
+      - name: Frozen WebEngine paint and teardown
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QTWEBENGINE_CHROMIUM_FLAGS: --disable-gpu
+        run: |
+          $report = Join-Path $env:RUNNER_TEMP 'MeetingSplit-frozen-ui.json'
+          & .\dist\MeetingSplit\MeetingSplit.exe --ui-qa $report
+          if ($LASTEXITCODE -ne 0) { throw 'Frozen WebEngine UI QA failed' }
+          $ui = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (-not $ui.ok -or -not $ui.teardown_complete) { throw 'Frozen UI did not fully render and tear down' }
+      - name: Actual encrypted inference through the frozen worker
+        shell: pwsh
+        run: |
+          $model = Join-Path $env:RUNNER_TEMP 'faster-whisper-tiny-pinned'
+          $report = Join-Path $env:RUNNER_TEMP 'MeetingSplit-frozen-encrypted-inference.json'
+          .\.venv\Scripts\python.exe -m qa.run_engine_encrypted_transcription --tts-script qa\synthetic_tts_to_stdout.ps1 --model-dir $model --report $report --worker-executable dist\MeetingSplit\MeetingSplit.exe
+          if ($LASTEXITCODE -ne 0) { throw 'Frozen encrypted inference/resume QA failed' }
+          $result = Get-Content -LiteralPath $report -Raw | ConvertFrom-Json
+          if (-not $result.ok -or -not $result.project_workspace_ciphertext_only -or -not $result.first_checkpoint_preserved -or -not $result.repeat_recovery_identical) {
+            throw 'Frozen encrypted inference evidence incomplete'
+          }
+      - name: Confirm no binary distribution or release gate change
+        shell: pwsh
+        run: |
+          if (Test-Path -LiteralPath 'dist\MeetingSplit-v1.0.2-Windows-portable-candidate.zip') { throw 'QA-only build unexpectedly created a portable archive' }
+          if (Get-ChildItem -LiteralPath dist -Filter 'MeetingSplit_Setup_*.exe' -ErrorAction SilentlyContinue) { throw 'QA-only build unexpectedly created an installer' }
+          .\.venv\Scripts\python.exe qa\check_release_gate.py
+          if ($LASTEXITCODE -ne 2) { throw 'Release gate was unexpectedly opened or failed open' }
+      - name: Remove frozen binaries and temporary model
+        if: always()
+        shell: pwsh
+        run: |
+          Remove-Item -LiteralPath dist,build -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'faster-whisper-tiny-pinned') -Recurse -Force -ErrorAction SilentlyContinue

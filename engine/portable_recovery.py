@@ -114,14 +114,3 @@ def unseal(backup, project, recovery_key):
     if cursor!=len(payload):
         raise RecoveryError("Unexpected trailing payload")
     return result
-
-
-def restore_new(vault_class, destination, project, recovery_key, backup):
-    # Verify entire portable archive before creating a new destination.
-    # Never overwrite a pre-existing destination or delete a failed restore.
-    objects=unseal(backup,project,recovery_key)
-    vault=vault_class.create(destination,project)
-    vault.publish(objects)
-    if vault.recover()!=objects:
-        raise RecoveryError("Restored vault verification failed")
-    return vault

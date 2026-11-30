@@ -1,3 +1,15 @@
+# Continuidad — MeetingSplit 1.0.3: supervisor QA fusionado — 30 nov. 2026
+
+PR #38 se fusionó en `main` como `2dde27a6183fae3b594b1b45aae26ffbb223e6d5`. CI completo del PR [#46359483740](https://github.com/kl4ne/meetingsplit/actions/runs/46359483740): **832 passed / 17 skipped**, regresión UI **17 passed**, auditoría de dependencias **0 vulnerabilidades conocidas**. La prueba focalizada del supervisor [#46353063954](https://github.com/kl4ne/meetingsplit/actions/runs/46353063954): **5/5 passed**. CI post-merge de `main` [#46360152967](https://github.com/kl4ne/meetingsplit/actions/runs/46360152967) está en curso.
+
+El supervisor en `qa/verified_audio_pipe.py` es QA-only y bounded-memory (64 MiB entrada/salida); valida el footer antes de devolver PCM, drena stdout/stderr, limita timeout y observa cancelación. La prueba usa WAV sintético y FFmpeg/ffprobe LGPL fijados; el adapter produce float32 `(16000,)`, pero todavía **no** ejecuta inferencia real Faster-Whisper.
+
+**Estado de entrega:** MeetingSplit 1.0.3 sigue siendo candidato privado de QA; la instalación 1.0.2 permanece intacta. `qa/release_gate.json` sigue `release_allowed=false`. No hay integración de cifrado en el job runner, migración, workspace transitorio seguro, recuperación ni publicación atómica. No instalar ni distribuir 1.0.3.
+
+**Siguiente:** confirmar el CI post-merge #46360152967. Después ejecutar una sola inferencia real y acotada de Faster-Whisper con fixture sintético y modelo QA fijado, sin grabaciones del propietario. Luego inventariar todas las rutas/checkpoints del pipeline y diseñar workspace transitorio seguro, recuperación y publicación atómica antes de cualquier integración.
+
+---
+
 # Continuidad — supervisor de pipe de audio cifrado — 30 nov. 2026
 
 PR #37 está integrado en main (`78b72c8`); su CI post-merge [#46352949352](https://github.com/kl4ne/meetingsplit/actions/runs/46352949352) terminó SUCCESS. Esa integración valida la conversión PCM 16 kHz mono → NumPy float32 y la interfaz Faster-Whisper 1.2.1, pero no ejecuta inferencia real.

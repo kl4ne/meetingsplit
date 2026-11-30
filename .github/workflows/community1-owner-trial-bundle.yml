@@ -1,0 +1,71 @@
+name: Community-1 complete owner trial bundle
+on:
+  push:
+    branches: [feature/speaker-community1-evaluation]
+    paths:
+      - 'qa/community1_bundle/**'
+      - 'qa/build_community1_bundle.py'
+      - 'qa/community1_local_trial.py'
+      - 'qa/community1_output.py'
+      - 'qa/community1_evaluation.py'
+      - 'qa/speaker_der.py'
+      - 'qa/verify_trial.py'
+      - 'tests/test_community1_local_trial.py'
+      - '.github/workflows/community1-owner-trial-bundle.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  assemble:
+    runs-on: windows-2022
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Download previously verified runtime lock
+        uses: actions/download-artifact@v4
+        with:
+          name: Community1-pinned-wheel-lock
+          run-id: 46276759684
+          github-token: ${{ github.token }}
+          path: inputs/runtime
+      - name: Download previously verified public AMI fixture
+        uses: actions/download-artifact@v4
+        with:
+          name: Community1-AMI-fixed-reference
+          run-id: 46277417837
+          github-token: ${{ github.token }}
+          path: inputs/fixture
+      - name: Run full regression and build the complete ZIP
+        shell: pwsh
+        run: |
+          python -m pip install "pytest>=8,<10"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m pytest -q -rs tests/test_community1_output.py tests/test_community1_evaluation.py tests/test_community1_local_trial.py tests/test_speaker_der.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python qa/build_community1_bundle.py --fixture-dir inputs/fixture --runtime-dir inputs/runtime --output dist/MeetingSplit_Community1_PAQUETE_COMPLETO.zip
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Parse every PowerShell file with Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @('qa/community1_bundle/Probar_Community1.ps1','qa/community1_bundle/Firewall_QA.ps1','qa/community1_bundle/Restaurar_Red_QA.ps1')
+          foreach ($file in $files) {
+            $tokens = $null
+            $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file).Path,[ref]$tokens,[ref]$errors)
+            if ($errors.Count -gt 0) { $errors | ForEach-Object { Write-Error $_ }; throw "PowerShell syntax error: $file" }
+            Write-Output "PowerShell syntax OK: $file"
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MeetingSplit-Community1-PAQUETE-COMPLETO
+          path: dist/MeetingSplit_Community1_PAQUETE_COMPLETO.zip
+          if-no-files-found: error
+          retention-days: 7

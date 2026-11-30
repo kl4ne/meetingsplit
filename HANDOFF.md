@@ -1,3 +1,11 @@
+# Continuidad — preflight privado y 15 gates obligatorios — 30 nov. 2026
+
+PR #67 [CI 46468699671](https://github.com/kl4ne/meetingsplit/actions/runs/46468699671): auditoría SUCCESS, Windows in_progress (engine). No fusionar antes de verde.
+
+[PR #68](https://github.com/kl4ne/meetingsplit/pull/68), rama fix/complete-release-gates, head 004e344b7952f70f30bfad3dd7675ec70945b1a9, [CI 46469061342](https://github.com/kl4ne/meetingsplit/actions/runs/46469061342) in_progress. Hallazgo: check_release_gate.py exigía 10 nombres de los 15 del JSON; los cinco nuevos podían omitirse. Corregido allowlist MANDATORY y regresión explícita. Todos los flags permanecen false. Checklist docs/PRIVATE_1_0_3_PREFLIGHT.md: fuente main 1.0.2, no reutilizar MSIX anterior como evidencia del nuevo motor, sincronizar 1.0.3 únicamente en rama privada aprobada, inventario, hash y self-check del EXE, pruebas exactas y NVIDIA físico. Pendiente autorización explícita de nueva compilación privada; no construir ni publicar por orden genérica de continuar. Próximo: verificar/fusionar #67/#68 si verdes, cerrar evidencia y revisar bloqueo Qt/nativos; pedir autorización puntual cuando no quede tarea independiente segura. No reabrir Ollama/diarización. 1.0.2 intacta; release_allowed=false.
+
+---
+
 # Continuidad — CPU protegido aprobado; QA frozen/NVIDIA preparada — 30 nov. 2026
 
 PR #66 fusionado en main 8f0561cf03e51ea52c441de7d243e1a72f8de8c1; [CI 46467694921](https://github.com/kl4ne/meetingsplit/actions/runs/46467694921) Windows y auditoría SUCCESS. [QA real 46467560101](https://github.com/kl4ne/meetingsplit/actions/runs/46467560101) SUCCESS; log verificado: CPU Tiny, 12.5 s, canceló después de ventana 1, reanudó solamente ventana 2 sin ruta original, checkpoint y hash de fuente preservados, 19/31 archivos ciphertext, cero archivos residuales en TEMP dedicado. Artefacto 15402880328, reporte confirmado por log; no repetir. No implica ausencia forense de residuos ni GPU.

@@ -17,6 +17,18 @@ from engine.encrypted_playback import export_plaintext_audio,export_plaintext_tr
 from engine.transcript_editor import apply_manual_edits
 
 
+
+
+def _plain_message(parent,icon,title,text):
+    box=QMessageBox(parent)
+    box.setIcon(icon)
+    box.setWindowTitle(title)
+    box.setTextFormat(Qt.TextFormat.PlainText)
+    box.setText(str(text))
+    box.setStandardButtons(QMessageBox.StandardButton.Ok)
+    box.exec()
+
+
 def _stamp(seconds):
     ms=round(seconds*1000)
     h,ms=divmod(ms,3600000);m,ms=divmod(ms,60000);s,ms=divmod(ms,1000)
@@ -54,7 +66,8 @@ class EncryptedMeetingHistoryDialog(QDialog):
             duration=f"{entry['duration_seconds']/60:.1f} min"
             state={"complete":self.tr("Complete","Completada"),"started":self.tr("In progress","En curso"),
                    "failed":self.tr("Failed","Fallida"),"cancelled":self.tr("Cancelled","Cancelada")}.get(entry["status"],entry["status"])
-            label=f"{entry['source_name']}  ·  {entry['created'][:19]}  ·  {duration}  ·  {state}  ·  {entry['completed_parts']}/{entry['part_count']}"
+            safe_name="".join(ch if ord(ch)>=32 and ord(ch)!=127 else " " for ch in entry["source_name"])[:180]
+            label=f"{safe_name}  ·  {entry['created'][:19]}  ·  {duration}  ·  {state}  ·  {entry['completed_parts']}/{entry['part_count']}"
             item=QListWidgetItem(label)
             item.setData(Qt.ItemDataRole.UserRole,entry["project_id"])
             item.setData(Qt.ItemDataRole.UserRole+1,entry["transcript_ready"])
@@ -234,7 +247,7 @@ class EncryptedTranscriptDialog(QDialog):
             self.player_button.setEnabled(False)
             self.select_row(self.rows.currentItem(),None)
         except Exception as exc:
-            QMessageBox.warning(self,self.tr("Encrypted playback unavailable","Reproducción cifrada no disponible"),str(exc))
+            _plain_message(self,QMessageBox.Icon.Warning,self.tr("Encrypted playback unavailable","Reproducción cifrada no disponible"),exc)
             if self.player_panel is not None:
                 self.player_panel.shutdown()
                 self.player_panel.deleteLater()
@@ -252,7 +265,7 @@ class EncryptedTranscriptDialog(QDialog):
             if self.profile is None:self.profile=EncryptedProfile.find_or_create_internal(self.base)
             EncryptedDictionaryDialog(self.profile,self.tr,self).exec()
         except Exception as exc:
-            QMessageBox.warning(self,self.tr("Cannot open encrypted dictionary","No se pudo abrir el diccionario cifrado"),str(exc))
+            _plain_message(self,QMessageBox.Icon.Warning,self.tr("Cannot open encrypted dictionary","No se pudo abrir el diccionario cifrado"),exc)
 
     def suggest_dictionary(self):
         if self.rows.currentItem() is None:return
@@ -264,7 +277,7 @@ class EncryptedTranscriptDialog(QDialog):
             if preview is not None:
                 self.editor.setText(preview);self.edit_row(preview)
         except Exception as exc:
-            QMessageBox.warning(self,self.tr("Cannot suggest correction","No se pudo sugerir corrección"),str(exc))
+            _plain_message(self,QMessageBox.Icon.Warning,self.tr("Cannot suggest correction","No se pudo sugerir corrección"),exc)
 
     def save_revision(self):
         if not self._editable() or not self.changes:return
@@ -275,10 +288,10 @@ class EncryptedTranscriptDialog(QDialog):
                 expected_transcript_sha256=self.source_hash,
                 expected_parent_revision_id=self.latest_revision_id)
             self._reload(result["revision_id"])
-            QMessageBox.information(self,self.tr("Revision saved","Revisión guardada"),
+            _plain_message(self,QMessageBox.Icon.Information,self.tr("Revision saved","Revisión guardada"),
                 self.tr("The new transcript revision is encrypted and saved separately.","La nueva revisión de la transcripción está cifrada y guardada por separado."))
         except Exception as exc:
-            QMessageBox.warning(self,self.tr("Cannot save revision","No se pudo guardar la revisión"),str(exc))
+            _plain_message(self,QMessageBox.Icon.Warning,self.tr("Cannot save revision","No se pudo guardar la revisión"),exc)
 
     def _reload(self,select_revision=None):
         self.meeting=EncryptedMeeting.open_internal(self.base,self.project_id)
@@ -316,9 +329,9 @@ class EncryptedTranscriptDialog(QDialog):
         try:
             result=export_plaintext_transcript(self.base,self.project_id,path,format=fmt,
                 revision_id=self.current_revision_id,confirm_plaintext=True)
-            QMessageBox.information(self,self.tr("Export complete","Exportación completada"),str(result["path"]))
+            _plain_message(self,QMessageBox.Icon.Information,self.tr("Export complete","Exportación completada"),result["path"])
         except Exception as exc:
-            QMessageBox.warning(self,self.tr("Export failed","Falló la exportación"),str(exc))
+            _plain_message(self,QMessageBox.Icon.Warning,self.tr("Export failed","Falló la exportación"),exc)
 
     def export_audio(self):
         path,_=QFileDialog.getSaveFileName(self,self.tr("Export plaintext audio","Exportar audio sin cifrar"),

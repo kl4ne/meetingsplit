@@ -74,7 +74,7 @@ def test_encrypted_editor_saves_immutable_revision_and_locks_original(app,root,m
 
 
 def test_only_latest_encrypted_revision_is_editable(app,root):
-    from engine.encrypted_transcript_dialog import EncryptedTranscriptDialog
+    from desktop.encrypted_transcript_dialog import EncryptedTranscriptDialog
     meeting=completed_meeting(root)
     generation,_,checkpoints=meeting.read()
     original=[dict(row) for entry in checkpoints for row in entry["rows"]]

@@ -55,17 +55,8 @@ jobs:
           python -m venv .venv
           .\.venv\Scripts\python.exe -m pip install --upgrade 'pip==26.3'
           .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-          choco install ffmpeg --yes --no-progress
-          # Locate the real test binaries, not Chocolatey shims.
-          $packageDir = Join-Path $env:ChocolateyInstall 'lib\ffmpeg'
-          $ffmpeg = Get-ChildItem -Path $packageDir -Recurse -File -Filter 'ffmpeg.exe' |
-            Select-Object -First 1 -ExpandProperty FullName
-          $ffprobe = Get-ChildItem -Path $packageDir -Recurse -File -Filter 'ffprobe.exe' |
-            Select-Object -First 1 -ExpandProperty FullName
-          if (-not $ffmpeg -or -not $ffprobe) { throw 'Chocolatey FFmpeg binaries not found' }
-          New-Item -ItemType Directory -Force 'bin' | Out-Null
-          Copy-Item -LiteralPath $ffmpeg -Destination 'bin\ffmpeg.exe' -Force
-          Copy-Item -LiteralPath $ffprobe -Destination 'bin\ffprobe.exe' -Force
+          .\scripts\prepare_lgpl_media.ps1
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned LGPL FFmpeg/PyAV preparation failed' }
           .\bin\ffmpeg.exe -version | Select-Object -First 1
           .\bin\ffprobe.exe -version | Select-Object -First 1
       - name: Build pinned lxml QA dependency with static XML libraries

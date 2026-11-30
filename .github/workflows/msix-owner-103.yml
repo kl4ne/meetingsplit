@@ -1,7 +1,7 @@
 name: MeetingSplit 1.0.3 actual private MSIX acceptance
 on:
   push:
-    branches: [qa/msix-1.0.3]
+    branches: [qa/msix-1.0.3-retry]
     paths:
       - '.github/workflows/msix-owner-103.yml'
       - 'qa/msix_manifest_103.py'
@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: meetingsplit-msix-103
+  group: meetingsplit-msix-103-retry
   cancel-in-progress: false
 jobs:
   windows-msix:
@@ -20,6 +20,12 @@ jobs:
         with:
           persist-credentials: false
           path: qa-bundle
+      - uses: actions/checkout@v4
+        with:
+          repository: kl4ne/meetingsplit
+          ref: qa/owner-1.0.3
+          persist-credentials: false
+          path: owner-bundle
       - uses: actions/checkout@v4
         with:
           repository: kl4ne/meetingsplit
@@ -184,7 +190,7 @@ jobs:
         working-directory: source
         run: |
           $ErrorActionPreference = 'Stop'
-          $bundle = Join-Path $env:GITHUB_WORKSPACE 'qa-bundle\qa\owner-103'
+          $bundle = Join-Path $env:GITHUB_WORKSPACE 'owner-bundle\qa\owner-103'
           $key = Join-Path $bundle 'recipient-public.pem'
           if ((Get-FileHash -LiteralPath $key -Algorithm SHA256).Hash.ToLowerInvariant() -ne '01e9fb36f0f8009a8872262ae2c2a9e7f7d252312fa3174358e75f746a3dd8af') { throw 'Unexpected owner recipient key' }
           $msix = Join-Path $env:RUNNER_TEMP 'MeetingSplit-1.0.3-private-qa.msix'

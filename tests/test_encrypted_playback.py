@@ -142,3 +142,30 @@ def test_encrypted_manual_revisions_are_immutable_and_exportable(completed):
             raw=path.read_bytes()
             assert b"MANUAL-PRIVATE-REVISION-ONE" not in raw
             assert b"MANUAL-PRIVATE-REVISION-TWO" not in raw
+
+
+def test_duplicate_encrypted_revision_ids_fail_closed(completed):
+    import json
+    from engine.encrypted_meeting import EncryptedMeeting,REVISIONS
+    root,identity,source,pcm=completed
+    meeting=EncryptedMeeting.open_internal(root,identity)
+    generation,manifest,checkpoints=meeting.read()
+    rows=[dict(row) for entry in checkpoints for row in entry["rows"]]
+    rows.sort(key=lambda row:(row["start"],row["part"]))
+    digest=meeting.transcript_sha256()
+    first=[dict(row) for row in rows]
+    first[0]["text"]="revision one"
+    saved=meeting.save_revision(first,expected_generation=generation,
+        expected_transcript_sha256=digest,expected_parent_revision_id=None)
+    current=EncryptedMeeting.open_internal(root,identity)
+    second=[dict(row) for row in first]
+    second[1]["text"]="revision two"
+    current.save_revision(second,expected_generation=current.read()[0],
+        expected_transcript_sha256=digest,expected_parent_revision_id=saved["revision_id"])
+    generation,objects=meeting._store.snapshot_versioned()
+    revisions=json.loads(objects[REVISIONS])
+    revisions[1]["id"]=revisions[0]["id"]
+    objects[REVISIONS]=json.dumps(revisions,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
+    meeting._store.commit(objects,expected_generation=generation)
+    with pytest.raises(ValueError,match="Duplicate encrypted revision identifier"):
+        EncryptedMeeting.open_internal(root,identity)

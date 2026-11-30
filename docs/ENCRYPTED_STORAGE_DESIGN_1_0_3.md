@@ -136,3 +136,7 @@ This remains QA-only and does not execute Faster-Whisper inference. It does not 
 ## 14. Actual Faster-Whisper inference proof queued (30 Nov 2026)
 
 PR [#39](https://github.com/kl4ne/meetingsplit/pull/39) adds a single synthetic English TTS sample generated in a Windows memory stream, then encrypted in memory, authenticated/decrypted into FFmpeg pipes, converted to float32 NumPy and passed to actual Faster-Whisper 1.2.1 tiny CPU/int8 inference. Model revision and `model.bin` SHA-256 are pinned; only a JSON report is uploaded. PR CI [46361334550](https://github.com/kl4ne/meetingsplit/actions/runs/46361334550) is in progress. The inference workflow runs after merge only when main Windows CI succeeds and the merge commit message contains `[encrypted-inference-qa]`. This is not production integration or release acceptance.
+
+## 15. Inference workflow blocked before model execution (30 Nov 2026)
+
+The post-merge inference workflow [46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011) failed while downloading the pinned FFmpeg archive: GitHub release asset returned HTTP 429. The pinned archive hash and version were not changed; the run did not reach TTS generation or model inference and produced no JSON report. Fix the downloader with bounded curl retries for 429/5xx and cache the verified archive by its expected SHA-256, then run one new proof. This is an infrastructure download failure, not a Faster-Whisper result.

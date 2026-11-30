@@ -1,0 +1,3 @@
+# QA-only authenticated audio pipe failure safety
+
+New isolated supervisor drains stdout/stderr concurrently, bounds input/output, supervises the process deadline and cancellation, and returns no PCM unless both the container footer and child exit are successful. It suppresses child diagnostic contents. Tests cover stderr backpressure, corrupt footer, limits, nonzero exit, cancellation, timeout and synthetic WAV using pinned LGPL FFmpeg. No user audio, no production integration, no model inference. Bounded in-memory inputs only; no claim of OS pagefile/crash protection, arbitrary descendant cleanup or key zeroization. Independent review and recovery design remain required.

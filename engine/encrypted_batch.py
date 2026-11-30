@@ -269,9 +269,9 @@ def _safe_error_code(exc):
     return "worker_failed"
 
 
-def run_queue(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
-              progress=lambda *_:None,on_status=lambda _:None,
-              model_path=None,worker_factory=None):
+def _run_queue_locked(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
+                      progress=lambda *_:None,on_status=lambda _:None,
+                      model_path=None,worker_factory=None):
     """Run one encrypted queue serially; queue state and project IDs survive restarts."""
     from .encrypted_transcription import create_internal,open_existing_internal,run_internal
     task=cancel or Cancellation()
@@ -355,3 +355,13 @@ def run_queue(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
                 raise
             progress(f"Encrypted batch {position}/{len(queue['entries'])}: {code}")
     return list_queues(profile)
+
+
+def run_queue(profile,identity,base,ffmpeg,model_cache,*,cancel=None,
+              progress=lambda *_:None,on_status=lambda _:None,
+              model_path=None,worker_factory=None):
+    """Allow only one active encrypted queue/model worker per profile."""
+    with job._job_lock(Path(profile._vault.root)):
+        return _run_queue_locked(profile,identity,base,ffmpeg,model_cache,
+            cancel=cancel,progress=progress,on_status=on_status,
+            model_path=model_path,worker_factory=worker_factory)

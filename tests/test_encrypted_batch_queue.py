@@ -225,3 +225,11 @@ def test_completed_queue_entry_requires_completed_meeting_ledger(root,profile):
     store.commit(objects,expected_generation=generation)
     with pytest.raises(ValueError,match="does not match its meeting ledger"):
         run_queue(profile,created["queue_id"],root,ffmpeg,root/"models",worker_factory=Fake)
+
+
+def test_profile_allows_only_one_active_encrypted_batch_runner(root,profile):
+    from engine import job
+    from engine.encrypted_batch import run_queue
+    with job._job_lock(profile._vault.root):
+        with pytest.raises(RuntimeError,match="already in use"):
+            run_queue(profile,"0"*32,root,root/"ffmpeg.exe",root/"models")

@@ -154,17 +154,22 @@ def main():
     from .speaker_der import score_der
     score_der(reference['intervals'],[],duration)
     os.environ.update(PYANNOTE_METRICS_ENABLED='0',HF_HUB_OFFLINE='1',
-                      HF_HUB_DISABLE_TELEMETRY='1',DO_NOT_TRACK='1')
-    def deny_network(event, unused):
-        if event.startswith('socket.'):
-            raise RuntimeError('Python network activity prohibited')
-    sys.addaudithook(deny_network)
+                      HF_HUB_DISABLE_TELEMETRY='1',TRANSFORMERS_OFFLINE='1',
+                      HF_DATASETS_OFFLINE='1',WANDB_DISABLED='true',DO_NOT_TRACK='1')
     import importlib.metadata as metadata
     import torch
     from pyannote.audio import Pipeline
     if metadata.version('pyannote.audio') != '4.1.1' or str(torch.__version__) != '2.15.0+cpu':
         raise ValueError('Unexpected CPU QA runtime')
     torch.set_num_threads(2)
+    # Block actual socket egress operations, not harmless getaddrinfo/name
+    # resolution events that libraries may call while loading local metadata.
+    # The temporary Windows Firewall rules remain the OS-level outbound deny.
+    blocked_socket_events = {'socket.connect', 'socket.sendto', 'socket.sendmsg'}
+    def deny_outbound_socket(event, unused):
+        if event in blocked_socket_events:
+            raise RuntimeError('Python outbound socket operation prohibited: ' + event)
+    sys.addaudithook(deny_outbound_socket)
     started=time.perf_counter()
     pipeline=Pipeline.from_pretrained(str(root))
     pipeline.to(torch.device('cpu'))

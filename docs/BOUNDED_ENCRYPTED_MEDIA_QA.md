@@ -1,0 +1,13 @@
+# Continuidad — fragmentos multimedia cifrados aprobados en QA — 30 nov. 2026
+
+PR #42 IPC fusionado como `d7d7bf73db78f1c201dde1708b0e1b958cf667a7` después de Windows CI 46364522059 SUCCESS. Multimedia: [46364765345](https://github.com/kl4ne/meetingsplit/actions/runs/46364765345), job 141667777518, commit `eda1ce40180a9b0f7c1408abcf4418049fa46a49`: 8 passed in 1.35s. FFmpeg real decodificó FLAC sintético 140 s en 60+60+20 s, cobertura y PCM exactos, manifiesto/fragmentos autenticados y rechazo de fuente dañada, truncada, identidad, límite, cancelación previa e inválida. Sin integración de producción, formatos generales, solapamiento, GPU, cierre abrupto ni protección de RAM demostrados por esta prueba. Próximo: PR y CI de multimedia; luego integración QA de fragmentos autenticados al worker y equivalencia de tiempos/solapamiento. Mantener `release_allowed=false` y 1.0.2 instalada intacta.
+
+---
+
+# Bounded encrypted media fragments — QA-only
+
+Candidate pending Windows evidence. Sequential decode from encrypted source file through actual FFmpeg stdin/stdout into mono 16 kHz PCM fragments, at most 60 seconds / 1,920,000 bytes per fragment, under the existing IPC 4 MiB frame bound. Each fragment is independently encrypted, fsync'd and authenticated again in ciphertext-only staging; sample ranges and SHA-256 receipts are placed in an encrypted manifest. Publish a new opaque batch only after full source authentication, zero FFmpeg exit, successful fragment and manifest verification; no publication on failure. Input/output 256 MiB bounds and at most 512 fragments. At most one fragment plus small pipe chunks and verification copies, not entire decoded PCM, held by the supervisor (not an OS-level memory cap). Input must be a trusted local regular file; no adversarial concurrent filesystem mutation. All test data synthetic; no plaintext audio file.
+
+Real FLAC 140-second test checks exact byte equality and sample coverage 60+60+20 seconds, and failure tests cover bad source footer, truncation, identity, path, output limit, pre-launch cancellation and invalid media. No claim of successful test before CI. Not production overlap/silence-aware planner, long compressed MP3/M4A seek support, worker integration, GPU, media playback or power-loss durability. Windows directory rename is not a power-loss guarantee; abrupt termination can leave ciphertext staging orphans. No claim of memory wiping, pagefile or crash dump protection. Existing atomic generation prototype and IPC are separate QA boundaries; no migration or distribution. Release gate remains false.
+
+Next: validate focused Windows run, integrate its evidence into continuity, then actual worker media boundary and production timing/overlap parity. PR #42 CI remains independent.

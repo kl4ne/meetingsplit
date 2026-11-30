@@ -127,7 +127,7 @@ class Vault:
         finally:
             temp.unlink(missing_ok=True)
 
-    def _recover(self):
+    def _recover_versioned(self):
         raw, _ = self._read(POINTER, MAX_POINTER)
         pointer = json.loads(raw)
         if not isinstance(pointer, dict) or set(pointer) != {"schema", "generation", "objects"} or type(pointer["schema"]) is not int or pointer["schema"] != 1 or not _valid_id(pointer["generation"]):
@@ -151,14 +151,21 @@ class Vault:
             if len(data) != size or receipt["sha256"] != digest:
                 raise VaultError("Object receipt mismatch")
             result[name] = data
-        return result
+        return pointer["generation"], result
+
+    def _recover(self):
+        return self._recover_versioned()[1]
+
+    def recover_versioned(self):
+        with self._lock():
+            return self._recover_versioned()
 
     def recover(self):
         # Never return partially verified objects, even on late failure.
         with self._lock():
             return self._recover()
 
-    def publish(self, objects, *, fault=lambda step: None):
+    def publish(self, objects, *, fault=lambda step: None, expected_generation=None):
         if not isinstance(objects, dict) or not 1 <= len(objects) <= MAX_OBJECTS:
             raise VaultError("Invalid generation size")
         for name, data in objects.items():
@@ -167,7 +174,9 @@ class Vault:
         if sum(map(len, objects.values())) > MAX_TOTAL:
             raise VaultError("Generation exceeds QA bound")
         with self._lock():
-            self._recover()  # fail closed; never overwrite corrupt or missing pointer
+            previous, _ = self._recover_versioned()  # fail closed
+            if expected_generation is not None and expected_generation != previous:
+                raise VaultError("Stale encrypted generation; reopen before writing")
             generation = uuid.uuid4().hex
             entries = []
             for index, (name, data) in enumerate(sorted(objects.items())):

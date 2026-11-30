@@ -60,5 +60,8 @@ class EncryptedObjects:
     def snapshot(self):
         return self._vault.recover()
 
-    def commit(self, objects):
-        return self._vault.publish(objects)
+    def snapshot_versioned(self):
+        return self._vault.recover_versioned()
+
+    def commit(self, objects, *, expected_generation=None):
+        return self._vault.publish(objects, expected_generation=expected_generation)

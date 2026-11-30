@@ -183,3 +183,20 @@ def test_list_ignores_untrusted_directory_names(completed_job):
     (folder / "DIARIZACION-not-valid").mkdir()
     (folder / "DIARIZACION-" + Path("a" * 24)).mkdir() if False else None
     assert speaker_sidecar.list_speaker_sidecars(folder) == []
+
+
+
+def test_speaker_sidecar_is_not_added_to_existing_result_zip_members(completed_job):
+    folder, _ = completed_job
+    snapshot = transcript_editor.load_editor_snapshot(folder)
+    saved = speaker_sidecar.save_speaker_sidecar(
+        folder, make_sidecar(folder), snapshot["source_transcript_sha256"]
+    )
+    manifest = {
+        "resume_signature": {"settings": {"action": "transcribe", "local_summary": False}},
+        "checkpoints": {"1": "a" * 64, "2": "b" * 64},
+    }
+    members = job._job_archive_names(folder, manifest)
+    assert "manifest.json" in members
+    assert saved.name not in members
+    assert not any(name.startswith(saved.name + "/") for name in members)

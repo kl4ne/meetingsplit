@@ -2,7 +2,7 @@ name: Windows cross-account portable recovery QA
 on:
   push:
     branches: [feature/cross-account-recovery-qa]
-    paths: ['qa/run_cross_account_recovery.py','.github/workflows/cross-account-recovery.yml']
+    paths: ['qa/run_cross_account_recovery.py','qa/run_cross_account_target.ps1','.github/workflows/cross-account-recovery.yml']
 permissions:
   contents: read
 jobs:
@@ -38,4 +38,6 @@ jobs:
         with:
           name: synthetic-cross-account-recovery-fixture
           path: qa-transfer
-      - run: python -m qa.run_cross_account_recovery restore qa-transfer
+      - name: Restore as newly created local Windows account
+        shell: pwsh
+        run: .\qa\run_cross_account_target.ps1

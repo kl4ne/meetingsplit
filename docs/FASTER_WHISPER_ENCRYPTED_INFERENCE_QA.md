@@ -1,6 +1,6 @@
 # Encrypted audio to real Faster-Whisper inference — QA only
 
-Status: draft PR [#39](https://github.com/kl4ne/meetingsplit/pull/39) open; full PR CI [#46361334550](https://github.com/kl4ne/meetingsplit/actions/runs/46361334550) is in progress. No production integration.
+Status: PR #39 merged. The first inference workflow [#46362103011](https://github.com/kl4ne/meetingsplit/actions/runs/46362103011) stopped before TTS/model execution because GitHub returned HTTP 429 while downloading the pinned FFmpeg archive. No inference result exists yet. Next: add retry/cache to the pinned downloader and trigger one new bounded run. No production integration.
 
 ## Bounded proof
 
